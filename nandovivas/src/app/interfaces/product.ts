@@ -1,8 +1,10 @@
-export interface Producto {
+export interface Product {
     id?: number;
-    nombre: string;
-    descripcion: string;
-    talla: string;
-    precio: number;
+    name: string;
+    description: string;
+    size: string;
+    price: number;
     stock?: number;
+    image: string;
+    category: string;
 }
