@@ -300,11 +300,11 @@ export class ShopFormComponent implements OnInit {
 
       if (this.isEditMode && this.editId) {
         await this.productsService.updateProduct(this.editId, data);
+        this.router.navigate(['/haupstadt/shop']);
       } else {
-        await this.productsService.createProduct(data);
+        const newId = await this.productsService.createProduct(data);
+        this.router.navigate(['/haupstadt/shop', newId]);
       }
-
-      this.router.navigate(['/haupstadt/shop']);
     } catch (err: any) {
       console.error('Error al guardar:', err);
       alert('Error al guardar. Inténtalo de nuevo.');

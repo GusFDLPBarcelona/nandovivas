@@ -4,6 +4,18 @@ Registro de funcionalidades y correcciones implementadas en el proyecto, ordenad
 
 ---
 
+## 2026-05-13
+
+### UX admin Shop: flujo de creación de producto mejorado
+
+**Qué se hizo:**
+- Al crear un producto, el admin redirige automáticamente al formulario de edición de ese producto (en vez de volver al listado). Permite ajustar datos recién creados sin tener que buscarlo en el grid.
+- El botón de guardar ahora dice "Crear producto" en modo creación y "Guardar" en modo edición. Estados de carga: "Creando…" / "Guardando…".
+- En modo edición, el botón "Guardar" aparece deshabilitado si no se ha modificado nada — evita guardados accidentales.
+- Añadido botón "+ Nuevo producto" en la barra superior del formulario (tanto en creación como edición), para crear otro producto sin volver al listado.
+
+---
+
 ## 2026-05-12
 
 ### Perf: optimización LCP y eliminación de recursos bloqueantes

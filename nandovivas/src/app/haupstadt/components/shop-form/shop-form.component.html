@@ -7,6 +7,7 @@
         Inicio › <a routerLink="/haupstadt/shop">Shop</a> › <span>{{ isEditMode ? 'Editar' : 'Nuevo' }}</span>
       </div>
     </div>
+    <a class="btn-primary" routerLink="/haupstadt/shop/new">+ Nuevo producto</a>
   </div>
 
   <div class="content">
@@ -86,7 +87,7 @@
                   contenteditable="true"
                   spellcheck="false"
                   #descEditor
-                  (input)="form.patchValue({ description: descEditor.innerHTML })"
+                  (input)="form.patchValue({ description: descEditor.innerHTML }); form.markAsDirty()"
                   data-placeholder="Descripción del producto…"></div>
               </div>
             </div>
@@ -245,8 +246,8 @@
             <div class="form-actions">
               <a class="btn-secondary" routerLink="/haupstadt/shop">Cancelar</a>
               <button type="submit" class="btn-primary"
-                [disabled]="isSaving || !!slugConflict() || isCheckingSlug()">
-                {{ isSaving ? 'Guardando…' : 'Guardar' }}
+                [disabled]="isSaving || !!slugConflict() || isCheckingSlug() || (isEditMode && form.pristine)">
+                {{ isSaving ? (isEditMode ? 'Guardando…' : 'Creando…') : (isEditMode ? 'Guardar' : 'Crear producto') }}
               </button>
             </div>
 
