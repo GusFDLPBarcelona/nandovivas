@@ -13,6 +13,7 @@
   border-bottom: 1px solid #e2e8f0;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   padding: 0 24px;
   flex-shrink: 0;
 }
@@ -450,22 +451,22 @@
 }
 
 .btn-primary {
-  padding: 4px 20px;
-  line-height: 1.2;
-  background: transparent;
-  color: #e94560;
-  border: 1px solid #e94560;
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 16px;
+  background: #e94560;
+  color: #fff;
+  border: none;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   font-family: 'Inter', sans-serif;
   cursor: pointer;
-  transition: background .2s, color .2s;
   text-decoration: none;
+  transition: opacity .15s;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #e94560;
-  color: #fff;
+  opacity: .88;
 }
 
 .btn-primary:disabled {
