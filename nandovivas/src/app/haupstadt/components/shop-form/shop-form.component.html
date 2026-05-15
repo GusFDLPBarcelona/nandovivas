@@ -80,19 +80,6 @@
               <span class="field-hint">Para SEO y accesibilidad.</span>
             </div>
 
-            <div class="field">
-              <label for="order">Posición</label>
-              <input id="order" type="number" formControlName="order" placeholder="Ej: 1, 2, 3…" min="1" />
-              <span class="field-hint">Orden en el grid de la tienda. Sin número, va al final.</span>
-            </div>
-
-            <div class="field">
-              <label class="checkbox-label">
-                <input type="checkbox" formControlName="active" />
-                Producto activo (visible en la tienda)
-              </label>
-            </div>
-
           </div>
 
           <!-- ── COL 2: IMÁGENES ── -->
@@ -127,6 +114,19 @@
               <label class="file-label" for="galleryInput">+ Añadir imágenes</label>
               <input id="galleryInput" type="file" accept="image/*" multiple (change)="onGallerySelected($event)" class="file-input" />
               <span class="field-hint">Puedes añadir varias a la vez. Se convierten a WebP.</span>
+            </div>
+
+            <div class="field">
+              <label for="order">Posición</label>
+              <input id="order" type="number" formControlName="order" placeholder="Ej: 1, 2, 3…" min="1" />
+              <span class="field-hint">Orden en el grid de la tienda. Sin número, va al final.</span>
+            </div>
+
+            <div class="field">
+              <label class="checkbox-label">
+                <input type="checkbox" formControlName="active" />
+                Producto activo (visible en la tienda)
+              </label>
             </div>
 
           </div>
