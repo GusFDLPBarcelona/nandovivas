@@ -61,7 +61,7 @@ export class ShopFormComponent implements OnInit {
     price:       [null as number | null, [Validators.required, Validators.min(0)]],
     category:    [''],
     order:       [null as number | null],
-    active:      [true],
+    active:      [false],
     hasSizes:    [false],
     hasColors:   [false],
     stock:       [null as number | null],
