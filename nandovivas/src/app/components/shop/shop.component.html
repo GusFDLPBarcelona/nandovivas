@@ -1,35 +1,62 @@
-<div class="filters-background"></div>
 <div class="shop-container">
-    <!-- Filtros por Categoría -->
-  <div class="filters-container">
-    @for (category of ['All', 'Clothing', 'Accessories', 'Prints', 'Books']; track category) {
-      <button
-        (click)="setActiveCategory(category)"
-        class="filter-link"
-        [class.active]="activeCategory === category">
-        {{ category }}
-      </button>
-    }
-  </div>
+  <!-- Fondo fijo para navbar (igual que Work) -->
+  <div class="shop-filters-bg"></div>
 
-  <!-- Galería de Productos -->
-  <div class="grid">
-    @for (product of filteredProducts; track product.id) {
-      <a [routerLink]="['/product-detail', product.id]" class="product-container group">
-      <div class="product-container group">
-        <!-- Imagen del Producto -->
-        <div class="product-image-container">
-          <img [src]="product.image" alt="{{ product.name }}" class="product-image">
-        </div>
+  <!-- Filtros móvil: pills con scroll horizontal -->
+  @if (isMobile()) {
+    <div class="filters-pills">
+      @for (cat of categories(); track cat) {
+        <button
+          class="filter-link"
+          [class.active]="activeCategory() === cat"
+          (click)="setActiveCategoryMobile(cat)"
+        >
+          <span class="filter-label">{{ cat }}</span>
+        </button>
+      }
+    </div>
+  }
 
-        <!-- Detalles del Producto -->
-        <div class="product-details">
-          <p class="product-name">{{ product.name }}</p>
-          <p class="product-description">{{ product.description }}</p>
-          <p class="product-price">€ {{ product.price }}</p>
+  <!-- Filtros desktop/tablet: barra horizontal (igual que Work) -->
+  @if (!isMobile()) {
+    <div class="filters-horizontal">
+      @for (cat of categories(); track cat) {
+        <button
+          class="filter-link"
+          [class.active]="activeCategory() === cat"
+          (click)="setActiveCategory(cat)"
+        >
+          <span class="filter-label">{{ cat }}</span>
+        </button>
+      }
+    </div>
+  }
+
+  <!-- Grid de productos -->
+  <div class="grid" #gridContainer>
+    @for (product of filteredProducts(); track product.id) {
+      <div class="product-card">
+        <a
+          [routerLink]="['/product-detail', product.slug || product.id]"
+          (click)="saveFilter()"
+          class="product-image-link"
+        >
+          <div class="product-image-wrapper">
+            <img
+              [src]="product.image"
+              [alt]="product.altText || product.name"
+              class="product-image"
+            />
+          </div>
+        </a>
+        <div class="product-info">
+          <span class="product-name">{{ product.name }}</span>
+          @if (product.shortDescription) {
+            <span class="product-short-desc">{{ product.shortDescription }}</span>
+          }
+          <span class="product-price">€ {{ product.price }}</span>
         </div>
       </div>
-      </a>
     }
   </div>
 </div>

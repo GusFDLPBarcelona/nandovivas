@@ -65,8 +65,9 @@ export class ShopFormComponent implements OnInit {
     hasSizes:    [false],
     hasColors:   [false],
     stock:       [null as number | null],
-    altText:     [''],
-    description: [''],
+    altText:          [''],
+    shortDescription: [''],
+    description:      [''],
   });
 
   get hasSizes():  boolean { return !!this.form.get('hasSizes')?.value;  }
@@ -98,8 +99,9 @@ export class ShopFormComponent implements OnInit {
             hasSizes:    product.hasSizes,
             hasColors:   product.hasColors,
             stock:       product.stock ?? null,
-            altText:     product.altText ?? '',
-            description: product.description ?? '',
+            altText:          product.altText ?? '',
+            shortDescription: product.shortDescription ?? '',
+            description:      product.description ?? '',
           });
           if (product.slug) {
             this.slugManuallyEdited = true;
@@ -283,8 +285,9 @@ export class ShopFormComponent implements OnInit {
         active:      v.active ?? true,
         image:       coverUrl,
         images:      [...existingGallery, ...newGallery],
-        altText:     v.altText ?? '',
-        hasSizes:    v.hasSizes ?? false,
+        altText:          v.altText ?? '',
+        shortDescription: v.shortDescription ?? '',
+        hasSizes:         v.hasSizes ?? false,
         hasColors:   v.hasColors ?? false,
         description: v.description ?? '',
       };

@@ -5,6 +5,7 @@ import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-s
 import { ContactComponent } from '../contact/contact.component';
 import { CommonModule } from '@angular/common';
 import { NavbarService } from '../../services/navbar.service';
+import { CartService } from '../../services/cart.service';
 
 @Component({
   selector: 'app-navbar',
@@ -24,7 +25,8 @@ export class NavbarComponent implements OnInit {
   private router = inject(Router);
   private bottomSheet = inject(MatBottomSheet);
   private el = inject(ElementRef);
-  public navbarService = inject(NavbarService); // Hazlo público para el template
+  public navbarService = inject(NavbarService);
+  public cartService   = inject(CartService);
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {

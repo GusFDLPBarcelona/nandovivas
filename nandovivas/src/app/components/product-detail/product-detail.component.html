@@ -1,93 +1,119 @@
-<div class="product-detail-container">
-  <!-- Botón para volver -->
-  <button routerLink="/shop" class="back-button">Back</button>
+@if (product) {
+  <div class="detail-container">
 
-  <!-- Imagen principal -->
-  @if (product.image) {
-    <div class="product-image-container">
-      <img
-        [src]="product.image"
-        [alt]="product.name || 'Product Image'"
-        class="product-image"
-      />
+    <div class="back-link-wrapper">
+      <a class="back-link" routerLink="/shop" [queryParams]="backQueryParams()">
+        <span aria-hidden="true" class="back-arrow"></span>SHOP
+      </a>
     </div>
-  }
 
-  <!-- Miniaturas de Imágenes Adicionales -->
-  @if (product.images.length) {
-    <div class="product-thumbnails">
-      @for (image of product.images; track $index) {
-        <img
-          [src]="image"
-          [alt]="product.name || 'Product Image'"
-          (click)="changeMainImage(image)"
-          class="thumbnail-image"
-        />
-      }
-    </div>
-  }
+    <div class="product-layout">
 
-  <!-- Información del Producto -->
-  <div class="product-details">
-    <h1 class="product-name">{{ product.name }}</h1>
-    <p class="product-price">€ {{ product.price }}</p>
-    <p class="product-description">{{ product.description }}</p>
+      <!-- ── Columna izquierda: imágenes ── -->
+      <div class="images-col">
+        <div class="main-image-wrapper">
+          <img [src]="mainImage()" [alt]="product.altText || product.name" class="main-image" />
+        </div>
 
-    <!-- Opciones de Talla -->
-    @if (product.sizes && product.sizes.length > 0) {
-      <div class="product-sizes">
-        @for (size of product.sizes; track $index) {
-          <button
-            class="size-option"
-            [class.active]="size.selected"
-            [disabled]="size.stock === 0"
-            (click)="selectSize(size.size)"
-          >
-            {{ size.size || 'Talla única' }}
-            @if (size.stock === 0) {
-              <span>(Agotada)</span>
+        @if (allImages().length > 1) {
+          <div class="thumbnails">
+            @for (img of allImages(); track img) {
+              <div
+                class="thumb"
+                [class.active]="mainImage() === img"
+                (click)="setMainImage(img)"
+              >
+                <img [src]="img" alt="" />
+              </div>
             }
-          </button>
+          </div>
         }
       </div>
-    }
 
-    <!-- Stock General para Productos Sin Tallas -->
-    @if (!product.sizes || product.sizes.length === 0) {
-      <p class="product-stock" [class.out-of-stock]="product.stock === 0">
-        Stock: {{ product.stock || 0 }}
-      </p>
-    }
+      <!-- ── Columna derecha: info ── -->
+      <div class="info-col">
+        <h1 class="product-name">{{ product.name }}</h1>
+        <p class="product-price">€ {{ product.price }}</p>
 
-    <!-- Opciones de Cantidad -->
-    <div class="product-options">
-      <label>
-        Quantity:
-        <input
-          type="number"
-          min="1"
-          [value]="quantity"
-          (input)="onQuantityChange($event)"
-        />
-      </label>
-    </div>
+        @if (product.description) {
+          <div class="product-description" [innerHTML]="formattedDescription()"></div>
+        }
 
-    <!-- Botones de Compra -->
-    <div class="product-actions">
-      <button
-        (click)="addToCart()"
-        [disabled]="isOutOfStock"
-        class="add-to-cart"
-      >
-        Add to Cart
-      </button>
-      <button
-        (click)="buyNow()"
-        [disabled]="isOutOfStock"
-        class="buy-now"
-      >
-        Buy Now
-      </button>
+        <!-- Selector de color -->
+        @if (product.hasColors && product.colors?.length) {
+          <div class="selector-group">
+            <p class="selector-label">Color</p>
+            <div class="color-options">
+              @for (color of product.colors!; track color.name) {
+                <button
+                  class="color-btn"
+                  [class.selected]="selectedColor() === color.name"
+                  (click)="selectColor(color)"
+                  [title]="color.name"
+                >
+                  @if (color.hex) {
+                    <span class="color-circle" [style.background]="color.hex"></span>
+                  } @else {
+                    {{ color.name }}
+                  }
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Selector de talla -->
+        @if (product.hasSizes && availableSizes().length) {
+          <div class="selector-group">
+            <p class="selector-label">Size</p>
+            <div class="size-options">
+              @for (size of availableSizes(); track size.label) {
+                <button
+                  class="size-btn"
+                  [class.selected]="selectedSize() === size.label"
+                  [disabled]="size.stock === 0"
+                  (click)="selectSize(size.label)"
+                >
+                  {{ size.label }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Cantidad -->
+        <div class="selector-group">
+          <p class="selector-label">Quantity</p>
+          <input
+            type="number"
+            class="qty-input"
+            [value]="quantity()"
+            min="1"
+            [max]="maxStock()"
+            (change)="onQtyChange($event)"
+          />
+        </div>
+
+        <!-- Botones -->
+        <div class="actions">
+          <button class="btn-add-cart" (click)="addToCart()" [disabled]="!canAddToCart()">
+            Add to Cart
+          </button>
+          <button class="btn-buy-now" [disabled]="!canAddToCart()">
+            Buy now
+          </button>
+        </div>
+
+        <a routerLink="/shop" [queryParams]="backQueryParams()" class="continue-shopping">
+          Continue Shopping
+        </a>
+      </div>
+
     </div>
   </div>
-</div>
+} @else {
+  <div class="not-found">
+    <p>Product not found.</p>
+    <a routerLink="/shop" class="back-link">Back to Shop</a>
+  </div>
+}

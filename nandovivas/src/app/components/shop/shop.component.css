@@ -1,179 +1,243 @@
-/* Fondo de la página */
-body {
-    margin: 0;
-    padding: 0;
-    min-height: 100vh;
-    overflow-y: scroll;
-    box-sizing: border-box;
-  }
-  
-  /* Contenedor principal */
-  .shop-container {
-    padding: 1px 15px 0;
-    min-height: 100vh;
-    background-color: rgb(165, 165, 165);
-  }
-  
-  /* Fondo del filtro */
-  .filters-background {
-    position: fixed;
-    top: 0;
-    width: calc(100% - 14px);
-    height: 135px;
-    background-color: rgb(165, 165, 165);
-    z-index: 900;
-  }
-  
-  /* Filtros */
-  .filters-container {
-    position: fixed;
+/* Contenedor principal */
+.shop-container {
+  padding: 130px 4px 0;
+  min-height: 100vh;
+  background-color: var(--background-color);
+}
+
+/* Fondo fijo bajo la navbar — bloquea el contenido que scrollea por debajo */
+.shop-filters-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background-color: var(--background-color);
+  z-index: 998;
+  pointer-events: none;
+}
+
+/* ── Filtros compartidos (pill/button) ── */
+.filter-link {
+  position: relative;
+  padding: 8px 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--font-color-black);
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--font-weight-bold);
+}
+
+.filter-link .filter-label {
+  position: relative;
+  display: inline-block;
+}
+
+/* Subrayado — estado inicial */
+.filter-link .filter-label::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background-color: var(--font-color-black);
+  transition: width 0.2s ease, opacity 0.2s ease;
+}
+
+/* Activo: subrayado completo */
+.filter-link.active .filter-label::after {
+  width: 100%;
+  opacity: 1;
+}
+
+/* Hover solo en dispositivos con puntero real */
+@media (hover: hover) {
+  .filter-link:not(.active):hover .filter-label::after {
     width: 100%;
-    z-index: 950;
-    display: flex;
-    justify-content: center;
-    gap: 5px;
-    margin-top: 75px;
-    margin-bottom: 48px;
-    top: 0;
+    opacity: 0.7;
   }
-  
-  .filter-link {
-    font-size: 14px;
-    color: #646464;
-    text-transform: uppercase;
-    text-decoration: none;
-    padding: 8px;
-    border: none;
-    background: none;
-    cursor: pointer;
-    transition: color 0.3s ease;
+  .filter-link:not(.active):not(:hover) .filter-label::after {
+    width: 0;
+    opacity: 0;
   }
-  
-  .filter-link:hover {
-    color: #000;
+}
+
+/* ── Barra horizontal desktop/tablet ── */
+.filters-horizontal {
+  position: fixed;
+  top: 60px;
+  left: 0;
+  right: 0;
+  z-index: 999;
+  display: flex;
+  gap: 25px;
+  overflow-x: auto;
+  width: 100%;
+  justify-content: center;
+  padding: 10px 15px 0;
+  background-color: var(--background-color);
+  height: 70px;
+  align-items: center;
+}
+
+/* ── Grid de productos ── */
+.grid {
+  display: grid;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+/* ── Card ── */
+.product-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-image-link {
+  display: block;
+  text-decoration: none;
+}
+
+.product-image-wrapper {
+  aspect-ratio: 4 / 3;
+  background-color: #000;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+@media (hover: hover) {
+  .product-card:hover .product-image {
+    transform: scale(1.04);
   }
-  
-  .filter-link.active {
-    border-bottom: 2px solid #000;
-    color: #000;
-    transition: border-bottom 0.3s ease;
-  }
-  
-  /* Galería de productos */
+}
+
+/* ── Info bajo la imagen ── */
+.product-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0 12px;
+  background-color: var(--background-color);
+}
+
+.product-name {
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  color: var(--font-color-black);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.03em;
+}
+
+.product-short-desc {
+  font-size: 11px;
+  font-weight: var(--font-weight-regular, 400);
+  color: var(--font-color-black);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.product-price {
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  color: var(--font-color-black);
+  margin-top: 2px;
+}
+
+/* ── Tablet (768–1023px) ── */
+@media (min-width: 768px) and (max-width: 1023px) {
   .grid {
-    display: grid;
-    gap: 15px;
-    margin-top: 136px;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    grid-template-columns: repeat(2, 1fr);
   }
-  
-  /* Contenedor del producto */
-  .product-container {
-    background: transparent;
-    padding: 0;
-    overflow: hidden;
-    position: relative;
+
+  .filter-link {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  .filters-horizontal {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-bottom: 10px;
+  }
+}
+
+/* ── Desktop (≥1024px) ── */
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ── Móvil (≤767px) ── */
+@media (max-width: 767px) {
+  /* Fondo bajo la navbar */
+  .shop-filters-bg {
+    height: var(--navbar-height-mobile, 80px);
+  }
+
+  /* Pills fijas bajo la navbar */
+  .filters-pills {
+    position: fixed;
+    top: var(--navbar-height-mobile, 80px);
+    left: 0;
+    right: 0;
+    z-index: 999;
     display: flex;
-    flex-direction: column;
-    justify-content: flex-start; /* Alineación superior */
-    align-items: flex-start; /* Alineación a la izquierda */
-    height: auto; /* Ajusta dinámicamente según el contenido */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 15px;
+    background-color: var(--background-color);
+    height: 50px;
+    align-items: center;
+    gap: 4px;
   }
-  
-
-  .product-image-container {
-    width: 100%; /* Imagen ocupa todo el ancho */
-    height: auto; /* Altura dinámica */
-    overflow: hidden; /* Ocultar desbordamientos */
-  }
-
-  /* Imagen del producto */
-  .product-image {
-    width: 100%;
-    display: block;
-    object-fit: cover;
-    position: relative;
-    transition: transform 0.3s ease;
-  }
-  
-  .product-container:hover .product-image {
-    transform: scale(1.05);
-  }
-  
-  .product-details {
-    display: flex;
-    flex-direction: column; /* Alineados en columna */
-    align-items: flex-start; /* Alineados a la izquierda */
-    padding: 0; /* Sin padding adicional */
-    margin-top: 4px; /* Espaciado reducido entre los elementos internos */
+  .filters-pills::-webkit-scrollbar {
+    display: none;
   }
 
-  p {
-    margin: 0; /* Sin márgenes por defecto */
-    padding: 0; /* Sin padding por defecto */
+  /* Grid empieza bajo navbar + pills */
+  .shop-container {
+    padding-top: calc(var(--navbar-height-mobile, 80px) + 55px);
+    padding-left: 0;
+    padding-right: 0;
   }
 
-  a {
-    text-decoration: none;
-  }
-  
-  .product-name {
-    font-size: 12px; /* Tamaño de fuente */
-    align-items: flex-start;
-    font-weight: bold; /* Fuente en negrita */
-    color: #000; /* Color negro */
-    margin-top: -3px; /* Eliminado espacio extra */
-    margin-bottom: 0px;
-    line-height: 1.1; /* Compactar altura de línea */
-  }
-  
-  .product-description {
-    font-size: 12px; /* Un poco más pequeña que el nombre */
-    color: #666; /* Color gris claro */
-    margin-top: 0px; /* Eliminado espacio extra */
-    margin-bottom: 0;
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 4px;
     padding: 0;
-    line-height: 1.1;
   }
-  
-  .product-price {
-    font-size: 11px; /* Mismo tamaño que la descripción */
-    color: #666; /* Color gris claro */
-    margin-top: -3; /* Eliminado espacio extra */
-    margin-bottom: 0px;
-    line-height: 1.1; /* Compactar altura de línea */
-  }  
-  
-  /* Responsividad 
-  @media (max-width: 767px) {
-    .grid {
-      grid-template-columns: repeat(1, 1fr);
-    }
-    .filters-container {
-      flex-direction: column;
-      align-items: center;
-    }
-  
-    .filter-link {
-      width: 100%;
-      text-align: center;
-    }
-  
-    .filter-link.active {
-      border-bottom: 2px solid #000;
-      width: auto;
-    }
+
+  .product-name,
+  .product-short-desc {
+    white-space: normal;
   }
-  
-  @media (min-width: 768px) {
-    .grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
+
+  .product-info {
+    padding: 6px 15px 10px;
   }
-  
-  @media (min-width: 1024px) {
-    .grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }*/
-  
+}

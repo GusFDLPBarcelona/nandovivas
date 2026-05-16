@@ -28,6 +28,7 @@ export interface Product {
   active: boolean;
   order?: number;
   altText?: string;
+  shortDescription?: string;
 }
 
 export interface CartItem {

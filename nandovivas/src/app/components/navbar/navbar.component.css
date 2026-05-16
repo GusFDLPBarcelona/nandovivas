@@ -68,6 +68,28 @@
 }
 
 
+.shop-link {
+  position: relative;
+}
+
+.cart-badge {
+  position: absolute;
+  top: 2px;
+  right: 0px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background-color: var(--font-color-black);
+  color: var(--background-color);
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  line-height: 16px;
+  text-align: center;
+  padding: 0 4px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
 .arrow-icon {
   width: 11px; /* Ajusta el tamaño del ícono */
   height: auto; /* Mantiene las proporciones */

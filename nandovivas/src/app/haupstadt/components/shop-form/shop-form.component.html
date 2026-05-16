@@ -100,6 +100,12 @@
             </div>
 
             <div class="field">
+              <label for="shortDescription">Descripción corta</label>
+              <input id="shortDescription" type="text" formControlName="shortDescription" placeholder="Ej: 100% Organic cotton T-Shirt. Digital printed DTG." />
+              <span class="field-hint">Aparece bajo el nombre en el grid de la tienda.</span>
+            </div>
+
+            <div class="field">
               <label>Galería adicional</label>
               @if (galleryPreviews().length > 0) {
                 <div class="detail-strip">

@@ -4,6 +4,21 @@ Registro de funcionalidades y correcciones implementadas en el proyecto, ordenad
 
 ---
 
+## 2026-05-16
+
+### Shop: Fase 2 — Tienda pública, ProductDetail y carrito
+
+**Qué se hizo:**
+- **ShopComponent** (`/shop`): grid de productos con filtros por categoría. Desktop/tablet: barra de pills fija bajo la navbar (igual que Work). Móvil: scroll horizontal de pills. Categorías dinámicas desde Firestore (`settings/shop`). Solo muestra productos con `active: true`, ordenados por `order`. Guarda el filtro activo en `sessionStorage('shopFilter')` al hacer click en un producto.
+- **ProductDetailComponent** (`/product-detail/:slug`): back link idéntico al de project-detail. Columna izquierda: imagen principal con fondo negro (`object-fit: contain`), strip de thumbnails clicables. Columna derecha: nombre, precio, descripción, selector de color (círculos), selector de talla (pills, deshabilitadas si `stock: 0`), input de cantidad con máximo = stock disponible, botones "Add to Cart" y "Buy now".
+- **CartService**: servicio global con `signal<CartItem[]>` persistido en `localStorage`. Métodos: `addItem`, `updateQuantity`, `removeItem`, `clear`. Computed: `itemCount`, `total`.
+- **Badge carrito en navbar**: número de items visible junto a "SHOP" cuando el carrito tiene contenido. Link al futuro `/cart`.
+- **Campo `shortDescription`** en interface `Product` y formulario admin (shop-form, Col. 2 tras la portada). Se muestra bajo el nombre en el grid de la tienda.
+- **SEO**: `ProductDetailComponent` setea title, description, og:title, og:description y og:image. Restaura metadatos al salir.
+- **`app.routes.ts`**: `/shop` apunta ahora a `ShopComponent` (antes `UnderConstructionComponent`).
+
+---
+
 ## 2026-05-13
 
 ### UX admin Shop: flujo de creación de producto mejorado
