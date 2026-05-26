@@ -63,49 +63,4 @@ export class ProjectsService {
       .replace(/-+/g, '-');              // guiones múltiples → uno
   }
 
-  // Migración: genera y asigna slug a todos los proyectos que no lo tienen
-  async migrateSlugs(): Promise<number> {
-    const snapshot = await getDocs(this.projectsCollection);
-    const usedSlugs = new Set<string>();
-    let count = 0;
-
-    // Primera pasada: registrar slugs ya existentes
-    for (const docSnap of snapshot.docs) {
-      const data = docSnap.data() as any;
-      if (data['slug']) usedSlugs.add(data['slug']);
-    }
-
-    // Segunda pasada: asignar slug a los que no tienen
-    for (const docSnap of snapshot.docs) {
-      const data = docSnap.data() as any;
-      if (!data['slug'] && data['title']) {
-        let slug = ProjectsService.generateSlug(data['title']);
-        // Garantizar unicidad añadiendo sufijo numérico si hace falta
-        if (usedSlugs.has(slug)) {
-          let suffix = 2;
-          while (usedSlugs.has(`${slug}-${suffix}`)) suffix++;
-          slug = `${slug}-${suffix}`;
-        }
-        usedSlugs.add(slug);
-        await updateDoc(docSnap.ref, { slug });
-        count++;
-      }
-    }
-    return count;
-  }
-
-  // Migración única: convierte category (string) → categories (string[])
-  // Solo actúa sobre documentos que aún no tienen el campo categories.
-  async migrateCategories(): Promise<number> {
-    const snapshot = await getDocs(this.projectsCollection);
-    let count = 0;
-    for (const docSnap of snapshot.docs) {
-      const data = docSnap.data() as any;
-      if (!data['categories'] && data['category']) {
-        await updateDoc(docSnap.ref, { categories: [data['category']] });
-        count++;
-      }
-    }
-    return count;
-  }
 }

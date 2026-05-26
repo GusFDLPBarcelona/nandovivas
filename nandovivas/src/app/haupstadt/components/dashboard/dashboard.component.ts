@@ -1,9 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { ProjectsService } from '../../../services/projects.service';
 import { WellcomeGalleryService } from '../../../services/wellcome_gallery.service';
+import { ProductsService } from '../../../services/products.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -14,7 +15,8 @@ import { WellcomeGalleryService } from '../../../services/wellcome_gallery.servi
 })
 export class DashboardComponent {
   private projectsService = inject(ProjectsService);
-  private galleryService = inject(WellcomeGalleryService);
+  private galleryService  = inject(WellcomeGalleryService);
+  private productsService = inject(ProductsService);
 
   projectCount = toSignal(
     this.projectsService.getProjects().pipe(map(p => p.length)),
@@ -26,26 +28,8 @@ export class DashboardComponent {
     { initialValue: 0 }
   );
 
-  isMigratingSlugs = false;
-  slugMigrationResult = signal<string | null>(null);
-
-  async runSlugMigration() {
-    if (this.isMigratingSlugs) return;
-    this.isMigratingSlugs = true;
-    this.slugMigrationResult.set(null);
-    try {
-      const count = await this.projectsService.migrateSlugs();
-      this.slugMigrationResult.set(
-        count > 0
-          ? `✓ Migración completada: ${count} proyecto${count !== 1 ? 's' : ''} actualizado${count !== 1 ? 's' : ''}.`
-          : '✓ Todos los proyectos ya tienen slug. No fue necesario migrar.'
-      );
-    } catch (err) {
-      this.slugMigrationResult.set('✗ Error durante la migración. Revisa la consola.');
-      console.error(err);
-    } finally {
-      this.isMigratingSlugs = false;
-    }
-  }
-
+  productCount = toSignal(
+    this.productsService.getProducts().pipe(map(ps => ps.filter(p => p.active).length)),
+    { initialValue: 0 }
+  );
 }

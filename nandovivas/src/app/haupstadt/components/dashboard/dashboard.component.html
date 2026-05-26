@@ -32,32 +32,16 @@
         <a class="stat-card-action" routerLink="/haupstadt/work">Gestionar</a>
       </div>
 
-      <div class="stat-card stat-card--disabled">
+      <div class="stat-card">
         <div class="stat-card-header">
           <span class="stat-card-title">Shop</span>
           <span class="stat-card-icon">◳</span>
         </div>
-        <div class="stat-card-number">—</div>
-        <div class="stat-card-label">we're building!</div>
+        <div class="stat-card-number">{{ productCount() }}</div>
+        <div class="stat-card-label">productos activos</div>
+        <a class="stat-card-action" routerLink="/haupstadt/shop">Gestionar</a>
       </div>
 
-    </div>
-
-    <!-- Herramientas de mantenimiento -->
-    <div class="maintenance-section">
-      <h2 class="maintenance-title">Mantenimiento</h2>
-      <div class="maintenance-card">
-        <div class="maintenance-card-info">
-          <span class="maintenance-card-label">Generar slugs de URL</span>
-          <span class="maintenance-card-hint">Asigna automáticamente una URL legible a los proyectos que todavía no la tienen.</span>
-        </div>
-        <button class="btn-secondary" (click)="runSlugMigration()" [disabled]="isMigratingSlugs">
-          {{ isMigratingSlugs ? 'Procesando…' : 'Ejecutar migración' }}
-        </button>
-      </div>
-      @if (slugMigrationResult()) {
-        <p class="maintenance-result">{{ slugMigrationResult() }}</p>
-      }
     </div>
 
   </div>
