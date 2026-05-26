@@ -354,18 +354,31 @@
 }
 
 .continue-shopping {
+  position: relative;
   font-size: 12px;
+  font-weight: 400;
   color: var(--font-color-black);
   text-decoration: none;
   text-transform: uppercase;
-  opacity: 0.55;
-  text-align: center;
-  transition: opacity 0.2s ease;
+  align-self: center;
+}
+
+.continue-shopping::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--font-color-black);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s ease;
 }
 
 @media (hover: hover) {
-  .continue-shopping:hover {
-    opacity: 1;
+  .continue-shopping:hover::after {
+    transform: scaleX(1);
   }
 }
 

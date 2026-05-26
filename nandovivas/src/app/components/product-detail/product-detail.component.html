@@ -106,7 +106,8 @@
 
         @if (cartService.itemCount() > 0) {
           <a routerLink="/cart" class="view-cart-link">
-            Ver carrito ({{ cartService.itemCount() }}) →
+            <span class="view-cart-text">Ver carrito</span>
+            <span class="view-cart-badge">{{ cartService.itemCount() }}</span>
           </a>
         }
 
