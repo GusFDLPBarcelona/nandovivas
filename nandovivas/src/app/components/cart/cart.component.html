@@ -11,9 +11,9 @@
     @if (cart().length === 0) {
 
       <div class="empty-state">
-        <p class="empty-title">Tu carrito está vacío.</p>
+        <p class="empty-title">Your cart is empty.</p>
         <a routerLink="/shop" [queryParams]="backQueryParams()" class="empty-link">
-          <span aria-hidden="true" class="back-arrow"></span>VOLVER A LA TIENDA
+          <span aria-hidden="true" class="back-arrow"></span>BACK TO SHOP
         </a>
       </div>
 
@@ -21,15 +21,15 @@
 
       <!-- Cabecera -->
       <div class="cart-header">
-        <span class="cart-title">CARRITO</span>
+        <span class="cart-title">CART</span>
         @if (!confirmingClear()) {
-          <button class="clear-btn" (click)="requestClear()">Vaciar carrito</button>
+          <button class="clear-btn" (click)="requestClear()">Clear cart</button>
         } @else {
           <span class="clear-confirm">
-            ¿Vaciar todo?&nbsp;
-            <button class="clear-confirm-btn" (click)="executeClear()">Confirmar</button>
+            Clear all?&nbsp;
+            <button class="clear-confirm-btn" (click)="executeClear()">Confirm</button>
             &nbsp;/&nbsp;
-            <button class="clear-confirm-btn" (click)="cancelClear()">Cancelar</button>
+            <button class="clear-confirm-btn" (click)="cancelClear()">Cancel</button>
           </span>
         }
       </div>
@@ -82,11 +82,11 @@
         </div>
 
         <button class="btn-checkout" (click)="checkout()">
-          Finalizar compra
+          Checkout
         </button>
 
         <a routerLink="/shop" [queryParams]="backQueryParams()" class="continue-shopping">
-          Seguir comprando
+          Continue shopping
         </a>
       </div>
 

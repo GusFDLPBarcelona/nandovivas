@@ -112,8 +112,8 @@ export class ToastService {
 
   showAddedToCart(count: number, onViewCart: () => void): void {
     const ref = this.snackBar.open(
-      'Añadido al carrito',
-      `Ver carrito (${count}) →`,
+      'Added to cart',
+      `View cart (${count}) →`,
       {
         duration: 4000,
         panelClass: ['toast-success', 'toast-added-to-cart'],
