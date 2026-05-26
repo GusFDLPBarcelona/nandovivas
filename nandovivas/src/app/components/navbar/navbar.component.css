@@ -277,6 +277,15 @@ a[routerLink="/shop"]::after {
   background: none !important;
 }
 
+/* Excepción: el badge del carrito necesita fondo oscuro */
+.navbar-container a.cart-badge[routerLink],
+.navbar-container a.cart-badge[routerLink]:link,
+.navbar-container a.cart-badge[routerLink]:visited,
+.navbar-container a.cart-badge[routerLink]:any-link {
+  background-color: var(--font-color-black) !important;
+  color: var(--background-color) !important;
+}
+
 /* === Navbar móvil (≤767px): alineación y márgenes laterales coherentes === */
 @media (max-width: 767px) {
   .navbar-container {
