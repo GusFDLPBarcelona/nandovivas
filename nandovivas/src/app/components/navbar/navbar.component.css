@@ -81,8 +81,8 @@
   min-width: 16px;
   height: 16px;
   border-radius: 8px;
-  background-color: var(--font-color-black);
-  color: var(--background-color);
+  background-color: var(--font-color-black) !important;
+  color: var(--background-color) !important;
   font-size: 10px;
   font-weight: var(--font-weight-bold);
   line-height: 16px;
