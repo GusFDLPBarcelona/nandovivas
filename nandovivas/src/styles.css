@@ -101,6 +101,14 @@ body {
   --mat-snack-bar-button-color: white;
 }
 
+/* Botón de acción en toast "Añadido al carrito" */
+.toast-added-to-cart .mat-mdc-button,
+.toast-added-to-cart .mat-mdc-snack-bar-action {
+  color: white !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em;
+}
+
 /* ===== Reset general ===== */
 * {
   margin: 0;

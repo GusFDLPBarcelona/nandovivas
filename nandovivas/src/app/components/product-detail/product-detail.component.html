@@ -104,6 +104,12 @@
           </button>
         </div>
 
+        @if (cartService.itemCount() > 0) {
+          <a routerLink="/cart" class="view-cart-link">
+            Ver carrito ({{ cartService.itemCount() }}) →
+          </a>
+        }
+
         <a routerLink="/shop" [queryParams]="backQueryParams()" class="continue-shopping">
           Continue Shopping
         </a>

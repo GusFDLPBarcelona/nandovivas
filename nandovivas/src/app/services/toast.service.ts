@@ -110,6 +110,23 @@ export class ToastService {
     }
   }
 
+  showAddedToCart(count: number, onViewCart: () => void): void {
+    const ref = this.snackBar.open(
+      'Añadido al carrito',
+      `Ver carrito (${count}) →`,
+      {
+        duration: 4000,
+        panelClass: ['toast-success', 'toast-added-to-cart'],
+        horizontalPosition: 'center',
+        verticalPosition: 'top',
+      }
+    );
+    ref.onAction().subscribe(() => {
+      ref.dismiss();
+      onViewCart();
+    });
+  }
+
   showError(message: string): void {
     const ref = this.snackBar.open(message, '✖', {
       duration: 3000,

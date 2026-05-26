@@ -282,6 +282,24 @@
   cursor: not-allowed;
 }
 
+.view-cart-link {
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  color: var(--font-color-black);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  align-self: flex-start;
+  border-bottom: 1px solid var(--font-color-black);
+  transition: opacity 0.2s ease;
+}
+
+@media (hover: hover) {
+  .view-cart-link:hover {
+    opacity: 0.6;
+  }
+}
+
 .continue-shopping {
   font-size: 12px;
   color: var(--font-color-black);

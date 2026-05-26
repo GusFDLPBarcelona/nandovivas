@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
 import { Product, ProductColor, ProductSize, CartItem } from '../../interfaces/product';
@@ -15,9 +15,10 @@ import { ToastService } from '../../services/toast.service';
 })
 export class ProductDetailComponent implements OnInit, OnDestroy {
   private route        = inject(ActivatedRoute);
+  private router       = inject(Router);
   private titleService = inject(Title);
   private metaService  = inject(Meta);
-  private cartService  = inject(CartService);
+  readonly cartService = inject(CartService);
   private toastService = inject(ToastService);
 
   product: Product | null = null;
@@ -140,7 +141,10 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     };
 
     this.cartService.addItem(item);
-    this.toastService.showSuccess('Añadido al carrito');
+    this.toastService.showAddedToCart(
+      this.cartService.itemCount(),
+      () => this.router.navigate(['/cart'])
+    );
     this.quantity.set(1);
   }
 
