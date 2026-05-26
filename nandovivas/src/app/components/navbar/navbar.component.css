@@ -69,11 +69,14 @@
 
 
 .shop-group {
-  display: inline-flex;
-  align-items: flex-start;
+  position: relative;
+  display: inline-block;
 }
 
 .cart-badge {
+  position: absolute;
+  top: 2px;
+  right: -4px;
   min-width: 16px;
   height: 16px;
   border-radius: 8px;
@@ -86,8 +89,6 @@
   padding: 0 4px;
   box-sizing: border-box;
   text-decoration: none;
-  margin-top: 6px;
-  margin-left: 2px;
 }
 
 .arrow-icon {
