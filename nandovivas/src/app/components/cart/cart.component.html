@@ -1,0 +1,96 @@
+<div class="cart-page">
+
+  <div class="back-link-wrapper">
+    <a class="back-link" routerLink="/shop" [queryParams]="backQueryParams()">
+      <span aria-hidden="true" class="back-arrow"></span>SHOP
+    </a>
+  </div>
+
+  <div class="cart-container">
+
+    @if (cart().length === 0) {
+
+      <div class="empty-state">
+        <p class="empty-title">Tu carrito está vacío.</p>
+        <a routerLink="/shop" [queryParams]="backQueryParams()" class="empty-link">
+          <span aria-hidden="true" class="back-arrow"></span>VOLVER A LA TIENDA
+        </a>
+      </div>
+
+    } @else {
+
+      <!-- Cabecera -->
+      <div class="cart-header">
+        <span class="cart-title">CARRITO</span>
+        @if (!confirmingClear()) {
+          <button class="clear-btn" (click)="requestClear()">Vaciar carrito</button>
+        } @else {
+          <span class="clear-confirm">
+            ¿Vaciar todo?&nbsp;
+            <button class="clear-confirm-btn" (click)="executeClear()">Confirmar</button>
+            &nbsp;/&nbsp;
+            <button class="clear-confirm-btn" (click)="cancelClear()">Cancelar</button>
+          </span>
+        }
+      </div>
+
+      <!-- Lista de items -->
+      <ul class="item-list">
+        @for (item of cart(); track item.productId + item.size + item.color) {
+          <li class="item">
+            <a [routerLink]="['/product-detail', item.productId]" class="item-image-link">
+              <div class="item-image-wrapper">
+                <img [src]="item.image" [alt]="item.name" class="item-image" />
+              </div>
+            </a>
+
+            <div class="item-info">
+              <a [routerLink]="['/product-detail', item.productId]" class="item-name">
+                {{ item.name }}
+              </a>
+              @if (item.color || item.size) {
+                <span class="item-variants">
+                  {{ item.color }}{{ item.color && item.size ? ' / ' : '' }}{{ item.size }}
+                </span>
+              }
+              <span class="item-price">€ {{ item.price }}</span>
+            </div>
+
+            <div class="item-qty">
+              <button
+                class="qty-btn"
+                (click)="decrease(item)"
+                [attr.aria-label]="item.quantity === 1 ? 'Eliminar' : 'Reducir cantidad'"
+              >{{ item.quantity === 1 ? '×' : '−' }}</button>
+              <span class="qty-value">{{ item.quantity }}</span>
+              <button
+                class="qty-btn"
+                (click)="increase(item)"
+                [disabled]="item.quantity >= item.maxStock"
+                aria-label="Aumentar cantidad"
+              >+</button>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <!-- Total y acciones -->
+      <div class="cart-footer">
+        <div class="total-row">
+          <span class="total-label">TOTAL</span>
+          <span class="total-value">€ {{ total() }}</span>
+        </div>
+
+        <button class="btn-checkout" (click)="checkout()">
+          Finalizar compra
+        </button>
+
+        <a routerLink="/shop" [queryParams]="backQueryParams()" class="continue-shopping">
+          Seguir comprando
+        </a>
+      </div>
+
+    }
+
+  </div>
+</div>
