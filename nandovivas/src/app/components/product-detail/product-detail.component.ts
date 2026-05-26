@@ -23,10 +23,11 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
   product: Product | null = null;
 
-  mainImage     = signal('');
-  selectedColor = signal<string | null>(null);
-  selectedSize  = signal<string | null>(null);
-  quantity      = signal(1);
+  mainImage      = signal('');
+  selectedColor  = signal<string | null>(null);
+  selectedSize   = signal<string | null>(null);
+  quantity       = signal(1);
+  showSizeError  = signal(false);
 
   backQueryParams = computed(() => {
     const saved = sessionStorage.getItem('shopFilter');
@@ -63,6 +64,15 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     return col?.sizes?.find(s => s.label === this.selectedSize())?.stock ?? 0;
   });
 
+  addToCartEnabled = computed((): boolean => {
+    const p = this.product;
+    if (!p) return false;
+    if (p.hasColors && !this.selectedColor()) return false;
+    // si falta talla el botón sigue clicable — el click muestra el error inline
+    if (p.hasSizes && !this.selectedSize()) return true;
+    return this.maxStock() > 0;
+  });
+
   canAddToCart = computed((): boolean => {
     const p = this.product;
     if (!p) return false;
@@ -84,6 +94,10 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
     const p = this.product;
     this.mainImage.set(p.image);
+
+    if (p.hasColors && p.colors?.length) {
+      this.selectColor(p.colors[0]);
+    }
 
     const descText = p.shortDescription || this.stripHtml(p.description).substring(0, 160);
     this.titleService.setTitle(`${p.name} — Nando Vivas Shop`);
@@ -107,12 +121,14 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   selectColor(color: ProductColor): void {
     this.selectedColor.set(color.name);
     this.selectedSize.set(null);
+    this.showSizeError.set(false);
     this.mainImage.set(color.image || this.product!.image);
     this.quantity.set(1);
   }
 
   selectSize(label: string): void {
     this.selectedSize.set(label);
+    this.showSizeError.set(false);
     this.quantity.set(1);
   }
 
@@ -125,7 +141,12 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
   addToCart(): void {
     const p = this.product;
-    if (!p || !this.canAddToCart()) return;
+    if (!p) return;
+    if (p.hasSizes && !this.selectedSize()) {
+      this.showSizeError.set(true);
+      return;
+    }
+    if (!this.canAddToCart()) return;
 
     const col = p.hasColors ? p.colors?.find(c => c.name === this.selectedColor()) : undefined;
 

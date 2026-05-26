@@ -65,7 +65,12 @@
         <!-- Selector de talla -->
         @if (product.hasSizes && availableSizes().length) {
           <div class="selector-group">
-            <p class="selector-label">Size</p>
+            <p class="selector-label">
+              Size
+              @if (showSizeError()) {
+                <span class="size-error-hint">— Please select a size</span>
+              }
+            </p>
             <div class="size-options">
               @for (size of availableSizes(); track size.label) {
                 <button
@@ -96,10 +101,10 @@
 
         <!-- Botones -->
         <div class="actions">
-          <button class="btn-add-cart" (click)="addToCart()" [disabled]="!canAddToCart()">
+          <button class="btn-add-cart" (click)="addToCart()" [disabled]="!addToCartEnabled()">
             Add to Cart
           </button>
-          <button class="btn-buy-now" [disabled]="!canAddToCart()">
+          <button class="btn-buy-now" [disabled]="!addToCartEnabled()">
             Buy now
           </button>
         </div>
