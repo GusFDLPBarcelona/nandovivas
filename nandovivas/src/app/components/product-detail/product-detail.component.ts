@@ -169,6 +169,30 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     this.quantity.set(1);
   }
 
+  buyNow(): void {
+    const p = this.product;
+    if (!p) return;
+    if (p.hasSizes && !this.selectedSize()) {
+      this.showSizeError.set(true);
+      return;
+    }
+    if (!this.canAddToCart()) return;
+
+    const col = p.hasColors ? p.colors?.find(c => c.name === this.selectedColor()) : undefined;
+
+    this.cartService.addItem({
+      productId: p.id!,
+      name:      p.name,
+      price:     p.price,
+      image:     col?.image || p.image,
+      size:      this.selectedSize() ?? undefined,
+      color:     this.selectedColor() ?? undefined,
+      quantity:  this.quantity(),
+      maxStock:  this.maxStock(),
+    });
+    this.router.navigate(['/cart']);
+  }
+
   private stripHtml(html: string): string {
     return html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
   }
