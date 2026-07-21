@@ -89,14 +89,13 @@
         <!-- Cantidad -->
         <div class="selector-group">
           <p class="selector-label">Quantity</p>
-          <input
-            type="number"
-            class="qty-input"
-            [value]="quantity()"
-            min="1"
-            [max]="maxStock()"
-            (change)="onQtyChange($event)"
-          />
+          <div class="qty-wrapper">
+            <span class="qty-number">{{ quantity() }}</span>
+            <div class="qty-spinners">
+              <button class="qty-up" type="button" (click)="incrementQty()" [disabled]="quantity() >= maxStock()">▲</button>
+              <button class="qty-down" type="button" (click)="decrementQty()" [disabled]="quantity() <= 1">▼</button>
+            </div>
+          </div>
         </div>
 
         <!-- Botones -->

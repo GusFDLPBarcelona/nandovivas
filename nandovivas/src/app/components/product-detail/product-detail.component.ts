@@ -132,11 +132,12 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     this.quantity.set(1);
   }
 
-  onQtyChange(event: Event): void {
-    const val = parseInt((event.target as HTMLInputElement).value, 10);
-    if (!isNaN(val)) {
-      this.quantity.set(Math.max(1, Math.min(val, this.maxStock())));
-    }
+  incrementQty(): void {
+    this.quantity.update(q => Math.min(q + 1, this.maxStock()));
+  }
+
+  decrementQty(): void {
+    this.quantity.update(q => Math.max(1, q - 1));
   }
 
   addToCart(): void {

@@ -245,14 +245,68 @@
 }
 
 /* Cantidad */
-.qty-input {
-  width: 72px;
-  padding: 8px;
+.qty-wrapper {
+  display: flex;
+  align-items: stretch;
   border: 1px solid var(--font-color-black);
+  width: 90px;
+  height: 36px;
+  background-color: var(--background-color);
+}
+
+.qty-number {
+  flex: 1;
+  text-align: center;
   font-size: 14px;
   font-family: inherit;
-  text-align: center;
+  color: var(--font-color-black);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.qty-spinners {
+  display: flex;
+  flex-direction: column;
+  width: 28px;
+}
+
+.qty-up,
+.qty-down {
+  flex: 1;
+  display: flex;
+  justify-content: center;
   background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(26, 26, 26, 0.65);
+  font-size: 11px;
+  padding: 0;
+  line-height: 1;
+  transition: color 0.15s ease;
+}
+
+.qty-up {
+  align-items: flex-end;
+}
+
+.qty-down {
+  align-items: flex-start;
+}
+
+.qty-up:disabled,
+.qty-down:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .qty-up:hover:not(:disabled),
+  .qty-down:hover:not(:disabled) {
+    color: var(--font-color-black);
+  }
 }
 
 /* ── Botones ── */
