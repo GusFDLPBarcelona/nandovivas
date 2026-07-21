@@ -354,31 +354,27 @@
 }
 
 .continue-shopping {
-  position: relative;
-  font-size: 12px;
-  font-weight: 400;
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  background-color: transparent;
   color: var(--font-color-black);
-  text-decoration: none;
+  border: 1px solid var(--font-color-black);
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: var(--font-weight-medium);
   text-transform: uppercase;
-  align-self: center;
-}
-
-.continue-shopping::after {
-  content: "";
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background-color: var(--font-color-black);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.2s ease;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  text-align: center;
+  box-sizing: border-box;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 @media (hover: hover) {
-  .continue-shopping:hover::after {
-    transform: scaleX(1);
+  .continue-shopping:hover {
+    background-color: var(--font-color-black);
+    color: var(--background-color);
   }
 }
 
