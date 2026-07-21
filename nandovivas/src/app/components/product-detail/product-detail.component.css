@@ -1,6 +1,6 @@
 /* ── Contenedor principal ── */
 .detail-container {
-  padding: 130px 15px 60px;
+  padding: 160px 15px 60px;
   min-height: 100vh;
   background-color: var(--background-color);
 }
@@ -48,7 +48,7 @@
 .back-link::after {
   content: "";
   position: absolute;
-  bottom: -2px;
+  bottom: 0px;
   left: 12px;
   right: 12px;
   width: auto;
@@ -67,7 +67,7 @@
 .product-layout {
   display: grid;
   grid-template-columns: 55fr 45fr;
-  gap: 32px;
+  gap: 27px;
   align-items: start;
 }
 
@@ -129,7 +129,7 @@
 .info-col {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 13px;
 }
 
 .product-name {
@@ -277,14 +277,21 @@
 .btn-buy-now {
   flex: 1;
   padding: 14px;
-  background-color: #2563eb;
-  color: #fff;
-  border: none;
+  background-color: transparent;
+  color: var(--font-color-black);
+  border: 1px solid var(--font-color-black);
   cursor: pointer;
   font-size: 14px;
   font-family: inherit;
   font-weight: var(--font-weight-medium);
-  transition: opacity 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .btn-buy-now:hover:not(:disabled) {
+    background-color: var(--font-color-black);
+    color: var(--background-color);
+  }
 }
 
 .btn-add-cart:disabled,
@@ -312,7 +319,7 @@
 .view-cart-link::after {
   content: "";
   position: absolute;
-  bottom: -2px;
+  bottom: 0px;
   left: 0;
   right: 0;
   height: 1px;
@@ -341,7 +348,7 @@
 .continue-shopping::after {
   content: "";
   position: absolute;
-  bottom: -2px;
+  bottom: 0px;
   left: 0;
   right: 0;
   height: 1px;
