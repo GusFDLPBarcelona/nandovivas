@@ -89,12 +89,10 @@
         <!-- Cantidad -->
         <div class="selector-group">
           <p class="selector-label">Quantity</p>
-          <div class="qty-wrapper">
-            <span class="qty-number">{{ quantity() }}</span>
-            <div class="qty-spinners">
-              <button class="qty-up" type="button" (click)="incrementQty()" [disabled]="quantity() >= maxStock()">▲</button>
-              <button class="qty-down" type="button" (click)="decrementQty()" [disabled]="quantity() <= 1">▼</button>
-            </div>
+          <div class="qty-control">
+            <button class="qty-btn" type="button" (click)="decrementQty()" [disabled]="quantity() <= 1">−</button>
+            <span class="qty-value">{{ quantity() }}</span>
+            <button class="qty-btn" type="button" (click)="incrementQty()" [disabled]="quantity() >= maxStock() - cartQtyForSelection()">+</button>
           </div>
         </div>
 
@@ -108,13 +106,24 @@
           </button>
         </div>
 
-        @if (cartService.itemCount() > 0) {
-          <a routerLink="/cart" class="view-cart-link">View cart</a>
+        @if (isStockZero()) {
+          <p class="stock-limit-msg">
+            {{ product!.stockType === 'unique' ? 'This piece is sold out.' : 'Currently out of stock.' }}
+          </p>
+        } @else if (alreadyAtMax()) {
+          <p class="stock-limit-msg">All available stock is in your cart.</p>
+        } @else if (atQtyMax()) {
+          <p class="stock-limit-msg">Maximum available stock.</p>
         }
 
-        <a routerLink="/shop" [queryParams]="backQueryParams()" class="continue-shopping">
-          Continue Shopping
-        </a>
+        <div class="cart-links">
+          @if (cartService.itemCount() > 0) {
+            <a routerLink="/cart" class="view-cart-link">View cart</a>
+          }
+          <a routerLink="/shop" [queryParams]="backQueryParams()" class="continue-shopping">
+            Continue Shopping
+          </a>
+        </div>
       </div>
 
     </div>

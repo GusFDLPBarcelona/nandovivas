@@ -64,13 +64,43 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     return col?.sizes?.find(s => s.label === this.selectedSize())?.stock ?? 0;
   });
 
+  cartQtyForSelection = computed((): number => {
+    const p = this.product;
+    if (!p) return 0;
+    const item = this.cartService.cart().find(
+      i => i.productId === p.id &&
+           i.size === (this.selectedSize() ?? undefined) &&
+           i.color === (this.selectedColor() ?? undefined)
+    );
+    return item?.quantity ?? 0;
+  });
+
+  isStockZero = computed((): boolean => {
+    const p = this.product;
+    if (!p) return false;
+    if (p.hasColors && !this.selectedColor()) return false;
+    if (p.hasSizes && !this.selectedSize()) return false;
+    return this.maxStock() === 0;
+  });
+
+  alreadyAtMax = computed((): boolean => {
+    if (!this.canAddToCart()) return false;
+    return this.cartQtyForSelection() >= this.maxStock();
+  });
+
+  atQtyMax = computed((): boolean => {
+    if (this.isStockZero() || this.alreadyAtMax()) return false;
+    const remaining = this.maxStock() - this.cartQtyForSelection();
+    return remaining > 0 && this.quantity() >= remaining;
+  });
+
   addToCartEnabled = computed((): boolean => {
     const p = this.product;
     if (!p) return false;
     if (p.hasColors && !this.selectedColor()) return false;
     // si falta talla el botón sigue clicable — el click muestra el error inline
     if (p.hasSizes && !this.selectedSize()) return true;
-    return this.maxStock() > 0;
+    return this.maxStock() > 0 && !this.alreadyAtMax();
   });
 
   canAddToCart = computed((): boolean => {
@@ -133,7 +163,8 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   }
 
   incrementQty(): void {
-    this.quantity.update(q => Math.min(q + 1, this.maxStock()));
+    const remaining = this.maxStock() - this.cartQtyForSelection();
+    this.quantity.update(q => Math.min(q + 1, remaining));
   }
 
   decrementQty(): void {
@@ -162,12 +193,16 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
       maxStock:  this.maxStock(),
     };
 
-    this.cartService.addItem(item);
-    this.toastService.showAddedToCart(
-      this.cartService.itemCount(),
-      () => this.router.navigate(['/cart'])
-    );
-    this.quantity.set(1);
+    const added = this.cartService.addItem(item);
+    if (added) {
+      this.toastService.showAddedToCart(
+        this.cartService.itemCount(),
+        () => this.router.navigate(['/cart'])
+      );
+      this.quantity.set(1);
+    } else {
+      this.toastService.showInfo('No more stock available for this item');
+    }
   }
 
   buyNow(): void {
