@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed, HostListener } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { CartService } from '../../services/cart.service';
@@ -34,6 +34,11 @@ export class CartComponent {
     } else {
       this.cartService.removeItem(item.productId, item.size, item.color);
     }
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    if (this.confirmingClear()) this.confirmingClear.set(false);
   }
 
   requestClear(): void  { this.confirmingClear.set(true); }

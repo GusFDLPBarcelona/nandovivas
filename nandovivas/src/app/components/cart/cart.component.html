@@ -22,16 +22,6 @@
       <!-- Cabecera -->
       <div class="cart-header">
         <span class="cart-title">CART</span>
-        @if (!confirmingClear()) {
-          <button class="clear-btn" (click)="requestClear()">Clear cart</button>
-        } @else {
-          <span class="clear-confirm">
-            Clear all?&nbsp;
-            <button class="clear-confirm-btn" (click)="executeClear()">Confirm</button>
-            &nbsp;/&nbsp;
-            <button class="clear-confirm-btn" (click)="cancelClear()">Cancel</button>
-          </span>
-        }
       </div>
 
       <!-- Lista de items -->
@@ -63,12 +53,14 @@
                 [attr.aria-label]="item.quantity === 1 ? 'Eliminar' : 'Reducir cantidad'"
               >{{ item.quantity === 1 ? '×' : '−' }}</button>
               <span class="qty-value">{{ item.quantity }}</span>
-              <button
-                class="qty-btn"
-                (click)="increase(item)"
-                [disabled]="item.quantity >= item.maxStock"
-                aria-label="Aumentar cantidad"
-              >+</button>
+              <span [title]="item.quantity >= item.maxStock ? 'You have the remaining stock in your cart' : ''">
+                <button
+                  class="qty-btn"
+                  (click)="increase(item)"
+                  [disabled]="item.quantity >= item.maxStock"
+                  aria-label="Aumentar cantidad"
+                >+</button>
+              </span>
             </div>
           </li>
         }
@@ -88,6 +80,15 @@
         <a routerLink="/shop" [queryParams]="backQueryParams()" class="continue-shopping">
           Continue shopping
         </a>
+
+        @if (!confirmingClear()) {
+          <button class="btn-clear" (click)="requestClear(); $event.stopPropagation()">Clear cart</button>
+        } @else {
+          <div class="clear-confirming-row" (click)="$event.stopPropagation()">
+            <button class="btn-clear-cancel" (click)="cancelClear()">Cancel</button>
+            <button class="btn-clear-confirm" (click)="executeClear()">Confirm?</button>
+          </div>
+        }
       </div>
 
     }

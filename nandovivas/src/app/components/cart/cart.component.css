@@ -119,8 +119,9 @@
 .cart-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding-bottom: 16px;
+  justify-content: flex-start;
+  margin-top: 20px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--font-color-black);
   margin-bottom: 0;
 }
@@ -132,43 +133,85 @@
   letter-spacing: 0.08em;
 }
 
-.clear-btn {
-  font-size: 11px;
+.btn-clear {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  background-color: transparent;
   color: var(--font-color-black);
-  background: none;
-  border: none;
-  cursor: pointer;
-  opacity: 0.5;
+  border: 1px solid var(--font-color-black);
+  font-size: 14px;
   font-family: inherit;
+  font-weight: var(--font-weight-medium);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+  text-align: center;
+  cursor: pointer;
+  box-sizing: border-box;
+  opacity: 0.45;
   transition: opacity 0.2s ease;
 }
 
 @media (hover: hover) {
-  .clear-btn:hover {
+  .btn-clear:hover {
     opacity: 1;
   }
 }
 
-.clear-confirm {
-  font-size: 11px;
-  color: var(--font-color-black);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.clear-confirming-row {
+  display: flex;
 }
 
-.clear-confirm-btn {
-  font-size: 11px;
+.btn-clear-cancel {
+  flex: 0 0 74%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 16px;
+  background-color: var(--font-color-black);
+  color: var(--background-color);
+  border: 1px solid var(--font-color-black);
+  border-right: none;
+  font-size: 14px;
   font-family: inherit;
-  font-weight: var(--font-weight-bold);
-  color: var(--font-color-black);
-  background: none;
-  border: none;
-  cursor: pointer;
+  font-weight: var(--font-weight-medium);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  text-decoration: underline;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-sizing: border-box;
+  white-space: nowrap;
+  transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-clear-confirm {
+  flex: 1;
+  padding: 14px 16px;
+  background-color: transparent;
+  color: var(--font-color-black);
+  border: 1px solid var(--font-color-black);
+  border-left: none;
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-sizing: border-box;
+  opacity: 0.45;
+  transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .clear-confirming-row:has(.btn-clear-confirm:hover) .btn-clear-confirm {
+    background-color: var(--font-color-black);
+    color: var(--background-color);
+    opacity: 1;
+  }
+  .clear-confirming-row:has(.btn-clear-confirm:hover) .btn-clear-cancel {
+    background-color: transparent;
+    color: var(--font-color-black);
+    opacity: 0.45;
+  }
 }
 
 /* ── Lista de items ── */
