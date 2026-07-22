@@ -11,7 +11,7 @@ export class CartService {
   readonly itemCount = computed(() => this.items().reduce((sum, i) => sum + i.quantity, 0));
   readonly total     = computed(() => this.items().reduce((sum, i) => sum + i.price * i.quantity, 0));
 
-  addItem(incoming: CartItem): void {
+  addItem(incoming: CartItem): boolean {
     const current = this.items();
     const idx = current.findIndex(
       i => i.productId === incoming.productId &&
@@ -19,14 +19,16 @@ export class CartService {
            i.color === incoming.color
     );
     if (idx >= 0) {
+      const existing = current[idx];
+      const newQty = Math.min(existing.quantity + incoming.quantity, incoming.maxStock);
+      if (newQty <= existing.quantity) return false;
       const updated = [...current];
-      updated[idx] = {
-        ...updated[idx],
-        quantity: Math.min(updated[idx].quantity + incoming.quantity, updated[idx].maxStock),
-      };
+      updated[idx] = { ...existing, quantity: newQty, maxStock: incoming.maxStock };
       this.persist(updated);
+      return true;
     } else {
       this.persist([...current, incoming]);
+      return true;
     }
   }
 

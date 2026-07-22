@@ -145,7 +145,7 @@ export class ToastService {
       duration: 5000,
       panelClass: ['toast-info'],
       horizontalPosition: 'center',
-      verticalPosition: 'bottom',
+      verticalPosition: 'top',
     });
 
     ref.onAction().subscribe(() => {
