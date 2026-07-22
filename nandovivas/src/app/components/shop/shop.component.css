@@ -129,11 +129,37 @@
   }
 }
 
-/* ── Info bajo la imagen ── */
-.product-info {
+.product-info-text {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
+}
+
+.badge-soldout {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background-color: #b91c1c;
+  color: #fff;
+  font-size: 8px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* ── Info bajo la imagen ── */
+.product-info {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
   padding: 8px 0 12px;
   background-color: var(--background-color);
 }

@@ -29,6 +29,7 @@ export interface Product {
   order?: number;
   altText?: string;
   shortDescription?: string;
+  stockType?: 'unique' | 'restockable';
 }
 
 export interface CartItem {

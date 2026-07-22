@@ -79,6 +79,14 @@ export class ShopComponent implements OnInit {
     });
   }
 
+  isUniqueSoldOut(p: Product): boolean {
+    if (p.stockType !== 'unique') return false;
+    if (!p.hasColors && !p.hasSizes) return (p.stock ?? 0) === 0;
+    if (p.hasSizes && !p.hasColors) return (p.sizes ?? []).every(s => s.stock === 0);
+    if (p.hasColors && !p.hasSizes) return (p.colors ?? []).every(c => (c.stock ?? 0) === 0);
+    return (p.colors ?? []).every(c => (c.sizes ?? []).every(s => s.stock === 0));
+  }
+
   saveFilter(): void {
     if (this.activeCategory() !== 'All') {
       sessionStorage.setItem('shopFilter', this.activeCategory());

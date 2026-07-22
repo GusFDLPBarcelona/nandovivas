@@ -135,6 +135,21 @@
               </label>
             </div>
 
+            <div class="field">
+              <label>Tipo de stock</label>
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" formControlName="stockType" value="restockable" />
+                  Continuo
+                </label>
+                <label class="radio-label">
+                  <input type="radio" formControlName="stockType" value="unique" />
+                  Pieza única
+                </label>
+              </div>
+              <span class="field-hint">Pieza única muestra "Sold out" en la tienda cuando se agota.</span>
+            </div>
+
           </div>
 
           <!-- ── COL 3: VARIANTES + ACCIONES ── -->

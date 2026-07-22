@@ -50,11 +50,16 @@
           </div>
         </a>
         <div class="product-info">
-          <span class="product-name">{{ product.name }}</span>
-          @if (product.shortDescription) {
-            <span class="product-short-desc">{{ product.shortDescription }}</span>
+          <div class="product-info-text">
+            <span class="product-name">{{ product.name }}</span>
+            @if (product.shortDescription) {
+              <span class="product-short-desc">{{ product.shortDescription }}</span>
+            }
+            <span class="product-price">€ {{ product.price }}</span>
+          </div>
+          @if (isUniqueSoldOut(product)) {
+            <span class="badge-soldout">SOLD<br>OUT</span>
           }
-          <span class="product-price">€ {{ product.price }}</span>
         </div>
       </div>
     }
