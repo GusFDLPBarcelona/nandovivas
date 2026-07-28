@@ -74,9 +74,9 @@
               id="fromEmail"
               type="email"
               formControlName="fromEmail"
-              [placeholder]="fromEmail?.invalid && fromEmail?.touched ? 'Must be a valid email' : ''"
-              [value]="fromEmail?.invalid && fromEmail?.touched ? '' : fromEmail?.value"
-              [class.error]="fromEmail?.invalid && fromEmail?.touched"
+              [placeholder]="fromEmail.invalid && fromEmail.touched ? 'Must be a valid email' : ''"
+              [value]="fromEmail.invalid && fromEmail.touched ? '' : fromEmail.value"
+              [class.error]="fromEmail.invalid && fromEmail.touched"
             />
           </div>
           <div class="form-field">
@@ -85,8 +85,8 @@
               id="subject"
               type="text"
               formControlName="subject"
-              [placeholder]="subject?.invalid && subject?.touched ? 'Subject required' : ''"
-              [class.error]="subject?.invalid && subject?.touched"
+              [placeholder]="subject.invalid && subject.touched ? 'Subject required' : ''"
+              [class.error]="subject.invalid && subject.touched"
             />
           </div>
           <div class="form-field">
@@ -95,8 +95,8 @@
               id="message"
               formControlName="message"
               rows="4"
-              [placeholder]="message?.invalid && message?.touched ? 'Drop some line' : ''"
-              [class.error]="message?.invalid && message?.touched"
+              [placeholder]="message.invalid && message.touched ? 'Drop some line' : ''"
+              [class.error]="message.invalid && message.touched"
             ></textarea>
           </div>
           <div class="form-buttons">

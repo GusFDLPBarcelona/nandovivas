@@ -140,14 +140,14 @@ closeContact(): void {
   }
 
   get fromEmail() {
-	return this.emailForm.get('fromEmail');
+	return this.emailForm.get('fromEmail')!;
   }
 
   get subject() {
-	return this.emailForm.get('subject');
+	return this.emailForm.get('subject')!;
   }
 
   get message() {
-	return this.emailForm.get('message');
+	return this.emailForm.get('message')!;
   }
 }
