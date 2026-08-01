@@ -188,11 +188,21 @@ export class WellcomeComponent implements OnInit, OnDestroy {
     this.scrollSettleTimer = setTimeout(() => this.handleScrollSettled(), 150);
   }
 
+  // 'scrollend' avisa de que el navegador terminó de mover, pero justo en ese instante su
+  // propio motor de scroll-snap puede seguir "cerrando" su animación interna — a más
+  // velocidad de deslizamiento, más notorio. Esperamos dos fotogramas completos (doble rAF)
+  // para intervenir solo cuando el navegador está de verdad en reposo, sin pisarle el pintado.
+  private handleScrollSettled(): void {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => this.applyLoopCorrection());
+    });
+  }
+
   // Si el scroll terminó sobre uno de los clones de los extremos, saltamos sin animación
   // a la foto real equivalente — visualmente idéntica, así que el salto no se nota.
   // Nunca corregimos mientras el dedo sigue tocando: algunos navegadores avisan de "parón"
   // (scrollend) en mitad de un gesto largo, no solo al terminar de verdad.
-  private handleScrollSettled(): void {
+  private applyLoopCorrection(): void {
     if (this.touchActive) return;
 
     const track = this.trackRef?.nativeElement;
@@ -217,8 +227,10 @@ export class WellcomeComponent implements OnInit, OnDestroy {
     this.touchActive = false;
     if (this.resumeAutoplayTimer) clearTimeout(this.resumeAutoplayTimer);
     this.resumeAutoplayTimer = setTimeout(() => (this.userInteracting = false), 1000);
-    // Al soltar, si ya quedamos sobre un clon (dedo levantado justo ahí, sin inercia), corregimos.
-    this.handleScrollSettled();
+    // No corregimos aquí: en el instante de touchend el navegador aún no ha decidido el
+    // destino final del gesto (eso depende de la velocidad de suelta, resuelta después).
+    // Dejamos que 'scrollend' — que dispara cuando el navegador ya asentó de verdad,
+    // con o sin inercia — sea la única fuente de verdad para handleScrollSettled().
   }
 
   private scrollToIndex(index: number, smooth = true): void {
