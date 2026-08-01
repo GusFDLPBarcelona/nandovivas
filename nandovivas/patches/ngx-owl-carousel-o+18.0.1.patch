@@ -1,0 +1,26 @@
+diff --git a/node_modules/ngx-owl-carousel-o/esm2022/lib/carousel/stage/stage.component.mjs b/node_modules/ngx-owl-carousel-o/esm2022/lib/carousel/stage/stage.component.mjs
+index c88b272..3267422 100644
+--- a/node_modules/ngx-owl-carousel-o/esm2022/lib/carousel/stage/stage.component.mjs
++++ b/node_modules/ngx-owl-carousel-o/esm2022/lib/carousel/stage/stage.component.mjs
+@@ -229,7 +229,7 @@ export class StageComponent {
+      * @param coordinate coordinate to be set to .owl-stage
+      */
+     _animate(coordinate) {
+-        this.renderer.setStyle(this.el.nativeElement.children[0], 'transform', `translate3d(${coordinate}px,0px,0px`);
++        this.renderer.setStyle(this.el.nativeElement.children[0], 'transform', `translate3d(${coordinate}px,0px,0px)`);
+         this.renderer.setStyle(this.el.nativeElement.children[0], 'transition', '0s');
+     }
+     /**
+diff --git a/node_modules/ngx-owl-carousel-o/fesm2022/ngx-owl-carousel-o.mjs b/node_modules/ngx-owl-carousel-o/fesm2022/ngx-owl-carousel-o.mjs
+index 998d587..357fa2c 100644
+--- a/node_modules/ngx-owl-carousel-o/fesm2022/ngx-owl-carousel-o.mjs
++++ b/node_modules/ngx-owl-carousel-o/fesm2022/ngx-owl-carousel-o.mjs
+@@ -2914,7 +2914,7 @@ class StageComponent {
+      * @param coordinate coordinate to be set to .owl-stage
+      */
+     _animate(coordinate) {
+-        this.renderer.setStyle(this.el.nativeElement.children[0], 'transform', `translate3d(${coordinate}px,0px,0px`);
++        this.renderer.setStyle(this.el.nativeElement.children[0], 'transform', `translate3d(${coordinate}px,0px,0px)`);
+         this.renderer.setStyle(this.el.nativeElement.children[0], 'transition', '0s');
+     }
+     /**
