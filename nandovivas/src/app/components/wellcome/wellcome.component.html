@@ -3,13 +3,15 @@
        (mousemove)="onMouseMove()"
        (mouseleave)="onMouseLeave()"
        [class.nav-visible]="navVisible()">
-    <owl-carousel-o
-      #owlCarousel
-      [options]="carouselOptions"
-      class="fullscreen-carousel">
 
-      @for (image of imagesGallery(); track image.id) {
-        <ng-template carouselSlide>
+    @if (isTouchDevice()) {
+      <!-- Móvil/táctil: scroll nativo del navegador (inercia real de serie) -->
+      <div class="carousel-track"
+           #track
+           (touchstart)="onUserInteractionStart()"
+           (touchend)="onUserInteractionEnd()">
+
+        @for (image of loopImages(); track $index) {
           <div class="carousel-item">
             <img
               [src]="image.image_path"
@@ -24,10 +26,36 @@
               </p>
             </div>
           </div>
-        </ng-template>
-      }
+        }
+      </div>
+    } @else {
+      <!-- Escritorio: Owl Carousel sin ningún cambio -->
+      <owl-carousel-o
+        #owlCarousel
+        [options]="carouselOptions"
+        class="fullscreen-carousel">
 
-    </owl-carousel-o>
+        @for (image of imagesGallery(); track image.id) {
+          <ng-template carouselSlide>
+            <div class="carousel-item">
+              <img
+                [src]="image.image_path"
+                alt="{{ image.title }}"
+                class="carousel-image"
+                [style.--mobile-pos-x]="(image.mobile_position_x ?? 50) + '%'" />
+
+              <div class="carousel-caption">
+                <p class="image-info">
+                  <span class="image-title">{{ image.title.toUpperCase() }}</span>
+                  <span class="image-client">{{ image.client }}</span>
+                </p>
+              </div>
+            </div>
+          </ng-template>
+        }
+
+      </owl-carousel-o>
+    }
 
     <button class="carousel-nav carousel-prev" (click)="previousSlide()" aria-label="Anterior">
       <span class="nav-arrow nav-arrow-prev"></span>
