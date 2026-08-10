@@ -1,5 +1,5 @@
 import { Component, inject, signal, computed, HostListener } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { CartService } from '../../services/cart.service';
 import { CartItem } from '../../interfaces/product';
@@ -13,6 +13,7 @@ import { CartItem } from '../../interfaces/product';
 })
 export class CartComponent {
   readonly cartService = inject(CartService);
+  private router = inject(Router);
 
   readonly cart  = this.cartService.cart;
   readonly total = this.cartService.total;
@@ -46,6 +47,7 @@ export class CartComponent {
   executeClear(): void  { this.cartService.clear(); this.confirmingClear.set(false); }
 
   checkout(): void {
-    // Fase 4 — Stripe
+    // Pasarela de pago pendiente — mientras tanto, aviso de "en construcción"
+    this.router.navigate(['/checkout']);
   }
 }
