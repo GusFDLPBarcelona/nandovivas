@@ -75,6 +75,7 @@
 .images-col {
   display: flex;
   flex-direction: row;
+  align-items: flex-start; /* evita que .product-layout (align-items: stretch) fuerce la altura de la imagen por encima de su aspect-ratio */
   gap: 8px;
 }
 
@@ -452,6 +453,7 @@
 
   .images-col {
     flex-direction: column;
+    align-items: stretch; /* en móvil sí queremos ancho completo, como hasta ahora */
     gap: 8px;
   }
 
