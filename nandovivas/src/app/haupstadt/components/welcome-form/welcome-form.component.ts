@@ -86,7 +86,7 @@ export class WelcomeFormComponent implements OnInit {
       let imagePath = this.previewUrl() ?? '';
       if (this.selectedFile) {
         const filename = `${Date.now()}_${this.selectedFile.name}`;
-        imagePath = await this.storageService.uploadImage(`gallery/${filename}`, this.selectedFile);
+        imagePath = await this.storageService.uploadMedia(`gallery/${filename}`, this.selectedFile);
       }
 
       // Solo incluimos 'order' si tiene valor (evitamos guardar null en Firestore)

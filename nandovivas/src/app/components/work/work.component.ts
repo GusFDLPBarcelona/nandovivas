@@ -18,6 +18,7 @@ import { Project } from '../../interfaces/project';
 import { ToastService } from '../../services/toast.service';
 import { CommonModule } from '@angular/common';
 import autoAnimate from '@formkit/auto-animate';
+import { isVideoUrl } from '../../shared/media-utils';
 
 @Component({
   selector: 'app-work',
@@ -38,6 +39,7 @@ export class WorkComponent implements OnInit, AfterViewInit {
 
   projects = signal<Project[]>([]);
   activeCategory = signal<string>('All');
+  readonly isVideoUrl = isVideoUrl;
 
   isMobile = signal(window.innerWidth <= 767);
   dropdownOpen = signal(false);

@@ -244,7 +244,7 @@ export class ShopFormComponent implements OnInit {
 
       let coverUrl = this.coverPreview() ?? '';
       if (this.coverFile) {
-        coverUrl = await this.storageService.uploadImage(
+        coverUrl = await this.storageService.uploadMedia(
           `products/${productId}/cover/${Date.now()}_${this.coverFile.name}`, this.coverFile
         );
       }
@@ -252,7 +252,7 @@ export class ShopFormComponent implements OnInit {
       const existingGallery = this.galleryPreviews().filter(p => p.isExisting).map(p => p.url);
       const newGallery: string[] = [];
       for (const file of this.galleryFiles) {
-        const url = await this.storageService.uploadImage(
+        const url = await this.storageService.uploadMedia(
           `products/${productId}/gallery/${Date.now()}_${file.name}`, file
         );
         newGallery.push(url);
@@ -264,7 +264,7 @@ export class ShopFormComponent implements OnInit {
           const c = this.colors[i];
           let imageUrl = c.imageUrl;
           if (c.file) {
-            imageUrl = await this.storageService.uploadImage(
+            imageUrl = await this.storageService.uploadMedia(
               `products/${productId}/colors/${i}_${Date.now()}_${c.file.name}`, c.file
             );
           }

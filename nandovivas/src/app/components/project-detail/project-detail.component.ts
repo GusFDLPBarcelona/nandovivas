@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import { Project } from '../../interfaces/project';
+import { isVideoUrl } from '../../shared/media-utils';
 
 @Component({
   selector: 'app-project-detail',
@@ -16,6 +17,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
   private metaService = inject(Meta);
   project = signal<Project | null>(null);
   backQueryParams = signal<{ category?: string }>({});
+  readonly isVideoUrl = isVideoUrl;
 
   formatText(text: string): string {
     if (/<[a-z][\s\S]*>/i.test(text)) return text;

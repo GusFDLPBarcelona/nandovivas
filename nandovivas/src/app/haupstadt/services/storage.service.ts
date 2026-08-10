@@ -25,9 +25,16 @@ export class StorageService {
     });
   }
 
-  // Sube una imagen. Los GIFs se suben tal cual (preserva animación).
-  // El resto se convierte a WebP automáticamente.
-  async uploadImage(path: string, file: File): Promise<string> {
+  // Sube una imagen o un vídeo. Los vídeos y los GIFs se suben tal cual (no se pueden
+  // "convertir" a WebP sin perder la animación/el movimiento). El resto de imágenes
+  // se convierte a WebP automáticamente.
+  async uploadMedia(path: string, file: File): Promise<string> {
+    if (file.type.startsWith('video/')) {
+      const videoPath = path.replace(/\.[^.]+$/, '.mp4');
+      const storageRef = ref(this.storage, videoPath);
+      await uploadBytes(storageRef, file, { contentType: 'video/mp4' });
+      return getDownloadURL(storageRef);
+    }
     if (file.type === 'image/gif') {
       const storageRef = ref(this.storage, path);
       await uploadBytes(storageRef, file, { contentType: 'image/gif' });

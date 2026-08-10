@@ -51,11 +51,19 @@
         (click)="saveFilter()"
         class="block relative overflow-hidden"
       >
-        <img
-          [src]="project.image"
-          [alt]="project.altText || project.title"
-          class="project-image"
-        />
+        @if (isVideoUrl(project.image)) {
+          <video
+            [src]="project.image"
+            class="project-image"
+            muted loop autoplay playsinline
+          ></video>
+        } @else {
+          <img
+            [src]="project.image"
+            [alt]="project.altText || project.title"
+            class="project-image"
+          />
+        }
       </a>
       <div class="project-details-container">
         <div class="project-details">
