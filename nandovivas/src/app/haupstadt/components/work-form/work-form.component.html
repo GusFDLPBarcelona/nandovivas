@@ -25,14 +25,18 @@
               <label>Portada</label>
               @if (coverPreview()) {
                 <div class="img-preview">
-                  <img [src]="coverPreview()!" alt="Portada" />
+                  @if (isVideoUrl(coverPreview())) {
+                    <video [src]="coverPreview()!" muted loop autoplay playsinline></video>
+                  } @else {
+                    <img [src]="coverPreview()!" alt="Portada" />
+                  }
                 </div>
               }
               <label class="file-label" for="coverInput">
                 {{ isEditMode && coverPreview() ? 'Reemplazar portada' : 'Seleccionar portada' }}
               </label>
-              <input id="coverInput" type="file" accept="image/*" (change)="onCoverSelected($event)" class="file-input" />
-              <span class="field-hint">Se convertirá a WebP automáticamente.</span>
+              <input id="coverInput" type="file" accept="image/*,video/mp4" (change)="onCoverSelected($event)" class="file-input" />
+              <span class="field-hint">Imagen: se convierte a WebP. Vídeo: se sube en bucle sin sonido.</span>
             </div>
 
             <!-- Título -->
@@ -99,13 +103,17 @@
               <label>Portada detalle <span class="field-optional">(opcional)</span></label>
               @if (detailCoverPreview()) {
                 <div class="img-preview">
-                  <img [src]="detailCoverPreview()!" alt="Portada detalle" />
+                  @if (isVideoUrl(detailCoverPreview())) {
+                    <video [src]="detailCoverPreview()!" muted loop autoplay playsinline></video>
+                  } @else {
+                    <img [src]="detailCoverPreview()!" alt="Portada detalle" />
+                  }
                 </div>
               }
               <label class="file-label" for="detailCoverInput">
                 {{ detailCoverPreview() ? 'Reemplazar' : 'Seleccionar' }}
               </label>
-              <input id="detailCoverInput" type="file" accept="image/*" (change)="onDetailCoverSelected($event)" class="file-input" />
+              <input id="detailCoverInput" type="file" accept="image/*,video/mp4" (change)="onDetailCoverSelected($event)" class="file-input" />
               <span class="field-hint">Si no se sube, se usa la portada de Work.</span>
             </div>
           </div>
@@ -138,15 +146,39 @@
                 <div class="detail-strip">
                   @for (preview of detailPreviews(); track $index) {
                     <div class="detail-thumb">
-                      <img [src]="preview.url" alt="Detalle" />
+                      @if (isVideoUrl(preview.url)) {
+                        <video [src]="preview.url" muted loop autoplay playsinline></video>
+                      } @else {
+                        <img [src]="preview.url" alt="Detalle" />
+                      }
                       <button type="button" class="thumb-remove" (click)="removeDetailImage($index)">×</button>
                     </div>
                   }
                 </div>
               }
-              <label class="file-label" for="detailInput">+ Añadir imágenes</label>
-              <input id="detailInput" type="file" accept="image/*" multiple (change)="onDetailFilesSelected($event)" class="file-input" />
-              <span class="field-hint">Puedes añadir varias a la vez. Se convierten a WebP.</span>
+              <label class="file-label" for="detailInput">+ Añadir imágenes o vídeos</label>
+              <input id="detailInput" type="file" accept="image/*,video/mp4" multiple (change)="onDetailFilesSelected($event)" class="file-input" />
+              <span class="field-hint">Puedes añadir varias a la vez. Imágenes: se convierten a WebP. Vídeos: en bucle sin sonido.</span>
+            </div>
+
+            <!-- Enlaces -->
+            <div class="field">
+              <label>Enlaces <span class="field-optional">(opcional)</span></label>
+              @if (links().length > 0) {
+                <div class="links-list">
+                  @for (link of links(); track $index) {
+                    <div class="link-row">
+                      <input type="text" placeholder="Título (ej: Ver sitio)"
+                        [value]="link.title" (input)="updateLinkTitle($index, $any($event.target).value)" />
+                      <input type="url" placeholder="https://…"
+                        [value]="link.url" (input)="updateLinkUrl($index, $any($event.target).value)" />
+                      <button type="button" class="link-remove-btn" (click)="removeLink($index)">×</button>
+                    </div>
+                  }
+                </div>
+              }
+              <button type="button" class="file-label" (click)="addLink()">+ Añadir enlace</button>
+              <span class="field-hint">Aparece en la ficha del proyecto con el icono de flecha. Si se deja vacío, no se muestra nada.</span>
             </div>
 
             <!-- Créditos -->

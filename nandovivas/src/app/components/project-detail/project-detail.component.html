@@ -22,17 +22,35 @@
         @if (p.credits) {
           <div class="project-credits" [innerHTML]="formatText(p.credits)"></div>
         }
+        @if (p.links && p.links.length > 0) {
+          <div class="project-links">
+            @for (link of p.links; track link.url) {
+              <a [href]="link.url" target="_blank" rel="noopener noreferrer" class="project-link">
+                <img src="assets/link-arrow.svg" alt="" class="project-link-icon" />
+                {{ link.title }}
+              </a>
+            }
+          </div>
+        }
       </div>
     </div>
 
     <div class="hero-image-container">
-      <img class="hero-image" [src]="p.detailImage || p.image" [alt]="p.altText || p.title" />
+      @if (isVideoUrl(p.detailImage || p.image)) {
+        <video class="hero-image" [src]="p.detailImage || p.image" muted loop autoplay playsinline></video>
+      } @else {
+        <img class="hero-image" [src]="p.detailImage || p.image" [alt]="p.altText || p.title" />
+      }
     </div>
 
     @if (p.images && p.images.length > 0) {
       <div class="gallery-grid">
         @for (img of p.images; track img) {
-          <img class="gallery-image" [src]="img" [alt]="p.altText || p.title" />
+          @if (isVideoUrl(img)) {
+            <video class="gallery-image" [src]="img" muted loop autoplay playsinline></video>
+          } @else {
+            <img class="gallery-image" [src]="img" [alt]="p.altText || p.title" />
+          }
         }
       </div>
     }

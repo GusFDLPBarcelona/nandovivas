@@ -13,4 +13,5 @@ export interface Project {
     slug?: string;
     originalOrder?: number;
     matchesFilter?: boolean;
+    links?: { title: string; url: string }[];
 }

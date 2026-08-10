@@ -5,6 +5,7 @@ import { take } from 'rxjs';
 import { ProjectsService } from '../../../services/projects.service';
 import { WellcomeGalleryService } from '../../../services/wellcome_gallery.service';
 import { StorageService } from '../../services/storage.service';
+import { isVideoUrl } from '../../../shared/media-utils';
 
 const CATEGORIES = ['Editorial', 'Branding', 'Typography', 'Packaging', 'Illustration', 'Campaign'];
 
@@ -65,6 +66,10 @@ export class WorkFormComponent implements OnInit {
   detailFiles: File[] = [];
   detailPreviews = signal<{ url: string; isExisting: boolean }[]>([]);
 
+  // Enlaces (título + URL, opcional, repetible)
+  links = signal<{ title: string; url: string }[]>([]);
+  readonly isVideoUrl = isVideoUrl;
+
   form = this.fb.group({
     title:         ['', Validators.required],
     client:        ['', Validators.required],
@@ -121,6 +126,9 @@ export class WorkFormComponent implements OnInit {
           }
           if (project.images?.length) {
             this.detailPreviews.set(project.images.map(url => ({ url, isExisting: true })));
+          }
+          if (project.links?.length) {
+            this.links.set(project.links.map(l => ({ ...l })));
           }
           // Inicializar contenido de los editores rich text
           setTimeout(() => {
@@ -223,6 +231,22 @@ export class WorkFormComponent implements OnInit {
     this.detailPreviews.update(prev => prev.filter((_, i) => i !== index));
   }
 
+  addLink(): void {
+    this.links.update(prev => [...prev, { title: '', url: '' }]);
+  }
+
+  removeLink(index: number): void {
+    this.links.update(prev => prev.filter((_, i) => i !== index));
+  }
+
+  updateLinkTitle(index: number, value: string): void {
+    this.links.update(prev => prev.map((l, i) => i === index ? { ...l, title: value } : l));
+  }
+
+  updateLinkUrl(index: number, value: string): void {
+    this.links.update(prev => prev.map((l, i) => i === index ? { ...l, url: value } : l));
+  }
+
   async save() {
     if (this.form.invalid) return;
     if (this.selectedCategories.length === 0) {
@@ -246,14 +270,14 @@ export class WorkFormComponent implements OnInit {
       let coverUrl = this.coverPreview() ?? '';
       if (this.coverFile) {
         const filename = `${Date.now()}_${this.coverFile.name}`;
-        coverUrl = await this.storageService.uploadImage(`projects/${projectId}/cover/${filename}`, this.coverFile);
+        coverUrl = await this.storageService.uploadMedia(`projects/${projectId}/cover/${filename}`, this.coverFile);
       }
 
       // Subir portada de detalle si hay archivo nuevo
       let detailCoverUrl: string | null = null;
       if (this.detailCoverFile) {
         const filename = `${Date.now()}_${this.detailCoverFile.name}`;
-        detailCoverUrl = await this.storageService.uploadImage(`projects/${projectId}/detail-cover/${filename}`, this.detailCoverFile);
+        detailCoverUrl = await this.storageService.uploadMedia(`projects/${projectId}/detail-cover/${filename}`, this.detailCoverFile);
       }
 
       // Subir imágenes de detalle nuevas y combinar con las existentes
@@ -264,7 +288,7 @@ export class WorkFormComponent implements OnInit {
       const newDetailUrls: string[] = [];
       for (const file of this.detailFiles) {
         const filename = `${Date.now()}_${file.name}`;
-        const url = await this.storageService.uploadImage(`projects/${projectId}/images/${filename}`, file);
+        const url = await this.storageService.uploadMedia(`projects/${projectId}/images/${filename}`, file);
         newDetailUrls.push(url);
       }
       const allDetailUrls = [...existingUrls, ...newDetailUrls];
@@ -283,6 +307,7 @@ export class WorkFormComponent implements OnInit {
       data['credits']     = v.credits ?? '';
       data['images'] = allDetailUrls;
       if (detailCoverUrl)          data['detailImage']   = detailCoverUrl;
+      data['links'] = this.links().filter(l => l.title.trim() && l.url.trim());
 
       if (this.isEditMode && this.editId) {
         await this.projectsService.updateProject(this.editId, data as any);

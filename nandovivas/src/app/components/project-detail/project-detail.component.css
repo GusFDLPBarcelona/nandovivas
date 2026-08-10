@@ -133,6 +133,34 @@
   margin-top: 0.25em;
 }
 
+.project-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--font-color-black);
+  text-decoration: none;
+}
+
+.project-link:hover {
+  text-decoration: underline;
+}
+
+.project-link-icon {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+}
+
 /* ===== Imagen hero ===== */
 .hero-image-container {
   margin-bottom: 15px;
