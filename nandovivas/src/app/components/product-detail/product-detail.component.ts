@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, ViewChild, HostListener, inject, signal, computed } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
@@ -13,13 +13,15 @@ import { ToastService } from '../../services/toast.service';
   templateUrl: './product-detail.component.html',
   styleUrls: ['./product-detail.component.css'],
 })
-export class ProductDetailComponent implements OnInit, OnDestroy {
+export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit {
   private route        = inject(ActivatedRoute);
   private router       = inject(Router);
   private titleService = inject(Title);
   private metaService  = inject(Meta);
   readonly cartService = inject(CartService);
   private toastService = inject(ToastService);
+
+  @ViewChild('thumbStrip') thumbStripRef?: ElementRef<HTMLDivElement>;
 
   product: Product | null = null;
 
@@ -28,6 +30,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   selectedSize   = signal<string | null>(null);
   quantity       = signal(1);
   showSizeError  = signal(false);
+  thumbsOverflow = signal(false);
 
   backQueryParams = computed(() => {
     const saved = sessionStorage.getItem('shopFilter');
@@ -137,6 +140,11 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     this.metaService.updateTag({ property: 'og:image', content: p.image });
   }
 
+  ngAfterViewInit(): void {
+    // esperar al primer render de las miniaturas para medir si sobran
+    setTimeout(() => this.checkThumbsOverflow(), 0);
+  }
+
   ngOnDestroy(): void {
     this.titleService.setTitle('Nando Vivas');
     this.metaService.updateTag({ name: 'description', content: 'Graphic design, illustration, and art direction by Nando Vivas.' });
@@ -146,6 +154,26 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
   setMainImage(url: string): void {
     this.mainImage.set(url);
+  }
+
+  private checkThumbsOverflow(): void {
+    const el = this.thumbStripRef?.nativeElement;
+    if (!el) return;
+    this.thumbsOverflow.set(el.scrollWidth > el.clientWidth + 1);
+  }
+
+  scrollThumbs(direction: 1 | -1): void {
+    const el = this.thumbStripRef?.nativeElement;
+    if (!el) return;
+    const thumbStep = 90 + 8; // ancho de miniatura + gap
+    el.scrollBy({ left: direction * thumbStep, behavior: 'smooth' });
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  handleThumbsKeyboard(event: KeyboardEvent): void {
+    if (!this.thumbsOverflow()) return;
+    if (event.key === 'ArrowLeft') this.scrollThumbs(-1);
+    else if (event.key === 'ArrowRight') this.scrollThumbs(1);
   }
 
   selectColor(color: ProductColor): void {

@@ -16,15 +16,26 @@
         </div>
 
         @if (allImages().length > 1) {
-          <div class="thumbnails">
-            @for (img of allImages(); track img) {
-              <div
-                class="thumb"
-                [class.active]="mainImage() === img"
-                (click)="setMainImage(img)"
-              >
-                <img [src]="img" alt="" />
-              </div>
+          <div class="thumbnails-wrapper">
+            <div class="thumbnails" #thumbStrip>
+              @for (img of allImages(); track img) {
+                <div
+                  class="thumb"
+                  [class.active]="mainImage() === img"
+                  (click)="setMainImage(img)"
+                >
+                  <img [src]="img" alt="" />
+                </div>
+              }
+            </div>
+
+            @if (thumbsOverflow()) {
+              <button type="button" class="thumb-nav thumb-nav-prev" (click)="scrollThumbs(-1)" aria-label="Anterior">
+                <span class="thumb-nav-arrow thumb-nav-arrow-prev"></span>
+              </button>
+              <button type="button" class="thumb-nav thumb-nav-next" (click)="scrollThumbs(1)" aria-label="Siguiente">
+                <span class="thumb-nav-arrow thumb-nav-arrow-next"></span>
+              </button>
             }
           </div>
         }
