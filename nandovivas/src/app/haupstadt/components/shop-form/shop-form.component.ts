@@ -166,6 +166,7 @@ export class ShopFormComponent implements OnInit {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
     this.coverFile = file;
+    this.form.markAsDirty();
     const reader = new FileReader();
     reader.onload = () => this.coverPreview.set(reader.result as string);
     reader.readAsDataURL(file);
@@ -176,6 +177,7 @@ export class ShopFormComponent implements OnInit {
     const files = Array.from((event.target as HTMLInputElement).files ?? []);
     if (!files.length) return;
     this.galleryFiles.push(...files);
+    this.form.markAsDirty();
     files.forEach(file => {
       const reader = new FileReader();
       reader.onload = () => this.galleryPreviews.update(p => [...p, { url: reader.result as string, isExisting: false }]);
@@ -185,6 +187,7 @@ export class ShopFormComponent implements OnInit {
   }
 
   removeGalleryImage(index: number) {
+    this.form.markAsDirty();
     const preview = this.galleryPreviews()[index];
     if (!preview.isExisting) {
       const newFileIdx = this.galleryPreviews().slice(0, index).filter(p => !p.isExisting).length;
@@ -193,20 +196,22 @@ export class ShopFormComponent implements OnInit {
     this.galleryPreviews.update(p => p.filter((_, i) => i !== index));
   }
 
-  addSize()             { this.sizes = [...this.sizes, { label: '', stock: 0 }]; }
-  removeSize(i: number) { this.sizes = this.sizes.filter((_, idx) => idx !== i); }
+  addSize()             { this.sizes = [...this.sizes, { label: '', stock: 0 }]; this.form.markAsDirty(); }
+  removeSize(i: number) { this.sizes = this.sizes.filter((_, idx) => idx !== i); this.form.markAsDirty(); }
 
   addColor() {
     this.colors = [...this.colors, {
       name: '', hex: '#000000', imageUrl: '', imagePreview: '', file: null, stock: 0, sizes: [],
     }];
+    this.form.markAsDirty();
   }
-  removeColor(i: number) { this.colors = this.colors.filter((_, idx) => idx !== i); }
+  removeColor(i: number) { this.colors = this.colors.filter((_, idx) => idx !== i); this.form.markAsDirty(); }
 
   onColorImageSelected(event: Event, ci: number) {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
     this.colors[ci] = { ...this.colors[ci], file };
+    this.form.markAsDirty();
     const reader = new FileReader();
     reader.onload = () => {
       this.colors[ci] = { ...this.colors[ci], imagePreview: reader.result as string };
@@ -219,10 +224,12 @@ export class ShopFormComponent implements OnInit {
   addSizeToColor(ci: number) {
     this.colors[ci] = { ...this.colors[ci], sizes: [...this.colors[ci].sizes, { label: '', stock: 0 }] };
     this.colors = [...this.colors];
+    this.form.markAsDirty();
   }
   removeSizeFromColor(ci: number, si: number) {
     this.colors[ci] = { ...this.colors[ci], sizes: this.colors[ci].sizes.filter((_, i) => i !== si) };
     this.colors = [...this.colors];
+    this.form.markAsDirty();
   }
 
   requestDelete()  { this.confirmingDelete = true;  }

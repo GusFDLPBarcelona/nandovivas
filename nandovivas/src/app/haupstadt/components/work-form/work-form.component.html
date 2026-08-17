@@ -134,7 +134,7 @@
                   contenteditable="true"
                   spellcheck="false"
                   #descEditor
-                  (input)="form.patchValue({ description: descEditor.innerHTML })"
+                  (input)="form.patchValue({ description: descEditor.innerHTML }); form.markAsDirty()"
                   data-placeholder="Descripción del proyecto…"></div>
               </div>
             </div>
@@ -194,7 +194,7 @@
                   contenteditable="true"
                   spellcheck="false"
                   #creditsEditor
-                  (input)="form.patchValue({ credits: creditsEditor.innerHTML })"
+                  (input)="form.patchValue({ credits: creditsEditor.innerHTML }); form.markAsDirty()"
                   data-placeholder="Créditos del proyecto…"></div>
               </div>
             </div>
@@ -217,7 +217,8 @@
             <!-- Acciones -->
             <div class="form-actions">
               <a class="btn-secondary" routerLink="/haupstadt/work">Cancelar</a>
-              <button type="submit" class="btn-primary" [disabled]="isSaving || !!slugConflict() || isCheckingSlug()">
+              <button type="submit" class="btn-primary"
+                [disabled]="isSaving || !!slugConflict() || isCheckingSlug() || (isEditMode && form.pristine)">
                 {{ isSaving ? 'Guardando…' : 'Guardar' }}
               </button>
             </div>

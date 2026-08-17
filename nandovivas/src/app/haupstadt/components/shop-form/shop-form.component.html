@@ -183,11 +183,11 @@
                   <div class="variant-row">
                     <input class="variant-label-input"
                       [value]="size.label"
-                      (input)="size.label = $any($event.target).value"
+                      (input)="size.label = $any($event.target).value; form.markAsDirty()"
                       placeholder="Ej: S, M, XL, 50×70 cm" />
                     <input class="variant-stock-input" type="number"
                       [value]="size.stock"
-                      (input)="size.stock = +$any($event.target).value"
+                      (input)="size.stock = +$any($event.target).value; form.markAsDirty()"
                       placeholder="Stock" min="0" />
                     <button type="button" class="variant-remove" (click)="removeSize($index)">×</button>
                   </div>
@@ -205,11 +205,11 @@
                     <div class="color-entry-header">
                       <input class="color-name-input"
                         [value]="color.name"
-                        (input)="color.name = $any($event.target).value"
+                        (input)="color.name = $any($event.target).value; form.markAsDirty()"
                         placeholder="Nombre del color" />
                       <input type="color"
                         [value]="color.hex"
-                        (input)="color.hex = $any($event.target).value"
+                        (input)="color.hex = $any($event.target).value; form.markAsDirty()"
                         class="color-hex-input"
                         title="Color hex" />
                       <button type="button" class="variant-remove" (click)="removeColor(ci)">×</button>
@@ -231,7 +231,7 @@
                         <span class="variant-sublabel">Stock</span>
                         <input type="number" class="variant-stock-input"
                           [value]="color.stock"
-                          (input)="color.stock = +$any($event.target).value"
+                          (input)="color.stock = +$any($event.target).value; form.markAsDirty()"
                           placeholder="Unidades" min="0" />
                       </div>
                     }
@@ -243,11 +243,11 @@
                           <div class="variant-row">
                             <input class="variant-label-input"
                               [value]="size.label"
-                              (input)="size.label = $any($event.target).value"
+                              (input)="size.label = $any($event.target).value; form.markAsDirty()"
                               placeholder="Ej: S, M, XL" />
                             <input class="variant-stock-input" type="number"
                               [value]="size.stock"
-                              (input)="size.stock = +$any($event.target).value"
+                              (input)="size.stock = +$any($event.target).value; form.markAsDirty()"
                               placeholder="Stock" min="0" />
                             <button type="button" class="variant-remove" (click)="removeSizeFromColor(ci, si)">×</button>
                           </div>

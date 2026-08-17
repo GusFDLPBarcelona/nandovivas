@@ -52,6 +52,7 @@ export class WorkFormComponent implements OnInit {
     } else {
       this.selectedCategories = [...this.selectedCategories, cat];
     }
+    this.form.markAsDirty();
   }
 
   // Portada (Work grid)
@@ -187,6 +188,7 @@ export class WorkFormComponent implements OnInit {
     const file = input.files?.[0];
     if (!file) return;
     this.coverFile = file;
+    this.form.markAsDirty();
     const reader = new FileReader();
     reader.onload = () => this.coverPreview.set(reader.result as string);
     reader.readAsDataURL(file);
@@ -198,6 +200,7 @@ export class WorkFormComponent implements OnInit {
     const file = input.files?.[0];
     if (!file) return;
     this.detailCoverFile = file;
+    this.form.markAsDirty();
     const reader = new FileReader();
     reader.onload = () => this.detailCoverPreview.set(reader.result as string);
     reader.readAsDataURL(file);
@@ -209,6 +212,7 @@ export class WorkFormComponent implements OnInit {
     const files = Array.from(input.files ?? []);
     if (!files.length) return;
     this.detailFiles.push(...files);
+    this.form.markAsDirty();
     files.forEach(file => {
       const reader = new FileReader();
       reader.onload = () => {
@@ -220,6 +224,7 @@ export class WorkFormComponent implements OnInit {
   }
 
   removeDetailImage(index: number) {
+    this.form.markAsDirty();
     const preview = this.detailPreviews()[index];
     if (!preview.isExisting) {
       // Imagen nueva pendiente de subir — quitarla del array de Files
@@ -233,18 +238,22 @@ export class WorkFormComponent implements OnInit {
 
   addLink(): void {
     this.links.update(prev => [...prev, { title: '', url: '' }]);
+    this.form.markAsDirty();
   }
 
   removeLink(index: number): void {
     this.links.update(prev => prev.filter((_, i) => i !== index));
+    this.form.markAsDirty();
   }
 
   updateLinkTitle(index: number, value: string): void {
     this.links.update(prev => prev.map((l, i) => i === index ? { ...l, title: value } : l));
+    this.form.markAsDirty();
   }
 
   updateLinkUrl(index: number, value: string): void {
     this.links.update(prev => prev.map((l, i) => i === index ? { ...l, url: value } : l));
+    this.form.markAsDirty();
   }
 
   async save() {
