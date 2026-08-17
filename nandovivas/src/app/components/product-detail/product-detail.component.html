@@ -44,11 +44,7 @@
       <!-- ── Columna derecha: info ── -->
       <div class="info-col" #infoCol>
         <h1 class="product-name">{{ product.name }}</h1>
-        @if (productSoldOut()) {
-          <p class="product-price">{{ soldOutText() }}</p>
-        } @else {
-          <p class="product-price">€ {{ product.price }}</p>
-        }
+        <p class="product-price">€ {{ product.price }}</p>
 
         @if (product.description) {
           <div class="product-description" [innerHTML]="formattedDescription()"></div>
@@ -104,10 +100,19 @@
         <!-- Cantidad -->
         <div class="selector-group">
           <p class="selector-label">Quantity</p>
-          <div class="qty-control">
-            <button class="qty-btn" type="button" (click)="decrementQty()" [disabled]="quantity() <= 1">−</button>
-            <span class="qty-value">{{ quantity() }}</span>
-            <button class="qty-btn" type="button" (click)="incrementQty()" [disabled]="quantity() >= maxStock() - cartQtyForSelection()">+</button>
+          <div class="qty-row">
+            <div class="qty-control">
+              <button class="qty-btn" type="button" (click)="decrementQty()" [disabled]="quantity() <= 1">−</button>
+              <span class="qty-value">{{ quantity() }}</span>
+              <button class="qty-btn" type="button" (click)="incrementQty()" [disabled]="quantity() >= maxStock() - cartQtyForSelection()">+</button>
+            </div>
+            @if (isStockZero()) {
+              <span class="stock-limit-msg">{{ soldOutText() }}</span>
+            } @else if (alreadyAtMax()) {
+              <span class="stock-limit-msg">All available stock is in your cart.</span>
+            } @else if (atQtyMax()) {
+              <span class="stock-limit-msg">Maximum available stock.</span>
+            }
           </div>
         </div>
 
@@ -120,16 +125,6 @@
             Buy now
           </button>
         </div>
-
-        @if (isStockZero()) {
-          <p class="stock-limit-msg">
-            {{ product!.stockType === 'unique' ? 'This piece is sold out.' : 'Currently out of stock.' }}
-          </p>
-        } @else if (alreadyAtMax()) {
-          <p class="stock-limit-msg">All available stock is in your cart.</p>
-        } @else if (atQtyMax()) {
-          <p class="stock-limit-msg">Maximum available stock.</p>
-        }
 
         <div class="cart-links">
           @if (cartService.itemCount() > 0) {

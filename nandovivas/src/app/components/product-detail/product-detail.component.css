@@ -315,6 +315,12 @@
 }
 
 /* Cantidad */
+.qty-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .qty-control {
   display: flex;
   align-items: center;
