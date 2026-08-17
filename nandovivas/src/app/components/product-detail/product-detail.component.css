@@ -68,18 +68,17 @@
   display: grid;
   grid-template-columns: 400px 1fr;
   gap: 28px;
-  align-items: start; /* cada columna usa su altura natural — la de info ya no fuerza el tamaño de la imagen */
+  align-items: stretch; /* ambas columnas ocupan la misma altura fija — la imagen no se mueve, la de info scrollea sola si hace falta */
   max-width: 1100px; /* techo: la columna de info no se estira sin límite en pantallas muy anchas */
   margin: 0 auto; /* junto al padding de .detail-container, nunca baja del margen fijo tampoco */
+  height: calc(100vh - 220px); /* alto visible menos el padding fijo (160px arriba + 60px abajo) del contenedor */
 }
 
-/* ── Columna imágenes ── */
+/* ── Columna imágenes: nunca se mueve, no participa de ningún scroll ── */
 .images-col {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  position: sticky;
-  top: 160px; /* misma altura que el padding-top del contenedor, para no quedar bajo la cabecera fija */
 }
 
 .main-image-wrapper {
@@ -189,11 +188,18 @@
   transform: rotate(45deg);
 }
 
-/* ── Columna info ── */
+/* ── Columna info: la única que scrollea, dentro de su propia altura ── */
 .info-col {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none; /* Firefox */
+}
+
+.info-col::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
 }
 
 .product-name {
@@ -491,8 +497,14 @@
     padding-inline: 0;
   }
 
-  .images-col {
-    position: static;
+  /* En móvil, scroll de página normal — la altura fija y el scroll interno son solo de escritorio */
+  .product-layout {
+    height: auto;
+  }
+
+  .info-col {
+    height: auto;
+    overflow-y: visible;
   }
 
   .back-link-wrapper {

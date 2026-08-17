@@ -22,6 +22,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
   private toastService = inject(ToastService);
 
   @ViewChild('thumbStrip') thumbStripRef?: ElementRef<HTMLDivElement>;
+  @ViewChild('infoCol') infoColRef?: ElementRef<HTMLDivElement>;
 
   product: Product | null = null;
 
@@ -122,6 +123,14 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
   });
 
   ngOnInit(): void {
+    setTimeout(() => {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      // La columna de info tiene su propio scroll interno (independiente del de la página)
+      if (this.infoColRef) this.infoColRef.nativeElement.scrollTop = 0;
+    }, 0);
+
     this.product = this.route.snapshot.data['product'] ?? null;
     if (!this.product) return;
 
