@@ -5,7 +5,7 @@ import { CommonModule } from '@angular/common';
 import { Product, ProductColor, ProductSize, CartItem } from '../../interfaces/product';
 import { CartService } from '../../services/cart.service';
 import { ToastService } from '../../services/toast.service';
-import { soldOutLabel } from '../../shared/product-utils';
+import { isSoldOut, soldOutLabel } from '../../shared/product-utils';
 
 @Component({
   selector: 'app-product-detail',
@@ -90,6 +90,8 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
   isStockZero = computed((): boolean => {
     const p = this.product;
     if (!p) return false;
+    // Agotado en todas las combinaciones o marcado a mano: no hace falta esperar a que se elija talla/color.
+    if (isSoldOut(p)) return true;
     if (p.hasColors && !this.selectedColor()) return false;
     if (p.hasSizes && !this.selectedSize()) return false;
     return this.maxStock() === 0;
@@ -109,6 +111,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
   addToCartEnabled = computed((): boolean => {
     const p = this.product;
     if (!p) return false;
+    if (isSoldOut(p)) return false; // agotado en todas las combinaciones o marcado a mano
     if (p.hasColors && !this.selectedColor()) return false;
     // si falta talla el botón sigue clicable — el click muestra el error inline
     if (p.hasSizes && !this.selectedSize()) return true;
