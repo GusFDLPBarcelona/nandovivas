@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { Product, ProductColor, ProductSize, CartItem } from '../../interfaces/product';
 import { CartService } from '../../services/cart.service';
 import { ToastService } from '../../services/toast.service';
+import { isSoldOut, soldOutLabel } from '../../shared/product-utils';
 
 @Component({
   selector: 'app-product-detail',
@@ -54,9 +55,21 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
     return p.sizes ?? [];
   });
 
+  // Agotado: check manual de Nando o detección automática por stock real en 0 (cualquier tipo de producto).
+  productSoldOut = computed((): boolean => {
+    const p = this.product;
+    return p ? isSoldOut(p) : false;
+  });
+
+  soldOutText = computed((): string => {
+    const p = this.product;
+    return p ? soldOutLabel(p) : '';
+  });
+
   maxStock = computed((): number => {
     const p = this.product;
     if (!p) return 0;
+    if (p.outOfStock) return 0; // check manual: fuerza stock 0 sin importar los números reales
     if (!p.hasColors && !p.hasSizes) return p.stock ?? 0;
     if (p.hasSizes && !p.hasColors) {
       return p.sizes?.find(s => s.label === this.selectedSize())?.stock ?? 0;

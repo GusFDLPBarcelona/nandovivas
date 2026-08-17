@@ -9,6 +9,7 @@ import { map } from 'rxjs';
 import { ProductsService } from '../../services/products.service';
 import { Product } from '../../interfaces/product';
 import { CommonModule } from '@angular/common';
+import { isSoldOut, soldOutLabel } from '../../shared/product-utils';
 
 @Component({
   selector: 'app-shop',
@@ -24,6 +25,9 @@ export class ShopComponent implements OnInit {
   private injector        = inject(Injector);
 
   @ViewChild('gridContainer', { read: ElementRef }) gridContainer!: ElementRef;
+
+  readonly isSoldOut = isSoldOut;
+  readonly soldOutLabel = soldOutLabel;
 
   products       = signal<Product[]>([]);
   activeCategory = signal('All');
@@ -77,14 +81,6 @@ export class ShopComponent implements OnInit {
         this.activeCategory.set(category);
       });
     });
-  }
-
-  isUniqueSoldOut(p: Product): boolean {
-    if (p.stockType !== 'unique') return false;
-    if (!p.hasColors && !p.hasSizes) return (p.stock ?? 0) === 0;
-    if (p.hasSizes && !p.hasColors) return (p.sizes ?? []).every(s => s.stock === 0);
-    if (p.hasColors && !p.hasSizes) return (p.colors ?? []).every(c => (c.stock ?? 0) === 0);
-    return (p.colors ?? []).every(c => (c.sizes ?? []).every(s => s.stock === 0));
   }
 
   saveFilter(): void {

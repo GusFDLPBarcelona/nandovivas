@@ -150,6 +150,14 @@
               <span class="field-hint">Pieza única muestra "Sold out" en la tienda cuando se agota.</span>
             </div>
 
+            <div class="field">
+              <label class="checkbox-label">
+                <input type="checkbox" formControlName="outOfStock" />
+                Marcar como agotado (Out of Stock / Sold Out)
+              </label>
+              <span class="field-hint">El texto que sustituye al precio depende del tipo de producto elegido arriba.</span>
+            </div>
+
           </div>
 
           <!-- ── COL 3: VARIANTES + ACCIONES ── -->
@@ -172,6 +180,7 @@
               <div class="field">
                 <label for="stock">Stock total</label>
                 <input id="stock" type="number" formControlName="stock" placeholder="Unidades disponibles" min="0" />
+                <span class="field-hint">Si se deja en 0 o vacío, el producto se mostrará como agotado.</span>
               </div>
             }
 

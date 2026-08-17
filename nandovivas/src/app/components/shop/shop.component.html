@@ -55,11 +55,12 @@
             @if (product.shortDescription) {
               <span class="product-short-desc">{{ product.shortDescription }}</span>
             }
-            <span class="product-price">€ {{ product.price }}</span>
+            @if (isSoldOut(product)) {
+              <span class="product-price">{{ soldOutLabel(product) }}</span>
+            } @else {
+              <span class="product-price">€ {{ product.price }}</span>
+            }
           </div>
-          @if (isUniqueSoldOut(product)) {
-            <span class="badge-soldout">SOLD<br>OUT</span>
-          }
         </div>
       </div>
     }

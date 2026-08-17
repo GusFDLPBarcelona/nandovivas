@@ -69,6 +69,7 @@ export class ShopFormComponent implements OnInit {
     shortDescription: [''],
     description:      [''],
     stockType:        ['restockable'],
+    outOfStock:       [false],
   });
 
   get hasSizes():  boolean { return !!this.form.get('hasSizes')?.value;  }
@@ -104,6 +105,7 @@ export class ShopFormComponent implements OnInit {
             shortDescription: product.shortDescription ?? '',
             description:      product.description ?? '',
             stockType:        product.stockType ?? 'restockable',
+            outOfStock:       product.outOfStock ?? false,
           });
           if (product.slug) {
             this.slugManuallyEdited = true;
@@ -300,6 +302,7 @@ export class ShopFormComponent implements OnInit {
         hasColors:        v.hasColors ?? false,
         description:      v.description ?? '',
         stockType:        v.stockType ?? 'restockable',
+        outOfStock:       v.outOfStock ?? false,
       };
       if (v.order != null) data['order'] = v.order;
 
