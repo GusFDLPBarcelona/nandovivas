@@ -1,6 +1,11 @@
 /* ── Contenedor principal ── */
 .detail-container {
-  padding: 160px 280px 60px; /* margen lateral constante en cualquier ancho de pantalla */
+  /* Variables: el padding vertical y la altura de .product-layout deben cuadrar siempre.
+     Se ajustan solas en pantallas bajas (media query de altura al final del archivo). */
+  --pad-top: 160px;
+  --pad-bottom: 60px;
+  --escala: 1; /* 1 = tamaño normal. En pantallas bajas baja a 0.9 (ver media query de altura) */
+  padding: var(--pad-top) 280px var(--pad-bottom); /* margen lateral constante en cualquier ancho de pantalla */
   min-height: 100vh;
   background-color: var(--background-color);
 }
@@ -71,7 +76,14 @@
   align-items: stretch; /* ambas columnas ocupan la misma altura fija — la imagen no se mueve, la de info scrollea sola si hace falta */
   max-width: 1100px; /* techo: la columna de info no se estira sin límite en pantallas muy anchas */
   margin: 0 auto; /* junto al padding de .detail-container, nunca baja del margen fijo tampoco */
-  height: calc(100vh - 220px); /* alto visible menos el padding fijo (160px arriba + 60px abajo) del contenedor */
+  /* zoom reduce las DOS columnas en bloque (imagen, miniaturas, textos, botones y
+     links) manteniendo las proporciones, igual que el zoom del navegador — pero
+     solo aquí y automáticamente. Al contrario que transform: scale, no desenfoca
+     y respeta clics, hovers y el scroll interno de .info-col.
+     La altura se divide por la escala para que el bloque siga ocupando exactamente
+     el hueco real disponible en pantalla. */
+  zoom: var(--escala);
+  height: calc((100vh - var(--pad-top) - var(--pad-bottom)) / var(--escala));
 }
 
 /* ── Columna imágenes: nunca se mueve, no participa de ningún scroll ── */
@@ -79,10 +91,13 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-height: 0; /* sin esto, un hijo de grid nunca encoge por debajo de su contenido y se sale de la fila */
 }
 
 .main-image-wrapper {
   background-color: var(--background-color);
+  flex: 0 1 auto; /* no crece (en pantallas altas se ve igual que siempre) pero encoge si no hay alto */
+  min-height: 0;
   aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
@@ -101,6 +116,7 @@
    Si caben todas en el ancho, quedan quietas (los botones/teclado no se muestran). */
 .thumbnails-wrapper {
   position: relative;
+  flex: 0 0 auto; /* las miniaturas mantienen su tamaño: si falta espacio, lo cede la imagen */
 }
 
 .thumbnails {
@@ -419,7 +435,10 @@
 }
 
 .cart-links {
-  margin-top: auto;
+  /* Sin margin-top: auto — los links van justo debajo de los botones, no al fondo.
+     OJO: quitar esta propiedad rompió la columna de imagen en agosto (ver memoria
+     seccion 26). Ahora es seguro porque .images-col ya no puede desbordar:
+     encoge sola y el padding se adapta en pantallas bajas. */
   display: flex;
   flex-direction: row;
   gap: 20px;
@@ -494,6 +513,18 @@
 .not-found a {
   color: var(--font-color-black);
   text-decoration: underline;
+}
+
+/* ── Pantallas de escritorio bajas (alto < 800px) ──
+   Recupera el alto que falta para que entre todo sin scroll ni recortes.
+   El min-width: 768px es imprescindible: sin él, esto afectaría también a los
+   móviles (un teléfono en vertical mide menos de 800px de alto). */
+@media (min-width: 768px) and (max-height: 800px) {
+  .detail-container {
+    --escala: 0.9;       /* las dos columnas se reducen juntas, sin deformar nada */
+    --pad-top: 144px;    /* 160 x 0.9 — el margen acompaña a la escala */
+    --pad-bottom: 40px;
+  }
 }
 
 /* ── Móvil (≤767px) ── */
