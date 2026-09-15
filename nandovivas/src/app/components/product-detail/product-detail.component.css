@@ -240,12 +240,23 @@
   margin: 0;
 }
 
-.product-description p {
+/* Normalizacion del texto que escribe Nando en el editor del admin.
+   El HTML llega tal cual desde Firestore (formattedDescription lo respeta si trae
+   etiquetas), asi que el hueco entre parrafos dependia de como se hubiera tecleado:
+   un Enter doble dejaba un parrafo vacio que ocupaba una linea entera de mas.
+   Estas reglas fuerzan siempre un unico espacio uniforme, sea cual sea el marcado. */
+.product-description > * {
   margin: 0;
 }
 
-.product-description p + p {
-  margin-top: 0.5em;
+.product-description > * + * {
+  margin-top: 0.5em; /* el unico hueco posible entre bloques */
+}
+
+/* Parrafos vacios del editor (Enter de mas): no deben ocupar una linea */
+.product-description p:empty,
+.product-description p:has(> br:only-child) {
+  display: none;
 }
 
 /* ── Selectores ── */
