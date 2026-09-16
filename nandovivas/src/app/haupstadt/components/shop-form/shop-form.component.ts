@@ -6,6 +6,7 @@ import { map, take } from 'rxjs';
 import { ProductsService } from '../../../services/products.service';
 import { StorageService } from '../../services/storage.service';
 import { ProductColor } from '../../../interfaces/product';
+import { sanitizeRichText } from '../../../shared/rich-text-utils';
 
 interface SizeEntry { label: string; stock: number; }
 interface ColorEntry {
@@ -29,6 +30,7 @@ export class ShopFormComponent implements OnInit {
   private storageService  = inject(StorageService);
 
   @ViewChild('descEditor') descEditorRef!: ElementRef<HTMLDivElement>;
+  @ViewChild('detailsEditor') detailsEditorRef!: ElementRef<HTMLDivElement>;
 
   editId: string | null = null;
   isEditMode   = false;
@@ -68,6 +70,7 @@ export class ShopFormComponent implements OnInit {
     altText:          [''],
     shortDescription: [''],
     description:      [''],
+    details:          [''],
     stockType:        ['restockable'],
     outOfStock:       [false],
   });
@@ -104,6 +107,7 @@ export class ShopFormComponent implements OnInit {
             altText:          product.altText ?? '',
             shortDescription: product.shortDescription ?? '',
             description:      product.description ?? '',
+            details:          product.details ?? '',
             stockType:        product.stockType ?? 'restockable',
             outOfStock:       product.outOfStock ?? false,
           });
@@ -129,6 +133,9 @@ export class ShopFormComponent implements OnInit {
           setTimeout(() => {
             if (this.descEditorRef) {
               this.descEditorRef.nativeElement.innerHTML = this.toEditorHtml(product.description ?? '');
+            }
+            if (this.detailsEditorRef) {
+              this.detailsEditorRef.nativeElement.innerHTML = this.toEditorHtml(product.details ?? '');
             }
           }, 0);
         }
@@ -157,6 +164,31 @@ export class ShopFormComponent implements OnInit {
   private toEditorHtml(text: string): string {
     if (/<[a-z][\s\S]*>/i.test(text)) return text;
     return text.split(/\n\n+/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+  }
+
+  /**
+   * Al pegar en los editores, el navegador arrastra el marcado de origen (Word,
+   * webs...): tipografías, tamaños y colores ajenos al diseño del sitio. Se
+   * intercepta el pegado y solo se inserta lo permitido: negrita, cursiva,
+   * subrayado y separación en párrafos. El espaciado lo decide el CSS del sitio.
+   */
+  onPaste(event: ClipboardEvent, editor: HTMLDivElement, campo: 'description' | 'details'): void {
+    event.preventDefault();
+    const datos = event.clipboardData;
+    if (!datos) return;
+
+    const html = datos.getData('text/html');
+    const origen = html || this.textoPlanoAHtml(datos.getData('text/plain'));
+    document.execCommand('insertHTML', false, sanitizeRichText(origen));
+
+    this.form.patchValue({ [campo]: editor.innerHTML });
+    this.form.markAsDirty();
+  }
+
+  private textoPlanoAHtml(texto: string): string {
+    const escapado = (texto ?? '').replace(/[<>&]/g, c =>
+      c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&amp;');
+    return escapado.split(/\n\n+/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
   }
 
   format(event: MouseEvent, command: string): void {
@@ -301,6 +333,7 @@ export class ShopFormComponent implements OnInit {
         hasSizes:         v.hasSizes ?? false,
         hasColors:        v.hasColors ?? false,
         description:      v.description ?? '',
+        details:          v.details ?? '',
         stockType:        v.stockType ?? 'restockable',
         outOfStock:       v.outOfStock ?? false,
       };

@@ -52,8 +52,28 @@
                   spellcheck="false"
                   #descEditor
                   (input)="form.patchValue({ description: descEditor.innerHTML }); form.markAsDirty()"
+                  (paste)="onPaste($event, descEditor, 'description')"
                   data-placeholder="Descripción del producto…"></div>
               </div>
+            </div>
+
+            <div class="field">
+              <label>Detalles técnicos</label>
+              <div class="rich-field">
+                <div class="rich-toolbar">
+                  <button type="button" class="rich-btn" (mousedown)="format($event, 'bold')"><b>B</b></button>
+                  <button type="button" class="rich-btn rich-italic" (mousedown)="format($event, 'italic')">I</button>
+                  <button type="button" class="rich-btn rich-underline" (mousedown)="format($event, 'underline')">U</button>
+                </div>
+                <div class="rich-editor"
+                  contenteditable="true"
+                  spellcheck="false"
+                  #detailsEditor
+                  (input)="form.patchValue({ details: detailsEditor.innerHTML }); form.markAsDirty()"
+                  (paste)="onPaste($event, detailsEditor, 'details')"
+                  data-placeholder="Un detalle por línea: material, medidas, acabado…"></div>
+              </div>
+              <span class="field-hint">El título «Details:» lo añade la web automáticamente — no hace falta escribirlo aquí.</span>
             </div>
 
             <div class="field">

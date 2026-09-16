@@ -16,6 +16,7 @@ export interface Product {
   slug?: string;
   name: string;
   description: string;
+  details?: string;          // detalles técnicos: se muestran bajo el encabezado "Details:" que pone la app
   price: number;
   category: string;
   image: string;

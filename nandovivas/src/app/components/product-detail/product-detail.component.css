@@ -248,6 +248,32 @@
   margin-top: 0.5em;
 }
 
+/* El bloque de detalles se separa de la descripción el doble que un salto de
+   párrafo (1em frente a 0.5em): suficiente para leerse como otro bloque, sin
+   abrir un hueco llamativo. */
+.product-text > * + * {
+  margin-top: 1em;
+}
+
+.product-details {
+  font-size: 16px;
+  color: var(--font-color-black);
+  line-height: var(--line-height);
+}
+
+.details-heading {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.details-body p {
+  margin: 0;
+}
+
+.details-body p + p {
+  margin-top: 0.5em;
+}
+
 /* ── Selectores ── */
 .selector-group {
   display: flex;

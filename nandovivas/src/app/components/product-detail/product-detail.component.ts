@@ -133,6 +133,14 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
     return desc.replace(/\n/g, '<br>');
   });
 
+  // Los detalles técnicos viven en su propio campo; el encabezado "Details:"
+  // lo pone la plantilla, no el texto guardado.
+  formattedDetails = computed(() => {
+    const det = this.product?.details ?? '';
+    if (!det) return '';
+    return /<[a-z][\s\S]*>/i.test(det) ? det : det.replace(/\n/g, '<br>');
+  });
+
   ngOnInit(): void {
     setTimeout(() => {
       window.scrollTo(0, 0);
