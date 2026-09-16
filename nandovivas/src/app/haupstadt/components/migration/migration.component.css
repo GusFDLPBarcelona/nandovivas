@@ -1,0 +1,158 @@
+.migracion {
+  padding: 24px;
+  max-width: 1100px;
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+
+.intro {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+  max-width: 70ch;
+  opacity: 0.85;
+}
+
+.volver {
+  font-size: 13px;
+  text-decoration: none;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.resumen {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pastilla {
+  font-size: 12px;
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+.pastilla.pendiente { color: #1a1a1a; }
+.pastilla.hecho     { opacity: 0.5; }
+.pastilla.riesgo    { color: #c00; }
+
+.aviso {
+  font-size: 13px;
+  color: #c00;
+  margin: 0 0 12px;
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.btn-migrar {
+  padding: 10px 18px;
+  background-color: #1a1a1a;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.btn-migrar:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.resultado {
+  font-size: 13px;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ficha {
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  padding: 14px;
+}
+
+.ficha.bloqueada {
+  border-color: #c00;
+}
+
+.ficha-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.nombre {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.etiqueta {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.etiqueta.riesgo  { color: #c00; }
+.etiqueta.hecho   { opacity: 0.5; }
+.etiqueta.neutra  { opacity: 0.4; }
+
+.columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.columna h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 6px;
+  opacity: 0.6;
+}
+
+.vista {
+  font-size: 13px;
+  line-height: 1.6;
+  border-left: 2px solid rgba(0, 0, 0, 0.12);
+  padding-left: 10px;
+}
+
+.vista p { margin: 0; }
+.vista p + p { margin-top: 0.5em; }
+
+.falta {
+  font-size: 12px;
+  color: #c00;
+  margin: 10px 0 0;
+}
+
+@media (max-width: 767px) {
+  .columnas {
+    grid-template-columns: 1fr;
+  }
+}

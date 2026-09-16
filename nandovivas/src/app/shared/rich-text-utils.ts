@@ -45,3 +45,47 @@ function limpiarBloque(html: string): string {
 function tieneTexto(html: string): boolean {
   return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').trim().length > 0;
 }
+
+/**
+ * Separa una descripción antigua en sus dos partes: el texto descriptivo y los
+ * detalles técnicos que iban debajo del encabezado "Details:" / "Product details:".
+ *
+ * Se usa solo en la migración de las fichas que se escribieron cuando ambos
+ * compartían un único campo. El encabezado desaparece del texto porque a partir
+ * de ahora lo pone la propia web.
+ *
+ * Si no encuentra ningún encabezado, devuelve todo como descripción y los
+ * detalles vacíos — nunca inventa una separación.
+ */
+export function splitDescriptionAndDetails(html: string): { description: string; details: string } {
+  const limpio = sanitizeRichText(html);
+  const bloques = limpio.split(/(?=<p>)/).filter(Boolean);
+
+  for (let i = 0; i < bloques.length; i++) {
+    if (!/^(product\s+)?details\s*:?/i.test(soloTexto(bloques[i]))) continue;
+
+    const description = bloques.slice(0, i).join('');
+    const restoDelBloque = bloques[i]
+      .replace(/^<p>/, '')
+      .replace(/<\/p>$/, '')
+      .replace(/<b>\s*(product\s+)?details\s*:?\s*(<br>)?\s*<\/b>/i, '')
+      .replace(/(product\s+)?details\s*:?/i, '')
+      .replace(/^(?:\s|<br>|<\/?b>|<\/?i>|<\/?u>|<\/?strong>|<\/?em>)+/i, '');
+
+    const details = [restoDelBloque, ...bloques.slice(i + 1).map(quitarParrafo)]
+      .filter(bloque => soloTexto(bloque).length > 0)
+      .map(bloque => `<p>${bloque}</p>`)
+      .join('');
+
+    return { description, details };
+  }
+  return { description: limpio, details: '' };
+}
+
+function quitarParrafo(html: string): string {
+  return html.replace(/^<p>/, '').replace(/<\/p>$/, '');
+}
+
+function soloTexto(html: string): string {
+  return html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+}

@@ -44,6 +44,12 @@ export const haupstadtRoutes: Routes = [
         loadComponent: () => import('./components/shop-list/shop-list.component').then(m => m.ShopListComponent)
       },
       {
+        // Herramienta de un solo uso: separar los detalles tecnicos de las fichas
+        // antiguas. Va antes de 'shop/:id' para que la ruta no se tome por un id.
+        path: 'shop/migracion',
+        loadComponent: () => import('./components/migration/migration.component').then(m => m.MigrationComponent)
+      },
+      {
         path: 'shop/new',
         loadComponent: () => import('./components/shop-form/shop-form.component').then(m => m.ShopFormComponent)
       },
