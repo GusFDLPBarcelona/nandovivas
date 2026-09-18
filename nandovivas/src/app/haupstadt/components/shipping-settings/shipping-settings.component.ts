@@ -101,7 +101,7 @@ export class ShippingSettingsComponent implements OnInit {
 
   /** Los países de la zona, con su nombre, para verlos sin rastrear el catálogo. */
   paisesElegidos(zona: ZonaEnvio): string[] {
-    return zona.paises.filter(c => c !== '*').map(nombrePais).sort((a, b) => a.localeCompare(b, 'es'));
+    return zona.paises.filter(c => c !== '*').map(c => nombrePais(c)).sort((a, b) => a.localeCompare(b, 'es'));
   }
 
   volverALista(): void {
@@ -135,7 +135,7 @@ export class ShippingSettingsComponent implements OnInit {
 
   resumenPaises(zona: ZonaEnvio): string {
     if (zona.paises.includes('*')) return 'Todos los demás países';
-    if (zona.paises.length <= 3) return zona.paises.map(nombrePais).join(', ');
+    if (zona.paises.length <= 3) return zona.paises.map(c => nombrePais(c)).join(', ');
     return `${zona.paises.length} países`;
   }
 

@@ -52,16 +52,43 @@ export const CONTINENTES: Continente[] = [
   },
 ];
 
-const traductor = typeof Intl !== 'undefined' && 'DisplayNames' in Intl
-  ? new Intl.DisplayNames(['es'], { type: 'region' })
-  : null;
+const traductores = new Map<string, Intl.DisplayNames | null>();
 
-/** Nombre del país en español. Si el navegador no sabe traducirlo, devuelve el código. */
-export function nombrePais(codigo: string): string {
-  if (codigo === '*') return 'Todos los demás países';
+function traductor(idioma: string): Intl.DisplayNames | null {
+  if (!traductores.has(idioma)) {
+    try {
+      traductores.set(
+        idioma,
+        typeof Intl !== 'undefined' && 'DisplayNames' in Intl
+          ? new Intl.DisplayNames([idioma], { type: 'region' })
+          : null
+      );
+    } catch {
+      traductores.set(idioma, null);
+    }
+  }
+  return traductores.get(idioma) ?? null;
+}
+
+/**
+ * Nombre del país. En español para el panel de administración, en inglés para
+ * la tienda — que está en inglés. Si el navegador no sabe traducirlo, devuelve
+ * el código, que siempre es mejor que una casilla vacía.
+ */
+export function nombrePais(codigo: string, idioma: 'es' | 'en' = 'es'): string {
+  if (codigo === '*') {
+    return idioma === 'en' ? 'All other countries' : 'Todos los demás países';
+  }
   try {
-    return traductor?.of(codigo) ?? codigo;
+    return traductor(idioma)?.of(codigo) ?? codigo;
   } catch {
     return codigo;
   }
+}
+
+/** Todos los países del catálogo, ordenados por nombre en el idioma pedido. */
+export function paisesOrdenados(idioma: 'es' | 'en' = 'es'): { codigo: string; nombre: string }[] {
+  return CONTINENTES.flatMap(c => c.paises)
+    .map(codigo => ({ codigo, nombre: nombrePais(codigo, idioma) }))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, idioma));
 }
