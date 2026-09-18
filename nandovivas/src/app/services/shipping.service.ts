@@ -11,6 +11,10 @@ import { ShippingSettings, ZonaEnvio } from '../interfaces/shipping';
  * con revisarla y guardar. Son valores de arranque pensados para pedidos
  * ligeros (una camiseta ronda los 250 g), no tarifas contratadas — conviene
  * contrastarlos con presupuestos reales antes de abrir la tienda.
+ *
+ * Idiomas: el nombre de la zona es interno y solo lo ve Nando, así que va en
+ * español. El nombre del servicio y el plazo SÍ los lee el cliente en el
+ * checkout, y la tienda está en inglés — por eso van en inglés.
  */
 export const TARIFAS_INICIALES: ShippingSettings = {
   zonas: [
@@ -20,8 +24,8 @@ export const TARIFAS_INICIALES: ShippingSettings = {
       paises: ['ES'],
       gratisDesde: 70,
       servicios: [
-        { id: 'inpost-punto', nombre: 'InPost — punto de recogida', precio: 3.5, plazo: '1-3 días laborables', entregaEnPunto: true },
-        { id: 'correos-domicilio', nombre: 'Correos — a domicilio', precio: 5.5, plazo: '2-4 días laborables', entregaEnPunto: false },
+        { id: 'inpost-punto', nombre: 'InPost — Pickup point', precio: 3.5, plazo: '1-3 business days', entregaEnPunto: true },
+        { id: 'correos-domicilio', nombre: 'Correos — Home delivery', precio: 5.5, plazo: '2-4 business days', entregaEnPunto: false },
       ],
     },
     {
@@ -31,8 +35,8 @@ export const TARIFAS_INICIALES: ShippingSettings = {
       paises: ['PT', 'FR', 'DE', 'IT', 'PL', 'BE', 'NL', 'LU', 'AT'],
       gratisDesde: null,
       servicios: [
-        { id: 'inpost-punto', nombre: 'InPost — punto de recogida', precio: 7, plazo: '3-6 días laborables', entregaEnPunto: true },
-        { id: 'economico-domicilio', nombre: 'Envío económico — a domicilio', precio: 9, plazo: '3-6 días laborables', entregaEnPunto: false },
+        { id: 'inpost-punto', nombre: 'InPost — Pickup point', precio: 7, plazo: '3-6 business days', entregaEnPunto: true },
+        { id: 'economico-domicilio', nombre: 'Standard — Home delivery', precio: 9, plazo: '3-6 business days', entregaEnPunto: false },
       ],
     },
     {
@@ -46,7 +50,7 @@ export const TARIFAS_INICIALES: ShippingSettings = {
       ],
       gratisDesde: null,
       servicios: [
-        { id: 'economico-domicilio', nombre: 'Envío económico — a domicilio', precio: 10, plazo: '4-8 días laborables', entregaEnPunto: false },
+        { id: 'economico-domicilio', nombre: 'Standard — Home delivery', precio: 10, plazo: '4-8 business days', entregaEnPunto: false },
       ],
     },
     {
@@ -55,7 +59,7 @@ export const TARIFAS_INICIALES: ShippingSettings = {
       paises: ['*'],
       gratisDesde: null,
       servicios: [
-        { id: 'correos-internacional', nombre: 'Correos — a domicilio', precio: 25, plazo: '10-20 días laborables', entregaEnPunto: false },
+        { id: 'correos-internacional', nombre: 'Correos — Home delivery', precio: 25, plazo: '10-20 business days', entregaEnPunto: false },
       ],
     },
   ],
