@@ -1,0 +1,541 @@
+.checkout-container {
+  /* Escala del bloque de checkout. 1 = tamaño normal; en pantallas de poca
+     altura baja, para que el formulario y el total entren sin scroll. Mismo
+     mecanismo que la ficha de producto (ver media query de altura al final). */
+  --escala: 1;
+  /* Alto de la línea de etiqueta y separación etiqueta-campo. El recuadro del
+     pedido se baja exactamente esa suma, para que su borde superior quede a la
+     altura del borde superior del primer campo del formulario. */
+  --alto-etiqueta: 14px;
+  --hueco-etiqueta: 5px;
+  padding: 160px 280px 60px;
+  min-height: 100vh;
+  background-color: var(--background-color);
+}
+
+/* ── Back link, igual que en la ficha de producto ── */
+.back-link-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 130px;
+  padding-top: 70px;
+  display: flex;
+  justify-content: flex-start;
+  padding-left: 3px;
+  align-items: flex-end;
+  padding-bottom: 5px;
+  background-color: var(--background-color);
+  z-index: 10;
+}
+
+.back-link {
+  position: relative;
+  padding: 8px 12px 0;
+  font-size: 14px;
+  color: var(--font-color-black);
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.back-arrow {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  margin-right: 5px;
+  vertical-align: middle;
+  margin-bottom: 2.5px;
+}
+
+.back-link::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 12px;
+  right: 12px;
+  height: 1px;
+  background-color: var(--font-color-black);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s ease;
+}
+
+@media (hover: hover) {
+  .back-link:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: var(--font-weight-bold);
+  margin: 0 0 28px;
+  color: var(--font-color-black);
+}
+
+/* ── Dos columnas ── */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 48px;
+  align-items: start;
+  max-width: 1100px;
+  margin: 0 auto;
+  /* Reduce el bloque entero manteniendo las proporciones, igual que haría el
+     zoom del navegador. A diferencia de transform: scale, no desenfoca y
+     respeta clics, foco y desplegables. */
+  zoom: var(--escala);
+}
+
+.seccion-titulo {
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 8px;
+  color: var(--font-color-black);
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hueco-etiqueta);
+}
+
+.campo.ancho {
+  grid-column: 1 / -1;
+}
+
+.campo label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--font-color-black);
+  opacity: 0.65;
+  /* Interlineado fijo: sin esto la etiqueta hereda el 1.6 del sitio y mide
+     unos 17,6px en vez de los 14 que dice la variable, y el recuadro del
+     pedido queda desalineado respecto al primer campo. */
+  line-height: var(--alto-etiqueta);
+  min-height: var(--alto-etiqueta);
+}
+
+/* Pista y error comparten sitio con la etiqueta: el campo nunca crece ni
+   encoge, así que el formulario no da saltos al escribir. */
+.linea-pista,
+.linea-error {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 11px;
+}
+
+.linea-pista {
+  opacity: 0.75;
+}
+
+/* Aviso, no error: el pedido puede continuar. Ámbar en vez de rojo para que se
+   distinga de lo que sí impide seguir. */
+.linea-aviso {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 11px;
+  color: #8a6d0b;
+  opacity: 1;
+}
+
+.linea-error {
+  color: #c00;
+  opacity: 1;
+}
+
+/* Sugerencia de ciudad: se ofrece, no se impone. Un clic la acepta; ignorarla
+   no impide nada, porque el servicio no cubre todos los países y un aviso
+   demasiado insistente entorpecería a clientes con direcciones correctas. */
+.sugerencia {
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--font-color-black);
+  text-decoration: underline;
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.sugerencia:hover {
+  opacity: 1;
+}
+
+.campo input,
+.campo select {
+  padding: 11px 12px;
+  border: 1px solid var(--font-color-black);
+  background-color: var(--background-color);
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--font-color-black);
+}
+
+/* El desplegable necesita color y fondo propios, y las opciones también.
+   Sin fondo explícito, Firefox en Windows pinta la lista con los colores del
+   sistema y el texto puede quedar blanco sobre claro — invisible. */
+.campo select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--font-color-black) 50%),
+                    linear-gradient(135deg, var(--font-color-black) 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(50% + 2px), calc(100% - 13px) calc(50% + 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 34px;
+  cursor: pointer;
+}
+
+.campo select option {
+  background-color: #fff;
+  color: #1a1a1a;
+}
+
+.campo input:focus,
+.campo select:focus {
+  outline: 2px solid var(--font-color-black);
+  outline-offset: -2px;
+}
+
+.req {
+  color: #c00;
+}
+
+.campo-error input,
+.campo-error select {
+  border-color: #c00;
+}
+
+.campo-error label {
+  color: #c00;
+  opacity: 1;
+}
+
+.resumen-error {
+  font-size: 12px;
+  color: #c00;
+  margin: 12px 0 0;
+  line-height: 1.5;
+}
+
+/* ── Opciones de envío ── */
+.opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--font-color-black);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.opcion.elegida {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+@media (hover: hover) {
+  .opcion:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+}
+
+.opcion-datos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.opcion-nombre {
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+}
+
+.opcion-detalle {
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.opcion-precio {
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.gratis {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 12px;
+}
+
+/* Aviso de estado: texto corriente, sin recuadro. Un borde aquí pesaba como
+   si fuera un campo más del formulario, y solo es una explicación. */
+.nota-envio {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+  opacity: 0.65;
+}
+
+.nota-envio.sin-envio {
+  color: #c00;
+  opacity: 1;
+}
+
+.pista-gratis {
+  font-size: 12px;
+  margin: 10px 0 0;
+  opacity: 0.75;
+}
+
+.aviso-aduanas {
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 14px 0 0;
+  opacity: 0.75;
+}
+
+/* ── Envío, dentro del resumen ── */
+.bloque-envio {
+  padding: 4px 0 16px;
+}
+
+.bloque-envio-titulo {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 10px;
+  opacity: 0.65;
+  font-weight: var(--font-weight-medium);
+}
+
+/* ── Resumen del pedido ── */
+.resumen {
+  border: 1px solid var(--font-color-black);
+  padding: 20px;
+}
+
+/* Los dos títulos de columna —"Shipping address" y "Your order"— comparten
+   estilo y altura: son el mismo nivel de jerarquía. El recuadro empieza
+   debajo, igual que empieza el formulario. */
+.columna-resumen {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Ocupa la misma línea que las etiquetas del formulario de la izquierda. Con
+   ella, el borde superior del recuadro cae a la altura del primer campo sin
+   necesidad de ningún margen calculado: la simetría la crea el propio texto. */
+.pista-resumen {
+  font-size: 11px;
+  line-height: var(--alto-etiqueta);
+  min-height: var(--alto-etiqueta);
+  margin: 0 0 var(--hueco-etiqueta);
+  opacity: 0.6;
+}
+
+.linea {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.linea-imagen {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  background-color: var(--background-color);
+  flex-shrink: 0;
+}
+
+.linea-datos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.linea-nombre {
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+}
+
+.linea-variante {
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.linea-precio {
+  font-size: 13px;
+  /* Mismo interlineado que .linea-nombre: si difieren, los dos textos quedan
+     con la línea base desalineada aunque tengan el mismo tamaño. */
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.totales {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.total-fila {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.total-fila.final {
+  font-size: 16px;
+  font-weight: var(--font-weight-bold);
+  padding-top: 10px;
+  margin-top: 4px;
+  border-top: 1px solid var(--font-color-black);
+}
+
+.pendiente {
+  opacity: 0.55;
+}
+
+/* ── Botón principal ── */
+.btn-pagar {
+  width: 100%;
+  margin-top: 20px;
+  padding: 15px;
+  background-color: #1a1a1a;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  transition: opacity 0.2s ease;
+}
+
+@media (hover: hover) {
+  .btn-pagar:hover:not(:disabled) {
+    opacity: 0.88;
+  }
+}
+
+.btn-pagar:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Carrito vacío ── */
+.vacio {
+  max-width: 1100px;
+  margin: 0 auto;
+  font-size: 15px;
+}
+
+.vacio a {
+  color: var(--font-color-black);
+}
+
+/* ── Pantallas de escritorio bajas ──
+   El min-width: 768px es imprescindible: sin él esto afectaría también a los
+   móviles, que en vertical miden menos de 800px de alto y no lo necesitan. */
+@media (min-width: 768px) and (max-height: 800px) {
+  .checkout-container {
+    --escala: 0.9;
+    padding-top: 144px;   /* 160 x 0.9, acompañando a la escala */
+    padding-bottom: 32px;
+  }
+
+  .page-title {
+    margin-bottom: 18px;
+  }
+
+  .seccion-titulo {
+    margin-bottom: 6px;
+  }
+
+  .campos {
+    gap: 11px;
+  }
+
+  .opciones {
+    gap: 8px;
+  }
+
+  .opcion {
+    padding: 11px 14px;
+  }
+
+  .resumen {
+    padding: 16px;
+  }
+
+  .linea {
+    padding-bottom: 11px;
+    margin-bottom: 11px;
+  }
+}
+
+/* ── Móvil ── */
+@media (max-width: 1023px) {
+  .checkout-container {
+    padding-inline: 60px;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+@media (max-width: 767px) {
+  .checkout-container {
+    padding: 150px 15px 40px;
+  }
+
+  .campos {
+    grid-template-columns: 1fr;
+  }
+
+  .back-link-wrapper {
+    height: 150px;
+    padding-top: 80px;
+    justify-content: center;
+    padding-left: 0;
+    padding-bottom: 10px;
+  }
+
+  .back-link::after {
+    display: none;
+  }
+}

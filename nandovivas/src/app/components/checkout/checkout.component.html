@@ -1,0 +1,228 @@
+<div class="checkout-container">
+
+  <div class="back-link-wrapper">
+    <a class="back-link" routerLink="/cart">
+      <span aria-hidden="true" class="back-arrow"></span>CART
+    </a>
+  </div>
+
+  <h1 class="page-title">Checkout</h1>
+
+  @if (!cartService.itemCount()) {
+    <p class="vacio">
+      Your cart is empty. <a routerLink="/shop">Continue shopping</a>.
+    </p>
+  } @else {
+    <div class="layout">
+
+      <!-- ══ Izquierda: dirección ══
+           Las pistas y los errores van en la línea de la etiqueta, nunca debajo:
+           así el formulario mantiene siempre la misma altura, sin saltos. -->
+      <section class="datos">
+        <h2 class="seccion-titulo">Shipping address</h2>
+
+        <div class="campos">
+          <div class="campo" [class.campo-error]="error('nombre')">
+            <label for="nombre">
+              Full name <span class="req">*</span>
+              @if (error('nombre')) { <span class="linea-error">{{ error('nombre') }}</span> }
+            </label>
+            <input id="nombre" [ngModel]="nombre()" (ngModelChange)="nombre.set($event)"
+                   (blur)="marcarTocado('nombre')" autocomplete="name" />
+          </div>
+
+          <div class="campo" [class.campo-error]="error('email')">
+            <label for="email">
+              Email <span class="req">*</span>
+              @if (error('email')) {
+                <span class="linea-error">{{ error('email') }}</span>
+              } @else if (!email().trim()) {
+                <span class="linea-pista">for your order confirmation</span>
+              }
+            </label>
+            <input id="email" type="email" [ngModel]="email()" (ngModelChange)="email.set($event)"
+                   (blur)="marcarTocado('email')" autocomplete="email" />
+          </div>
+
+          <div class="campo" [class.campo-error]="error('pais')">
+            <label for="pais">
+              Country <span class="req">*</span>
+              @if (error('pais')) { <span class="linea-error">{{ error('pais') }}</span> }
+            </label>
+            <select id="pais" [ngModel]="pais()" (ngModelChange)="pais.set($event); alCambiarDestino()"
+                    (blur)="marcarTocado('pais')" autocomplete="country">
+              <option value="">Select a country…</option>
+              @for (p of paises; track p.codigo) {
+                <option [value]="p.codigo">{{ p.nombre }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="campo" [class.campo-error]="error('cp')">
+            <label for="cp">
+              Postal code <span class="req">*</span>
+              @if (error('cp')) {
+                <span class="linea-error">{{ error('cp') }}</span>
+              } @else if (avisoCodigoPostal()) {
+                <span class="linea-aviso">{{ avisoCodigoPostal() }}</span>
+              }
+            </label>
+            <input id="cp" [ngModel]="codigoPostal()"
+                   (ngModelChange)="codigoPostal.set($event); alCambiarDestino()"
+                   (blur)="marcarTocado('cp')" autocomplete="postal-code" />
+          </div>
+
+          <div class="campo ancho" [class.campo-error]="error('direccion')">
+            <label for="direccion">
+              Address <span class="req">*</span>
+              @if (error('direccion')) { <span class="linea-error">{{ error('direccion') }}</span> }
+            </label>
+            <input id="direccion" [ngModel]="direccion()" (ngModelChange)="direccion.set($event)"
+                   (blur)="marcarTocado('direccion')" autocomplete="address-line1" />
+          </div>
+
+          <div class="campo">
+            <label for="direccion2">Apartment, floor, etc.</label>
+            <input id="direccion2" [ngModel]="direccion2()" (ngModelChange)="direccion2.set($event)"
+                   autocomplete="address-line2" />
+          </div>
+
+          <div class="campo" [class.campo-error]="error('ciudad')">
+            <label for="ciudad">
+              City <span class="req">*</span>
+              @if (error('ciudad')) {
+                <span class="linea-error">{{ error('ciudad') }}</span>
+              } @else if (buscandoCiudad()) {
+                <span class="linea-pista">looking it up…</span>
+              } @else if (ciudadSugerida()) {
+                <button type="button" class="sugerencia" (click)="aceptarSugerencia()">
+                  did you mean {{ ciudadSugerida() }}?
+                </button>
+              }
+            </label>
+            <input id="ciudad" [ngModel]="ciudad()" (ngModelChange)="alEscribirCiudad($event)"
+                   (blur)="marcarTocado('ciudad')" autocomplete="address-level2" />
+          </div>
+          <div class="campo ancho" [class.campo-error]="error('telefono')">
+            <label for="telefono">
+              Phone
+              @if (error('telefono')) {
+                <span class="linea-error">{{ error('telefono') }}</span>
+              } @else if (!telefono().trim()) {
+                <span class="linea-pista">couriers may use it for delivery</span>
+              }
+            </label>
+            <input id="telefono" type="tel" inputmode="tel"
+                   [ngModel]="telefono()" (ngModelChange)="telefono.set($event)"
+                   (blur)="marcarTocado('telefono')" autocomplete="tel" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ Derecha: pedido, envío y total ══
+           El envío vive aquí, junto a los importes, porque elegirlo es
+           justamente lo que cambia el total. -->
+      <aside class="columna-resumen">
+        <h2 class="seccion-titulo">Your order</h2>
+        <p class="pista-resumen">includes shipping and total</p>
+
+        <div class="resumen">
+        @for (item of cartService.cart(); track claveItem(item)) {
+          <div class="linea">
+            <img class="linea-imagen" [src]="item.image" [alt]="item.name" />
+            <span class="linea-datos">
+              <span class="linea-nombre">{{ item.name }}</span>
+              @if (item.color || item.size) {
+                <span class="linea-variante">
+                  {{ item.color }}@if (item.color && item.size) { · }{{ item.size }}
+                </span>
+              }
+              <span class="linea-variante">Qty: {{ item.quantity }}</span>
+            </span>
+            <span class="linea-precio">{{ precio(item.price * item.quantity) }}</span>
+          </div>
+        }
+
+        <div class="bloque-envio">
+          <h3 class="bloque-envio-titulo">Shipping method <span class="req">*</span></h3>
+
+          @if (!pais()) {
+            <p class="nota-envio" [class.sin-envio]="!!error('pais') && intentoContinuar()">
+              Options appear here once you fill in the address.
+            </p>
+          } @else if (cargandoTarifas()) {
+            <p class="nota-envio">Loading options…</p>
+          } @else if (destinoSinEnvio()) {
+            <p class="nota-envio sin-envio">
+              We don't ship to this destination yet. Please write to us and we'll try to help.
+            </p>
+          } @else {
+            <div class="opciones">
+              @for (opcion of opciones(); track opcion.id) {
+                <label class="opcion" [class.elegida]="servicio()?.id === opcion.id">
+                  <input type="radio" name="envio" [checked]="servicio()?.id === opcion.id"
+                         (change)="elegirServicio(opcion.id)" />
+                  <span class="opcion-datos">
+                    <span class="opcion-nombre">{{ opcion.nombre }}</span>
+                    <span class="opcion-detalle">
+                      {{ opcion.plazo }}@if (opcion.entregaEnPunto) { · Pickup point }
+                    </span>
+                  </span>
+                  <span class="opcion-precio">
+                    @if (envioGratis()) {
+                      <span class="gratis">Free</span>
+                    } @else {
+                      {{ precio(opcion.precio) }}
+                    }
+                  </span>
+                </label>
+              }
+            </div>
+
+            @if (faltaParaGratis(); as falta) {
+              <p class="pista-gratis">Add {{ precio(falta) }} more for free shipping.</p>
+            }
+          }
+        </div>
+
+        <div class="totales">
+          <div class="total-fila">
+            <span>Subtotal</span>
+            <span>{{ precio(subtotal()) }}</span>
+          </div>
+          <div class="total-fila">
+            <span>Shipping</span>
+            @if (!servicio()) {
+              <span class="pendiente">—</span>
+            } @else if (envioGratis()) {
+              <span class="gratis">Free</span>
+            } @else {
+              <span>{{ precio(costeEnvio()) }}</span>
+            }
+          </div>
+          <div class="total-fila final">
+            <span>Total</span>
+            <span>{{ precio(total()) }}</span>
+          </div>
+        </div>
+
+        <button class="btn-pagar" (click)="continuar()">
+          Continue to payment
+        </button>
+
+        @if (intentoContinuar() && !datosCompletos()) {
+          <p class="resumen-error">Please complete the highlighted fields.</p>
+        }
+
+        @if (avisoAduanas()) {
+          <p class="aviso-aduanas">
+            Orders outside the EU may be subject to customs duties and import taxes,
+            payable by the recipient.
+          </p>
+        }
+        </div>
+      </aside>
+
+    </div>
+  }
+</div>

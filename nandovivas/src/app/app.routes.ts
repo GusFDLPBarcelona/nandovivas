@@ -28,7 +28,7 @@ export const routes: Routes = [
   {
     path: 'checkout',
     loadComponent: () =>
-      import('./components/under-construction/under-construction.component').then((m) => m.UnderConstructionComponent),
+      import('./components/checkout/checkout.component').then((m) => m.CheckoutComponent),
   },
   {
     path: 'work',
