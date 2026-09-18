@@ -1,0 +1,125 @@
+<div class="page">
+
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Envíos</div>
+      <div class="topbar-breadcrumb">Inicio › <span>Envíos</span></div>
+    </div>
+    <a class="volver" routerLink="/haupstadt">← Panel</a>
+  </div>
+
+  <div class="content">
+    @if (cargando()) {
+      <p class="estado">Cargando tarifas…</p>
+    } @else {
+
+      <p class="intro">
+        Cada zona agrupa los países que pagan lo mismo. Al comprar, el cliente solo ve
+        las opciones de su zona. <strong>El orden importa:</strong> se aplica la primera
+        zona que encaje con el destino, así que las más concretas deben ir arriba.
+      </p>
+
+      @if (sinGuardar()) {
+        <p class="aviso-inicial">
+          Todavía no hay tarifas guardadas. Esta tabla es una propuesta de partida,
+          pensada para pedidos ligeros. Revísala y pulsa Guardar para activarla.
+        </p>
+      }
+
+      @for (zona of zonas(); track zona.id; let i = $index) {
+        <section class="zona">
+          <header class="zona-cabecera">
+            <input class="zona-nombre" [(ngModel)]="zona.nombre" (ngModelChange)="marcarCambio()"
+                   placeholder="Nombre de la zona" />
+            <div class="zona-acciones">
+              <button type="button" (click)="moverZona(i, -1)" [disabled]="i === 0" title="Subir">↑</button>
+              <button type="button" (click)="moverZona(i, 1)" [disabled]="i === zonas().length - 1" title="Bajar">↓</button>
+              <button type="button" class="quitar" (click)="quitarZona(zona)" title="Eliminar zona">✕</button>
+            </div>
+          </header>
+
+          <div class="campos">
+            <label class="campo">
+              <span>Países (códigos de dos letras, separados por comas)</span>
+              <textarea rows="2"
+                        [ngModel]="paisesComoTexto(zona)"
+                        (ngModelChange)="cambiarPaises(zona, $event)"
+                        placeholder="ES, FR, DE — o * para el resto del mundo"></textarea>
+            </label>
+
+            <label class="campo estrecho">
+              <span>Prefijos de código postal (opcional)</span>
+              <input [ngModel]="prefijosComoTexto(zona)"
+                     (ngModelChange)="cambiarPrefijos(zona, $event)"
+                     placeholder="35, 38, 07" />
+              <small>Separa destinos del mismo país: Canarias (35, 38), Baleares (07), Ceuta (51), Melilla (52).</small>
+            </label>
+
+            <label class="campo estrecho">
+              <span>Envío gratis a partir de (€)</span>
+              <input type="number" min="0" step="1"
+                     [(ngModel)]="zona.gratisDesde" (ngModelChange)="marcarCambio()"
+                     placeholder="Vacío = nunca" />
+            </label>
+          </div>
+
+          <div class="servicios">
+            <div class="servicios-cabecera">
+              <span>Opciones de envío que verá el cliente</span>
+              <button type="button" class="anadir" (click)="anadirServicio(zona)">+ Añadir opción</button>
+            </div>
+
+            @if (!zona.servicios.length) {
+              <p class="sin-servicios">Esta zona no tiene ninguna opción: nadie podrá comprar desde estos países.</p>
+            }
+
+            @for (servicio of zona.servicios; track servicio.id) {
+              <div class="servicio">
+                <label class="campo">
+                  <span>Nombre</span>
+                  <input [(ngModel)]="servicio.nombre" (ngModelChange)="marcarCambio()"
+                         placeholder="Correos — a domicilio" />
+                </label>
+                <label class="campo estrecho">
+                  <span>Precio (€)</span>
+                  <input type="number" min="0" step="0.5"
+                         [(ngModel)]="servicio.precio" (ngModelChange)="marcarCambio()" />
+                </label>
+                <label class="campo">
+                  <span>Plazo</span>
+                  <input [(ngModel)]="servicio.plazo" (ngModelChange)="marcarCambio()"
+                         placeholder="3-6 días laborables" />
+                </label>
+                <label class="campo casilla">
+                  <input type="checkbox" [(ngModel)]="servicio.entregaEnPunto" (ngModelChange)="marcarCambio()" />
+                  <span>Punto de recogida</span>
+                </label>
+                <button type="button" class="quitar" (click)="quitarServicio(zona, servicio)" title="Eliminar opción">✕</button>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <button type="button" class="anadir-zona" (click)="anadirZona()">+ Añadir zona</button>
+
+      @if (problemas().length) {
+        <ul class="problemas">
+          @for (problema of problemas(); track problema) {
+            <li>{{ problema }}</li>
+          }
+        </ul>
+      }
+
+      <div class="guardar-barra">
+        <button class="btn-guardar" (click)="guardar()"
+                [disabled]="guardando() || !hayCambios() || problemas().length > 0">
+          {{ guardando() ? 'Guardando…' : 'Guardar tarifas' }}
+        </button>
+        @if (mensaje()) {
+          <span class="mensaje">{{ mensaje() }}</span>
+        }
+      </div>
+    }
+  </div>
+</div>

@@ -40,6 +40,10 @@ export const haupstadtRoutes: Routes = [
         loadComponent: () => import('./components/work-form/work-form.component').then(m => m.WorkFormComponent)
       },
       {
+        path: 'envios',
+        loadComponent: () => import('./components/shipping-settings/shipping-settings.component').then(m => m.ShippingSettingsComponent)
+      },
+      {
         path: 'shop',
         loadComponent: () => import('./components/shop-list/shop-list.component').then(m => m.ShopListComponent)
       },
