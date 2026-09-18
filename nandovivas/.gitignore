@@ -43,5 +43,12 @@ testem.log
 Thumbs.db
 
 # Firebase / sensitive config — NEVER commit
-src/environments/
+# La configuración de Firebase y la clave publicable de Stripe SÍ se suben:
+# no son secretas. La propia web publicada las entrega a cualquier visitante
+# dentro de su JavaScript, y Firebase las diseñó así — identifican el
+# proyecto, no dan acceso. Lo que protege los datos son las reglas de
+# Firestore. Gracias a esto el repositorio se puede clonar y arrancar.
+#
+# La clave SECRETA de Stripe no está aquí ni en ningún archivo del proyecto:
+# vive en el gestor de secretos de Google y solo la ve el código del servidor.
 .firebase/
