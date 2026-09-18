@@ -65,3 +65,6 @@ export const sendContactEmail = onRequest(
     res.json({ success: true });
   }
 );
+
+// Cobro con Stripe (ver checkout.ts)
+export { createPaymentIntent } from "./checkout";
