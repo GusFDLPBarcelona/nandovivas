@@ -3,7 +3,14 @@
   <div class="topbar">
     <div>
       <div class="topbar-title">Envíos</div>
-      <div class="topbar-breadcrumb">Inicio › <span>Envíos</span></div>
+      <div class="topbar-breadcrumb">
+        Inicio ›
+        @if (editando() === null) {
+          <span>Envíos</span>
+        } @else {
+          <a class="miga" (click)="volverALista()">Envíos</a> › <span>{{ zonaActual()?.nombre || 'Nueva zona' }}</span>
+        }
+      </div>
     </div>
     <a class="volver" routerLink="/haupstadt">← Panel</a>
   </div>
@@ -13,96 +20,227 @@
       <p class="estado">Cargando tarifas…</p>
     } @else {
 
-      <p class="intro">
-        Cada zona agrupa los países que pagan lo mismo. Al comprar, el cliente solo ve
-        las opciones de su zona. <strong>El orden importa:</strong> se aplica la primera
-        zona que encaje con el destino, así que las más concretas deben ir arriba.
-      </p>
-
       @if (sinGuardar()) {
         <p class="aviso-inicial">
-          Todavía no hay tarifas guardadas. Esta tabla es una propuesta de partida,
-          pensada para pedidos ligeros. Revísala y pulsa Guardar para activarla.
+          Todavía no hay tarifas guardadas. Esta tabla es una propuesta de partida para
+          pedidos ligeros. Revísala y pulsa <strong>Guardar</strong> para activarla.
         </p>
       }
 
-      @for (zona of zonas(); track zona.id; let i = $index) {
-        <section class="zona">
-          <header class="zona-cabecera">
-            <input class="zona-nombre" [(ngModel)]="zona.nombre" (ngModelChange)="marcarCambio()"
-                   placeholder="Nombre de la zona" />
-            <div class="zona-acciones">
-              <button type="button" (click)="moverZona(i, -1)" [disabled]="i === 0" title="Subir">↑</button>
-              <button type="button" (click)="moverZona(i, 1)" [disabled]="i === zonas().length - 1" title="Bajar">↓</button>
-              <button type="button" class="quitar" (click)="quitarZona(zona)" title="Eliminar zona">✕</button>
+      <!-- ══ Vista de lista ══════════════════════════════════════════════ -->
+      @if (editando() === null) {
+
+        <p class="intro">
+          Cada zona agrupa los países que pagan lo mismo; al comprar, el cliente solo ve
+          las opciones de su zona. <strong>El orden importa:</strong> se aplica la primera
+          zona que encaje con el destino, así que las más concretas van arriba.
+        </p>
+
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th class="col-orden"></th>
+              <th>Zona</th>
+              <th>Destinos</th>
+              <th>Opciones</th>
+              <th>Precio</th>
+              <th>Envío gratis</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (zona of zonas(); track zona.id; let i = $index) {
+              <tr [class.incompleta]="!zona.servicios.length || !zona.paises.length">
+                <td class="col-orden">
+                  <button type="button" (click)="moverZona(i, -1)" [disabled]="i === 0" title="Subir">↑</button>
+                  <button type="button" (click)="moverZona(i, 1)" [disabled]="i === zonas().length - 1" title="Bajar">↓</button>
+                </td>
+                <td class="col-nombre">{{ zona.nombre || 'Sin nombre' }}</td>
+                <td>{{ resumenPaises(zona) }}</td>
+                <td>
+                  @if (zona.servicios.length) {
+                    {{ zona.servicios.length }}
+                  } @else {
+                    <span class="alerta">ninguna</span>
+                  }
+                </td>
+                <td>{{ resumenPrecios(zona) }}</td>
+                <td>
+                  @if (zona.gratisDesde) { desde {{ euros(zona.gratisDesde) }} } @else { — }
+                </td>
+                <td class="col-acciones">
+                  <button type="button" class="btn-editar" (click)="editarZona(i)">Editar</button>
+                  @if (confirmandoZona() === zona.id) {
+                    <button type="button" class="btn-confirmar" (click)="borrarZona(zona)">¿Seguro?</button>
+                  } @else {
+                    <button type="button" class="btn-borrar" (click)="pedirBorrarZona(zona)">Eliminar</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <button type="button" class="anadir-zona" (click)="anadirZona()">+ Añadir zona</button>
+      }
+
+      <!-- ══ Editor de una zona ══════════════════════════════════════════ -->
+      @if (zonaActual(); as zona) {
+        <section class="editor">
+
+          <label class="campo">
+            <span>Nombre de la zona</span>
+            <input class="nombre-zona" [(ngModel)]="zona.nombre" (ngModelChange)="tocado()"
+                   placeholder="Europa, Resto del mundo…" />
+            <small>Solo lo ves tú; el cliente nunca lee este nombre.</small>
+          </label>
+
+          <!-- Países -->
+          <div class="bloque">
+            <div class="bloque-cabecera">
+              <h2>Destinos</h2>
+              <span class="contador">{{ zona.paises.length }} seleccionados</span>
             </div>
-          </header>
 
-          <div class="campos">
-            <label class="campo">
-              <span>Países (códigos de dos letras, separados por comas)</span>
-              <textarea rows="2"
-                        [ngModel]="paisesComoTexto(zona)"
-                        (ngModelChange)="cambiarPaises(zona, $event)"
-                        placeholder="ES, FR, DE — o * para el resto del mundo"></textarea>
+            <label class="comodin">
+              <input type="checkbox" [checked]="tienePais(zona, '*')" (change)="alternarComodin(zona)" />
+              <span>
+                <strong>Cajón de sastre</strong> — esta zona recoge cualquier país que no esté
+                en ninguna otra. Un pedido desde Japón, por ejemplo, acabaría aquí. Suele
+                marcarse en la última zona, y una vez puesto no hay que volver a tocarlo.
+                Sin él, quien compre desde un país no listado no podrá terminar el pedido.
+              </span>
             </label>
 
-            <label class="campo estrecho">
-              <span>Prefijos de código postal (opcional)</span>
-              <input [ngModel]="prefijosComoTexto(zona)"
-                     (ngModelChange)="cambiarPrefijos(zona, $event)"
-                     placeholder="35, 38, 07" />
-              <small>Separa destinos del mismo país: Canarias (35, 38), Baleares (07), Ceuta (51), Melilla (52).</small>
-            </label>
+            <!-- Qué contiene la zona ahora mismo, sin tener que rastrear el catálogo -->
+            @if (paisesElegidos(zona).length) {
+              <p class="elegidos">
+                <strong>En esta zona:</strong>
+                {{ paisesElegidos(zona).join(', ') }}
+              </p>
+            } @else if (!tienePais(zona, '*')) {
+              <p class="alerta">Esta zona no cubre ningún país todavía.</p>
+            }
 
-            <label class="campo estrecho">
-              <span>Envío gratis a partir de (€)</span>
-              <input type="number" min="0" step="1"
-                     [(ngModel)]="zona.gratisDesde" (ngModelChange)="marcarCambio()"
-                     placeholder="Vacío = nunca" />
-            </label>
+            @if (!catalogo()) {
+              <button type="button" class="anadir" (click)="catalogo.set(true)">Añadir o quitar destinos</button>
+            }
           </div>
 
-          <div class="servicios">
-            <div class="servicios-cabecera">
-              <span>Opciones de envío que verá el cliente</span>
+          @if (catalogo()) {
+            <div class="bloque catalogo">
+              <div class="bloque-cabecera">
+                <h2>Catálogo de países</h2>
+                <span class="contador">marca los que pertenecen a esta zona</span>
+                <button type="button" class="anadir" (click)="catalogo.set(false)">Listo</button>
+              </div>
+
+              <input class="buscador" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" placeholder="Buscar país…" />
+
+            @for (continente of continentes; track continente.nombre) {
+              @if (paisesVisibles(continente.paises).length) {
+                <div class="continente">
+                  <div class="continente-cabecera">
+                    <button type="button" class="plegar" (click)="alternarContinente(continente.nombre)">
+                      {{ estaAbierto(continente.nombre) ? '▾' : '▸' }} {{ continente.nombre }}
+                    </button>
+                    <span class="contador">{{ contarDelContinente(zona, continente.paises) }} de {{ continente.paises.length }}</span>
+                    @if (estaAbierto(continente.nombre)) {
+                      <button type="button" (click)="anadirContinente(zona, continente.paises)">Añadir todos</button>
+                      <button type="button" (click)="quitarContinente(zona, continente.paises)">Quitar todos</button>
+                    }
+                  </div>
+                  @if (estaAbierto(continente.nombre)) {
+                    <div class="paises">
+                      @for (codigo of paisesVisibles(continente.paises); track codigo) {
+                        <label class="pais" [class.marcado]="tienePais(zona, codigo)">
+                          <input type="checkbox" [checked]="tienePais(zona, codigo)" (change)="alternarPais(zona, codigo)" />
+                          <span>{{ nombrePais(codigo) }}</span>
+                        </label>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            }
+            </div>
+          }
+
+          <!-- Opciones de envío -->
+          <div class="bloque">
+            <div class="bloque-cabecera">
+              <h2>Opciones de envío</h2>
               <button type="button" class="anadir" (click)="anadirServicio(zona)">+ Añadir opción</button>
             </div>
+            <p class="nota-idioma">
+              Estos textos los lee el cliente en el checkout, y la tienda está en inglés:
+              escríbelos en inglés («Correos — Home delivery», «3-6 business days»).
+            </p>
 
             @if (!zona.servicios.length) {
-              <p class="sin-servicios">Esta zona no tiene ninguna opción: nadie podrá comprar desde estos países.</p>
+              <p class="alerta">Sin opciones, nadie podrá comprar desde estos destinos.</p>
             }
 
             @for (servicio of zona.servicios; track servicio.id) {
               <div class="servicio">
                 <label class="campo">
                   <span>Nombre</span>
-                  <input [(ngModel)]="servicio.nombre" (ngModelChange)="marcarCambio()"
-                         placeholder="Correos — a domicilio" />
+                  <input [(ngModel)]="servicio.nombre" (ngModelChange)="tocado()" placeholder="Correos — Home delivery" />
                 </label>
                 <label class="campo estrecho">
                   <span>Precio (€)</span>
-                  <input type="number" min="0" step="0.5"
-                         [(ngModel)]="servicio.precio" (ngModelChange)="marcarCambio()" />
+                  <input type="number" min="0" step="0.5" [(ngModel)]="servicio.precio" (ngModelChange)="tocado()" />
                 </label>
                 <label class="campo">
                   <span>Plazo</span>
-                  <input [(ngModel)]="servicio.plazo" (ngModelChange)="marcarCambio()"
-                         placeholder="3-6 días laborables" />
+                  <input [(ngModel)]="servicio.plazo" (ngModelChange)="tocado()" placeholder="3-6 business days" />
                 </label>
                 <label class="campo casilla">
-                  <input type="checkbox" [(ngModel)]="servicio.entregaEnPunto" (ngModelChange)="marcarCambio()" />
+                  <input type="checkbox" [(ngModel)]="servicio.entregaEnPunto" (ngModelChange)="tocado()" />
                   <span>Punto de recogida</span>
                 </label>
-                <button type="button" class="quitar" (click)="quitarServicio(zona, servicio)" title="Eliminar opción">✕</button>
+                @if (confirmandoServicio() === servicio.id) {
+                  <button type="button" class="btn-confirmar" (click)="borrarServicio(zona, servicio)">¿Seguro?</button>
+                } @else {
+                  <button type="button" class="btn-borrar" (click)="pedirBorrarServicio(servicio)">Eliminar</button>
+                }
               </div>
             }
           </div>
+
+          <!-- Envío gratis -->
+          <label class="campo estrecho">
+            <span>Envío gratis a partir de (€)</span>
+            <input type="number" min="0" step="1" [(ngModel)]="zona.gratisDesde" (ngModelChange)="tocado()"
+                   placeholder="Vacío = nunca" />
+            <small>Se compara con el importe de los productos, sin contar el envío.</small>
+          </label>
+
+          <!-- Avanzado -->
+          <div class="avanzado">
+            <button type="button" class="enlace" (click)="avanzado.set(!avanzado())">
+              {{ avanzado() ? '▾' : '▸' }} Opciones avanzadas
+            </button>
+            @if (avanzado()) {
+              <label class="campo">
+                <span>Prefijos de código postal</span>
+                <input [ngModel]="prefijosComoTexto(zona)" (ngModelChange)="cambiarPrefijos(zona, $event)"
+                       placeholder="35, 38" />
+                <small>
+                  Solo si esta zona debe cubrir una parte de un país. Canarias (35, 38),
+                  Baleares (07), Ceuta (51) y Melilla (52) comparten el código de España
+                  pero pueden tener tarifa distinta. Una zona con prefijos se comprueba
+                  antes que las demás.
+                </small>
+              </label>
+            }
+          </div>
+
+          <button type="button" class="enlace volver-lista" (click)="volverALista()">← Volver a la lista de zonas</button>
         </section>
       }
 
-      <button type="button" class="anadir-zona" (click)="anadirZona()">+ Añadir zona</button>
-
+      <!-- ══ Barra de guardado ═══════════════════════════════════════════ -->
       @if (problemas().length) {
         <ul class="problemas">
           @for (problema of problemas(); track problema) {
@@ -111,13 +249,40 @@
         </ul>
       }
 
+      @if (avisos().length) {
+        <ul class="avisos">
+          @for (aviso of avisos(); track aviso) {
+            <li>{{ aviso }}</li>
+          }
+        </ul>
+      }
+
       <div class="guardar-barra">
-        <button class="btn-guardar" (click)="guardar()"
-                [disabled]="guardando() || !hayCambios() || problemas().length > 0">
-          {{ guardando() ? 'Guardando…' : 'Guardar tarifas' }}
-        </button>
-        @if (mensaje()) {
-          <span class="mensaje">{{ mensaje() }}</span>
+        <div class="guardar-acciones">
+          <button class="btn-guardar" (click)="guardar()"
+                  [disabled]="guardando() || !hayCambios() || problemas().length > 0">
+            {{ guardando() ? 'Guardando…' : 'Guardar tarifas' }}
+          </button>
+
+          @if (hayCambios()) {
+            @if (confirmandoCancelar()) {
+              <button class="btn-confirmar" (click)="cancelarCambios()">¿Descartar los cambios?</button>
+              <button class="btn-suave" (click)="confirmandoCancelar.set(false)">Seguir editando</button>
+            } @else {
+              <button class="btn-cancelar" (click)="pedirCancelar()">Cancelar</button>
+            }
+          }
+        </div>
+
+        @if (hayCambios() || mensaje()) {
+          <p class="guardar-estado">
+            @if (hayCambios()) {
+              <span class="pendiente">Hay cambios sin guardar.</span>
+            }
+            @if (mensaje()) {
+              <span class="mensaje">{{ mensaje() }}</span>
+            }
+          </p>
         }
       </div>
     }

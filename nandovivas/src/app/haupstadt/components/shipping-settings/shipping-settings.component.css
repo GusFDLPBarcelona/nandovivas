@@ -1,6 +1,6 @@
 .page {
   padding: 24px;
-  max-width: 1000px;
+  max-width: 1040px;
 }
 
 .topbar {
@@ -21,6 +21,11 @@
   margin-top: 2px;
 }
 
+.miga {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 .volver {
   font-size: 13px;
   text-decoration: none;
@@ -28,95 +33,243 @@
   white-space: nowrap;
 }
 
-.intro {
+.intro,
+.estado {
   font-size: 13px;
   line-height: 1.6;
-  max-width: 75ch;
-  margin: 0 0 14px;
+  max-width: 78ch;
+  margin: 0 0 16px;
   opacity: 0.85;
 }
 
 .aviso-inicial {
   font-size: 13px;
   line-height: 1.6;
-  max-width: 75ch;
+  max-width: 78ch;
   margin: 0 0 18px;
   padding: 10px 12px;
   border-left: 3px solid rgba(0, 0, 0, 0.3);
   background-color: rgba(0, 0, 0, 0.03);
 }
 
-.estado {
+/* ── Lista de zonas ── */
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 13px;
-}
-
-/* ── Zona ── */
-.zona {
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  padding: 16px;
-  margin-bottom: 16px;
-}
-
-.zona-cabecera {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   margin-bottom: 14px;
 }
 
-.zona-nombre {
-  flex: 1;
-  font-size: 15px;
+.tabla th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.55;
+  font-weight: 500;
+  padding: 0 10px 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.tabla td {
+  padding: 12px 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  vertical-align: middle;
+}
+
+.tabla tr.incompleta td {
+  background-color: rgba(204, 0, 0, 0.03);
+}
+
+.col-nombre {
   font-weight: 600;
-  padding: 8px 10px;
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  font-family: inherit;
 }
 
-.zona-acciones {
-  display: flex;
-  gap: 4px;
+.col-orden {
+  width: 60px;
+  white-space: nowrap;
 }
 
-.zona-acciones button,
-.quitar {
-  width: 30px;
-  height: 30px;
+.col-orden button {
+  width: 24px;
+  height: 24px;
   border: 1px solid rgba(0, 0, 0, 0.2);
   background: none;
   cursor: pointer;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 11px;
+  padding: 0;
 }
 
-.zona-acciones button:disabled {
-  opacity: 0.3;
+.col-orden button:disabled {
+  opacity: 0.25;
   cursor: not-allowed;
 }
 
-.quitar {
+.col-acciones {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.alerta {
   color: #c00;
-  border-color: rgba(204, 0, 0, 0.35);
+}
+
+/* ── Botones ── */
+.btn-editar,
+.btn-borrar,
+.btn-confirmar,
+.btn-cancelar,
+.anadir,
+.anadir-zona {
+  height: 32px;           /* misma altura para todos: el ancho lo decide el texto */
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+.anadir,
+.anadir-zona {
+  margin-left: 0;
+}
+
+.anadir-zona {
+  margin-bottom: 20px;
+}
+
+.btn-borrar {
+  color: #c00;
+  border-color: rgba(204, 0, 0, 0.3);
+}
+
+.btn-confirmar {
+  background-color: #c00;
+  border-color: #c00;
+  color: #fff;
+}
+
+/* ── Hover: mismo criterio que el resto del CRUD ──
+   Los botones con borde se rellenan; los que ya vienen rellenos se aclaran.
+   El hover se anula cuando el botón está deshabilitado, para no sugerir que
+   se puede pulsar. */
+.btn-editar,
+.btn-borrar,
+.btn-confirmar,
+.btn-cancelar,
+.anadir,
+.anadir-zona,
+.col-orden button,
+.continente-cabecera button {
+  transition: background .2s, border-color .2s, color .2s, opacity .15s;
+}
+
+.btn-editar:hover,
+.btn-cancelar:hover,
+.anadir:hover,
+.anadir-zona:hover,
+.col-orden button:hover:not(:disabled),
+.continente-cabecera button:hover {
+  background: #555;
+  border-color: #555;
+  color: #fff;
+}
+
+.btn-borrar:hover {
+  background: #c00;
+  border-color: #c00;
+  color: #fff;
+}
+
+.btn-confirmar:hover {
+  opacity: .88;
+}
+
+.col-orden button:disabled:hover {
+  background: none;
+  border-color: rgba(0, 0, 0, 0.2);
+  color: inherit;
+}
+
+.enlace:hover {
+  opacity: 1;
+}
+
+.pais:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.enlace {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  color: inherit;
+  opacity: 0.75;
+}
+
+/* ── Editor de zona ── */
+.editor {
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.bloque {
+  margin: 22px 0;
+  padding-top: 18px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.bloque-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.bloque-cabecera h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+.contador {
+  font-size: 11px;
+  opacity: 0.55;
+}
+
+.nota-idioma {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  background-color: rgba(0, 0, 0, 0.03);
+  max-width: 78ch;
 }
 
 /* ── Campos ── */
-.campos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: 16px;
-}
-
 .campo {
   display: flex;
   flex-direction: column;
   gap: 4px;
   flex: 1;
-  min-width: 200px;
+  min-width: 180px;
 }
 
 .campo.estrecho {
-  flex: 0 0 210px;
+  flex: 0 0 220px;
 }
 
 .campo > span {
@@ -126,19 +279,22 @@
   opacity: 0.6;
 }
 
-.campo input,
-.campo textarea {
+.campo input {
   padding: 8px 10px;
   border: 1px solid rgba(0, 0, 0, 0.2);
   font-family: inherit;
   font-size: 13px;
-  resize: vertical;
 }
 
 .campo small {
   font-size: 11px;
   opacity: 0.55;
-  line-height: 1.4;
+  line-height: 1.45;
+}
+
+.nombre-zona {
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .campo.casilla {
@@ -158,62 +314,134 @@
   opacity: 0.8;
 }
 
-/* ── Servicios ── */
-.servicios {
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
-  padding-top: 14px;
-}
-
-.servicios-cabecera {
+/* ── Países ── */
+.comodin {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.6;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  max-width: 78ch;
 }
 
-.anadir,
-.anadir-zona {
-  padding: 7px 12px;
-  border: 1px solid rgba(0, 0, 0, 0.25);
+.elegidos {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  background-color: rgba(0, 0, 0, 0.04);
+  max-width: 78ch;
+}
+
+.pista-catalogo {
+  font-size: 11.5px;
+  line-height: 1.5;
+  opacity: 0.6;
+  margin: 0 0 10px;
+  max-width: 78ch;
+}
+
+.plegar {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+}
+
+.plegar:hover {
+  text-decoration: underline;
+}
+
+.buscador {
+  width: 100%;
+  max-width: 320px;
+  padding: 8px 10px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  font-family: inherit;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.continente {
+  margin-bottom: 16px;
+}
+
+.continente-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.continente-cabecera strong {
+  font-size: 13px;
+}
+
+.continente-cabecera button {
+  padding: 4px 9px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
   background: none;
   cursor: pointer;
   font-family: inherit;
-  font-size: 12px;
-  text-transform: none;
-  letter-spacing: 0;
-  opacity: 1;
+  font-size: 11px;
 }
 
-.anadir-zona {
-  margin-bottom: 18px;
+.paises {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 2px 10px;
 }
 
+.pais {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  padding: 3px 4px;
+  cursor: pointer;
+}
+
+.pais.marcado {
+  background-color: rgba(0, 0, 0, 0.05);
+  font-weight: 500;
+}
+
+/* ── Avanzado ── */
+.avanzado {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.avanzado .campo {
+  margin-top: 10px;
+  max-width: 520px;
+}
+
+.volver-lista {
+  display: inline-block;
+  margin-top: 20px;
+}
+
+/* ── Opciones de envío ── */
 .servicio {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 12px;
-  padding: 10px 0;
+  padding: 12px 0;
   border-bottom: 1px dashed rgba(0, 0, 0, 0.12);
 }
 
 .servicio:last-child {
   border-bottom: none;
-}
-
-.servicio .quitar {
-  align-self: flex-end;
-  margin-bottom: 1px;
-}
-
-.sin-servicios {
-  font-size: 12px;
-  color: #c00;
-  margin: 0 0 10px;
 }
 
 /* ── Validación y guardado ── */
@@ -225,37 +453,140 @@
   font-size: 12px;
   line-height: 1.6;
   color: #c00;
+  max-width: 78ch;
+}
+
+.avisos {
+  margin: 0 0 14px;
+  padding: 10px 12px 10px 28px;
+  border-left: 3px solid #b8860b;
+  background-color: rgba(184, 134, 11, 0.06);
+  font-size: 12px;
+  line-height: 1.6;
+  max-width: 78ch;
 }
 
 .guardar-barra {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
 }
 
-.btn-guardar {
-  padding: 10px 18px;
-  background-color: #1a1a1a;
-  color: #fff;
-  border: none;
+/* Todos los botones de la barra comparten altura: el ancho lo decide el texto,
+   pero una fila con alturas distintas se ve descuidada. */
+.guardar-acciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.guardar-acciones button {
+  height: 38px;
+  padding: 0 16px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  background: none;
   cursor: pointer;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13px;
+  transition: background .2s, border-color .2s, color .2s, opacity .15s;
 }
 
-.btn-guardar:disabled {
+.guardar-acciones .btn-cancelar:hover {
+  background: #555;
+  border-color: #555;
+  color: #fff;
+}
+
+.guardar-acciones .btn-guardar:hover:not(:disabled),
+.guardar-acciones .btn-confirmar:hover {
+  opacity: .88;
+}
+
+.guardar-acciones .btn-suave:hover {
+  opacity: 1;
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.guardar-acciones .btn-guardar {
+  background-color: #1a1a1a;
+  border-color: #1a1a1a;
+  color: #fff;
+}
+
+.guardar-acciones .btn-guardar:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
+.guardar-acciones .btn-confirmar {
+  background-color: #c00;
+  border-color: #c00;
+  color: #fff;
+}
+
+.guardar-acciones .btn-suave {
+  border-color: transparent;
+  opacity: 0.7;
+  padding: 0 8px;
+}
+
+.guardar-estado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0;
+}
+
+.pendiente {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
 .mensaje {
-  font-size: 13px;
+  font-size: 12px;
 }
 
 @media (max-width: 767px) {
+  .tabla,
+  .tabla thead,
+  .tabla tbody,
+  .tabla tr,
+  .tabla td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabla thead {
+    display: none;
+  }
+
+  .tabla tr {
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    margin-bottom: 10px;
+    padding: 8px;
+  }
+
+  .tabla td {
+    border: none;
+    padding: 4px 6px;
+  }
+
+  .col-acciones {
+    text-align: left;
+  }
+
   .campo.estrecho {
     flex: 1 1 100%;
   }
+
   .servicio {
     flex-direction: column;
     align-items: stretch;
