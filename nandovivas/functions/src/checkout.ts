@@ -354,13 +354,19 @@ export const createPaymentIntent = onRequest(
         return;
       }
 
-      // Si el navegador pide un servicio que no existe en esta zona, se responde
-      // con un error en vez de caer en el primero de la lista. El silencio ahí
-      // significaría cobrar un envío distinto del que el cliente vio en pantalla,
-      // y mostrar y cobrar tienen que coincidir.
-      const servicio = servicioPedido
-        ? zona.servicios.find((s) => s.id === servicioPedido)
-        : zona.servicios[0];
+      // El envío lo elige el cliente, siempre, y el servidor no se lo inventa
+      // nunca — ni siquiera cuando la zona tiene una sola opción.
+      //
+      // No es celo: un envío puesto por defecto es inauditable. Si mañana se
+      // discute el importe, con la elección registrada se sabe qué escogió el
+      // cliente; con un defecto silencioso nadie puede distinguir si lo eligió
+      // él o lo eligió el sistema por él. Y un defecto siempre se puede acabar
+      // inclinando hacia la opción más cara.
+      if (!servicioPedido) {
+        res.status(400).json({ error: "Please choose a shipping method." });
+        return;
+      }
+      const servicio = zona.servicios.find((s) => s.id === servicioPedido);
       if (!servicio) {
         res.status(400).json({ error: "That shipping option isn't available for your destination." });
         return;
