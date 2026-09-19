@@ -1,7 +1,7 @@
 import { onRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import { getApps, initializeApp } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
+import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import Stripe from "stripe";
 
 /**
@@ -41,6 +41,18 @@ interface ItemPedido {
   size?: string;
   color?: string;
   quantity: number;
+}
+
+/** Datos de quien compra y adónde va el paquete. */
+interface DatosEnvio {
+  nombre: string;
+  email: string;
+  telefono: string;
+  linea1: string;
+  linea2: string;
+  ciudad: string;
+  codigoPostal: string;
+  pais: string;
 }
 
 interface ServicioEnvio {
@@ -98,6 +110,73 @@ function resolverZona(zonas: ZonaEnvio[], pais: string, codigoPostal: string): Z
   return sinPrefijo.find((z) => z.paises.includes("*")) ?? null;
 }
 
+/**
+ * Normaliza un texto que llega del navegador: lo convierte a cadena, le quita
+ * los espacios de los extremos y lo recorta.
+ *
+ * El recorte no es manía: esta función es pública, y sin un límite cualquiera
+ * podría mandar un "nombre" de diez megas y llenarnos la base de datos.
+ */
+function texto(valor: unknown, maximo: number): string {
+  return String(valor ?? "").trim().slice(0, maximo);
+}
+
+/**
+ * Número de pedido legible, del estilo NV-1001.
+ *
+ * Va dentro de una transacción porque el contador se lee y se escribe: si dos
+ * personas compraran a la vez, ambas leerían el mismo valor y se llevarían el
+ * mismo número. La transacción hace que la segunda vuelva a intentarlo.
+ *
+ * Empieza en 1001 y no en 1 a propósito: un número que arranca en 1 le cuenta a
+ * cada cliente cuántas ventas lleva la tienda.
+ */
+async function siguienteNumeroPedido(): Promise<string> {
+  const ref = db().collection("settings").doc("counters");
+  const numero = await db().runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const actual = Number((snap.data() as any)?.pedidos ?? 1000);
+    const siguiente = (Number.isFinite(actual) ? actual : 1000) + 1;
+    tx.set(ref, { pedidos: siguiente }, { merge: true });
+    return siguiente;
+  });
+  return "NV-" + numero;
+}
+
+interface PedidoPrevio {
+  ref: FirebaseFirestore.DocumentReference;
+  numero: string;
+  paymentIntentId: string | null;
+  creado: FirebaseFirestore.Timestamp | null;
+}
+
+/**
+ * Recupera el pedido de un intento anterior, si lo hay y todavía se puede tocar.
+ *
+ * Existe para que una sola compra sea un solo pedido: quien vuelve atrás a
+ * corregir la dirección y pulsa otra vez no debería generar un pedido nuevo con
+ * otro número cada vez.
+ *
+ * Devuelve "cerrado" si ese pedido ya dejó de estar pendiente. En ese caso no se
+ * toca nada: un pedido cobrado es un registro de algo que pasó de verdad, y
+ * reescribirlo lo separaría de lo que Stripe tiene guardado.
+ */
+async function pedidoReutilizable(orderId: string): Promise<PedidoPrevio | "cerrado" | null> {
+  if (!orderId) return null;
+
+  const ref = db().collection("orders").doc(orderId);
+  const snap = await ref.get();
+  if (!snap.exists) return null;
+  if (snap.get("estado") !== "pendiente") return "cerrado";
+
+  return {
+    ref,
+    numero: String(snap.get("numero") ?? ""),
+    paymentIntentId: snap.get("stripe.paymentIntentId") ?? null,
+    creado: snap.get("creado") ?? null,
+  };
+}
+
 export const createPaymentIntent = onRequest(
   { secrets: [claveStripe], invoker: "public" },
   async (req, res) => {
@@ -130,28 +209,105 @@ export const createPaymentIntent = onRequest(
       const servicioPedido: string = body?.shippingServiceId ?? "";
 
       if (!items.length) {
-        res.status(400).json({ error: "El carrito está vacío." });
+        res.status(400).json({ error: "Your cart is empty." });
         return;
       }
       if (!pais) {
-        res.status(400).json({ error: "Falta el país de envío." });
+        res.status(400).json({ error: "Please choose a shipping country." });
+        return;
+      }
+
+      // ── Datos del comprador ─────────────────────────────────────────────
+      //
+      // El formulario del navegador ya los valida, pero esta función es pública:
+      // cualquiera puede llamarla saltándose el formulario. Una validación que
+      // solo vive en el navegador es decorativa.
+      //
+      // El país y el código postal no se repiten aquí: se toman de los campos
+      // que ya llegaban arriba, para que no puedan contradecirse entre sí.
+      const cliente = body?.customer ?? {};
+      const direccion = body?.address ?? {};
+      const datos: DatosEnvio = {
+        nombre: texto(cliente.name, 120),
+        email: texto(cliente.email, 160),
+        telefono: texto(cliente.phone, 40),
+        linea1: texto(direccion.line1, 200),
+        linea2: texto(direccion.line2, 200),
+        ciudad: texto(direccion.city, 120),
+        codigoPostal: texto(codigoPostal, 20),
+        pais: pais.toUpperCase(),
+      };
+
+      // Los nombres de los campos van en inglés porque este mensaje acaba en
+      // pantalla, y la tienda está en inglés.
+      const faltan: string[] = [];
+      if (!datos.nombre) faltan.push("name");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email)) faltan.push("email");
+      if (!datos.linea1) faltan.push("address");
+      if (!datos.ciudad) faltan.push("city");
+      if (!datos.codigoPostal) faltan.push("postal code");
+      if (faltan.length) {
+        res.status(400).json({ error: "Please complete: " + faltan.join(", ") + "." });
         return;
       }
 
       // ── Precios reales, leídos de Firestore ─────────────────────────────
       let subtotalCentimos = 0;
-      const lineas: { nombre: string; cantidad: number; centimos: number }[] = [];
+      // Guardan la combinación exacta (producto + talla + color) porque el
+      // webhook tendrá que descontar stock de esa combinación, no del producto
+      // en general. El precio unitario queda congelado aquí: es lo que se cobró,
+      // y debe seguir siéndolo aunque Nando cambie la tarifa mañana.
+      const lineas: {
+        productId: string;
+        nombre: string;
+        size: string;
+        color: string;
+        cantidad: number;
+        precioUnitarioCentimos: number;
+        centimos: number;
+      }[] = [];
 
+      // Dos líneas con el mismo producto, talla y color son la MISMA combinación
+      // y hay que sumarlas antes de mirar el stock.
+      //
+      // Comprobándolas por separado, un carrito con la pieza repetida pasaría
+      // dos veces el mismo control — "¿queda una? sí", dicho dos veces — y una
+      // pieza única acabaría vendida a dos personas. El carrito del navegador ya
+      // las agrupa, pero esta función es pública y no puede apoyarse en eso.
+      const agrupados = new Map<string, ItemPedido>();
       for (const item of items) {
         const cantidad = Math.floor(Number(item.quantity) || 0);
         if (cantidad < 1) {
-          res.status(400).json({ error: "Cantidad no válida." });
+          res.status(400).json({ error: "Invalid quantity." });
           return;
         }
+        const clave = `${item.productId}|${item.size ?? ""}|${item.color ?? ""}`;
+        const previo = agrupados.get(clave);
+        if (previo) {
+          previo.quantity += cantidad;
+        } else {
+          agrupados.set(clave, {
+            productId: String(item.productId),
+            size: item.size,
+            color: item.color,
+            quantity: cantidad,
+          });
+        }
+      }
+
+      // Tope de cortesía: ningún carrito real tiene cincuenta combinaciones
+      // distintas, y cada una cuesta una lectura de Firestore.
+      if (agrupados.size > 50) {
+        res.status(400).json({ error: "Your cart has too many different items." });
+        return;
+      }
+
+      for (const item of agrupados.values()) {
+        const cantidad = item.quantity;
 
         const snap = await db().collection("products").doc(String(item.productId)).get();
         if (!snap.exists) {
-          res.status(400).json({ error: "Un producto del carrito ya no existe." });
+          res.status(400).json({ error: "One of the items in your cart is no longer available." });
           return;
         }
 
@@ -159,7 +315,7 @@ export const createPaymentIntent = onRequest(
         const disponible = stockDisponible(producto, item.size, item.color);
         if (disponible < cantidad) {
           res.status(409).json({
-            error: "Sin stock suficiente de " + producto.name + ".",
+            error: "Not enough stock for " + producto.name + ".",
             productId: item.productId,
             disponible,
           });
@@ -168,31 +324,45 @@ export const createPaymentIntent = onRequest(
 
         const precioCentimos = Math.round(Number(producto.price) * 100);
         if (!Number.isFinite(precioCentimos) || precioCentimos <= 0) {
-          res.status(500).json({ error: "Precio no válido en " + producto.name + "." });
+          res.status(500).json({ error: "There's a problem with the price of " + producto.name + ". Please contact us." });
           return;
         }
 
         subtotalCentimos += precioCentimos * cantidad;
-        lineas.push({ nombre: producto.name, cantidad, centimos: precioCentimos * cantidad });
+        lineas.push({
+          productId: String(item.productId),
+          nombre: producto.name,
+          size: item.size ?? "",
+          color: item.color ?? "",
+          cantidad,
+          precioUnitarioCentimos: precioCentimos,
+          centimos: precioCentimos * cantidad,
+        });
       }
 
       // ── Envío, según zona y servicio ────────────────────────────────────
       const ajustes = await db().collection("settings").doc("shipping").get();
       const zonas: ZonaEnvio[] = (ajustes.data() as any)?.zonas ?? [];
       if (!zonas.length) {
-        res.status(500).json({ error: "No hay tarifas de envío configuradas." });
+        res.status(500).json({ error: "Shipping isn't available right now. Please contact us." });
         return;
       }
 
       const zona = resolverZona(zonas, pais, codigoPostal);
       if (!zona) {
-        res.status(400).json({ error: "No se realizan envíos a ese destino." });
+        res.status(400).json({ error: "We don't ship to that destination." });
         return;
       }
 
-      const servicio = zona.servicios.find((s) => s.id === servicioPedido) ?? zona.servicios[0];
+      // Si el navegador pide un servicio que no existe en esta zona, se responde
+      // con un error en vez de caer en el primero de la lista. El silencio ahí
+      // significaría cobrar un envío distinto del que el cliente vio en pantalla,
+      // y mostrar y cobrar tienen que coincidir.
+      const servicio = servicioPedido
+        ? zona.servicios.find((s) => s.id === servicioPedido)
+        : zona.servicios[0];
       if (!servicio) {
-        res.status(500).json({ error: "La zona no tiene servicios de envío." });
+        res.status(400).json({ error: "That shipping option isn't available for your destination." });
         return;
       }
 
@@ -206,23 +376,145 @@ export const createPaymentIntent = onRequest(
       const envioCentimos = envioGratis ? 0 : Math.round(Number(servicio.precio) * 100);
       const totalCentimos = subtotalCentimos + envioCentimos;
 
+      // ── El pedido, antes que el cobro ───────────────────────────────────
+      //
+      // Se escribe primero a propósito. Si fuera al revés y fallase la escritura,
+      // quedaría un cobro en Stripe apuntando a un pedido que no existe, y nadie
+      // sabría qué enviar ni adónde. En este orden, si falla Stripe queda un
+      // pedido "pendiente" sin pago asociado — que es exactamente lo que esa
+      // palabra significa. Cuando algo tiene que fallar, que falle del lado
+      // recuperable.
+      //
+      // Nace "pendiente" y solo el webhook podrá pasarlo a "pagado": el navegador
+      // puede cerrarse justo después de pagar, así que no es fuente fiable.
+      //
+      // Si el navegador devuelve el orderId de un intento anterior (volvió atrás
+      // a corregir la dirección y pulsó de nuevo), se reutiliza ese pedido en vez
+      // de crear otro. Así una sola compra es un solo pedido, con un solo número,
+      // aunque el cliente dude tres veces antes de pagar.
+      const previo = await pedidoReutilizable(texto(body?.orderId, 60));
+      if (previo === "cerrado") {
+        res.status(409).json({ error: "This order has already been paid." });
+        return;
+      }
+
+      const pedidoRef = previo?.ref ?? db().collection("orders").doc();
+      const numeroPedido = previo?.numero || (await siguienteNumeroPedido());
+
+      // `set` sin merge: el pedido se reescribe entero con los datos de este
+      // intento, porque desde el anterior puede haber cambiado cualquier cosa
+      // (dirección, envío, carrito). Lo único que sobrevive es la fecha de
+      // creación: interesa cuándo empezó a comprar, no cuándo rectificó.
+      await pedidoRef.set({
+        numero: numeroPedido,
+        estado: "pendiente",
+        creado: previo?.creado ?? FieldValue.serverTimestamp(),
+        pagado: null,
+        enviado: null,
+        cliente: {
+          nombre: datos.nombre,
+          email: datos.email,
+          telefono: datos.telefono,
+        },
+        direccion: {
+          linea1: datos.linea1,
+          linea2: datos.linea2,
+          ciudad: datos.ciudad,
+          codigoPostal: datos.codigoPostal,
+          pais: datos.pais,
+        },
+        lineas,
+        envio: {
+          zonaId: zona.id,
+          zonaNombre: zona.nombre,
+          servicioId: servicio.id,
+          servicioNombre: servicio.nombre,
+          plazo: servicio.plazo ?? "",
+          centimos: envioCentimos,
+          gratis: envioGratis,
+        },
+        totales: { subtotalCentimos, envioCentimos, totalCentimos },
+        stripe: { paymentIntentId: null },
+        // Los rellena Nando desde el admin cuando prepara el paquete.
+        seguimiento: null,
+        // Independiente del estado: un pedido puede estar enviado Y tener una
+        // incidencia abierta. De hecho es el caso más frecuente, porque los
+        // problemas aparecen cuando el paquete ya va de camino.
+        incidencia: null,
+        // Marca de idempotencia. Stripe reintenta los avisos del webhook, así
+        // que sin esto el stock se descontaría varias veces por una sola venta.
+        stockDescontado: false,
+      });
+
       // ── Intento de pago ─────────────────────────────────────────────────
       const stripe = new Stripe(claveStripe.value());
-      const intento = await stripe.paymentIntents.create({
-        amount: totalCentimos,
-        currency: "eur",
-        automatic_payment_methods: { enabled: true },
-        // Queda guardado en Stripe: servirá para conciliar el pedido cuando
-        // llegue el webhook, sin volver a fiarnos del navegador.
-        metadata: {
-          items: JSON.stringify(items).slice(0, 500),
-          zonaEnvio: zona.id,
-          servicioEnvio: servicio.id,
+
+      // Para que la dirección aparezca junto al cobro en el panel de Stripe, y
+      // Nando pueda consultarla también desde allí.
+      const envioStripe: Stripe.PaymentIntentCreateParams.Shipping = {
+        name: datos.nombre,
+        phone: datos.telefono || undefined,
+        address: {
+          line1: datos.linea1,
+          line2: datos.linea2 || undefined,
+          city: datos.ciudad,
+          postal_code: datos.codigoPostal,
+          country: datos.pais,
         },
-      });
+      };
+
+      // Solo el identificador del pedido. Stripe limita cada valor de metadata a
+      // 500 caracteres, así que meter aquí el carrito entero significaba que un
+      // pedido de varias líneas llegaba al webhook con el JSON cortado por la
+      // mitad — y el corte no se notaba hasta después de haber cobrado.
+      const etiquetas = { orderId: pedidoRef.id, numero: numeroPedido };
+
+      let intento: Stripe.PaymentIntent | null = null;
+
+      // Si este pedido ya tenía un cobro empezado, se actualiza en vez de crear
+      // otro: así no quedan intentos sueltos por cada rectificación, y el importe
+      // se ajusta a lo que el cliente acaba de elegir.
+      if (previo?.paymentIntentId) {
+        try {
+          const actual = await stripe.paymentIntents.retrieve(previo.paymentIntentId);
+          // Comprobación de seguridad, no de comodidad: entre la lectura del
+          // pedido y este momento el cliente ha podido pagar de verdad. Crear
+          // otro intento aquí sería cobrarle dos veces.
+          if (actual.status === "succeeded" || actual.status === "processing") {
+            res.status(409).json({ error: "This order has already been paid." });
+            return;
+          }
+          if (actual.status !== "canceled") {
+            intento = await stripe.paymentIntents.update(previo.paymentIntentId, {
+              amount: totalCentimos,
+              receipt_email: datos.email,
+              shipping: envioStripe,
+              metadata: etiquetas,
+            });
+          }
+        } catch {
+          // El intento ya no existe, o se regeneraron las claves de Stripe y
+          // pertenece a la cuenta anterior. Se crea uno nuevo, abajo.
+        }
+      }
+
+      if (!intento) {
+        intento = await stripe.paymentIntents.create({
+          amount: totalCentimos,
+          currency: "eur",
+          automatic_payment_methods: { enabled: true },
+          receipt_email: datos.email,
+          shipping: envioStripe,
+          metadata: etiquetas,
+        });
+      }
+
+      await pedidoRef.update({ "stripe.paymentIntentId": intento.id });
 
       res.status(200).json({
         clientSecret: intento.client_secret,
+        orderId: pedidoRef.id,
+        numero: numeroPedido,
         // El desglose se devuelve solo para mostrarlo. El importe que se cobra
         // es el que quedó fijado arriba, no lo que el navegador haga con esto.
         desglose: {
@@ -237,7 +529,7 @@ export const createPaymentIntent = onRequest(
       });
     } catch (error) {
       console.error("createPaymentIntent falló:", error);
-      res.status(500).json({ error: "No se pudo iniciar el pago." });
+      res.status(500).json({ error: "We couldn't start the payment. Please try again." });
     }
   }
 );
