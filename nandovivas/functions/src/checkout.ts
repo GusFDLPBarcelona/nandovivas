@@ -178,7 +178,24 @@ async function pedidoReutilizable(orderId: string): Promise<PedidoPrevio | "cerr
 }
 
 export const createPaymentIntent = onRequest(
-  { secrets: [claveStripe], invoker: "public" },
+  {
+    // En Europa, pegada a la base de datos.
+    //
+    // Firestore está en `eur3` (Bélgica y Países Bajos). Esta función hace cinco
+    // o seis consultas seguidas —el producto de cada línea, las tarifas, el
+    // contador, escribir el pedido y actualizarlo—, así que desde Estados Unidos
+    // cada compra cruzaba el Atlántico media docena de veces.
+    //
+    // Se elige Bélgica y no Madrid a propósito: entre el cliente y la función
+    // hay UN viaje, pero entre la función y Firestore hay seis. Compensa mucho
+    // más pegarla a la base de datos que acercarla al comprador.
+    //
+    // De paso, los datos personales del comprador dejan de procesarse fuera de
+    // la UE.
+    region: "europe-west1",
+    secrets: [claveStripe],
+    invoker: "public",
+  },
   async (req, res) => {
     res.set("Access-Control-Allow-Origin", "*");
     res.set("Access-Control-Allow-Methods", "POST, OPTIONS");
