@@ -264,6 +264,15 @@
   .opcion:hover {
     background-color: rgba(0, 0, 0, 0.04);
   }
+  /* La única opción no se puede elegir porque ya está aplicada: si respondiera
+     al ratón como las demás, invitaría a pulsarla y no pasaría nada. */
+  .opcion.unica:hover {
+    background-color: transparent;
+  }
+}
+
+.opcion.unica {
+  cursor: default;
 }
 
 .opcion-datos {

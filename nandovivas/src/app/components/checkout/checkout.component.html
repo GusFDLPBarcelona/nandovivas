@@ -13,7 +13,9 @@
       Your cart is empty. <a routerLink="/shop">Continue shopping</a>.
     </p>
   } @else {
-    <div class="layout">
+    <!-- Un solo formulario para las dos columnas: el envío se elige a la
+         derecha pero es un campo más, y así el Enter también envía. -->
+    <form class="layout" [formGroup]="form" (ngSubmit)="continuar()">
 
       <!-- ══ Izquierda: dirección ══
            Las pistas y los errores van en la línea de la etiqueta, nunca debajo:
@@ -27,8 +29,7 @@
               Full name <span class="req">*</span>
               @if (error('nombre')) { <span class="linea-error">{{ error('nombre') }}</span> }
             </label>
-            <input id="nombre" [ngModel]="nombre()" (ngModelChange)="nombre.set($event)"
-                   (blur)="marcarTocado('nombre')" autocomplete="name" />
+            <input id="nombre" formControlName="nombre" autocomplete="name" />
           </div>
 
           <div class="campo" [class.campo-error]="error('email')">
@@ -40,8 +41,7 @@
                 <span class="linea-pista">for your order confirmation</span>
               }
             </label>
-            <input id="email" type="email" [ngModel]="email()" (ngModelChange)="email.set($event)"
-                   (blur)="marcarTocado('email')" autocomplete="email" />
+            <input id="email" type="email" formControlName="email" autocomplete="email" />
           </div>
 
           <div class="campo" [class.campo-error]="error('pais')">
@@ -49,8 +49,7 @@
               Country <span class="req">*</span>
               @if (error('pais')) { <span class="linea-error">{{ error('pais') }}</span> }
             </label>
-            <select id="pais" [ngModel]="pais()" (ngModelChange)="pais.set($event); alCambiarDestino()"
-                    (blur)="marcarTocado('pais')" autocomplete="country">
+            <select id="pais" formControlName="pais" autocomplete="country">
               <option value="">Select a country…</option>
               @for (p of paises; track p.codigo) {
                 <option [value]="p.codigo">{{ p.nombre }}</option>
@@ -58,18 +57,16 @@
             </select>
           </div>
 
-          <div class="campo" [class.campo-error]="error('cp')">
+          <div class="campo" [class.campo-error]="error('codigoPostal')">
             <label for="cp">
               Postal code <span class="req">*</span>
-              @if (error('cp')) {
-                <span class="linea-error">{{ error('cp') }}</span>
+              @if (error('codigoPostal')) {
+                <span class="linea-error">{{ error('codigoPostal') }}</span>
               } @else if (avisoCodigoPostal()) {
                 <span class="linea-aviso">{{ avisoCodigoPostal() }}</span>
               }
             </label>
-            <input id="cp" [ngModel]="codigoPostal()"
-                   (ngModelChange)="codigoPostal.set($event); alCambiarDestino()"
-                   (blur)="marcarTocado('cp')" autocomplete="postal-code" />
+            <input id="cp" formControlName="codigoPostal" autocomplete="postal-code" />
           </div>
 
           <div class="campo ancho" [class.campo-error]="error('direccion')">
@@ -77,14 +74,12 @@
               Address <span class="req">*</span>
               @if (error('direccion')) { <span class="linea-error">{{ error('direccion') }}</span> }
             </label>
-            <input id="direccion" [ngModel]="direccion()" (ngModelChange)="direccion.set($event)"
-                   (blur)="marcarTocado('direccion')" autocomplete="address-line1" />
+            <input id="direccion" formControlName="direccion" autocomplete="address-line1" />
           </div>
 
           <div class="campo">
             <label for="direccion2">Apartment, floor, etc.</label>
-            <input id="direccion2" [ngModel]="direccion2()" (ngModelChange)="direccion2.set($event)"
-                   autocomplete="address-line2" />
+            <input id="direccion2" formControlName="direccion2" autocomplete="address-line2" />
           </div>
 
           <div class="campo" [class.campo-error]="error('ciudad')">
@@ -100,8 +95,11 @@
                 </button>
               }
             </label>
-            <input id="ciudad" [ngModel]="ciudad()" (ngModelChange)="alEscribirCiudad($event)"
-                   (blur)="marcarTocado('ciudad')" autocomplete="address-level2" />
+            <!-- El (input) no duplica al formulario: le avisa de que a partir de
+                 ahora la ciudad la escribe el cliente y el autorrelleno no debe
+                 volver a pisarla. -->
+            <input id="ciudad" formControlName="ciudad" (input)="alEscribirCiudad()"
+                   autocomplete="address-level2" />
           </div>
           <div class="campo ancho" [class.campo-error]="error('telefono')">
             <label for="telefono">
@@ -112,9 +110,8 @@
                 <span class="linea-pista">couriers may use it for delivery</span>
               }
             </label>
-            <input id="telefono" type="tel" inputmode="tel"
-                   [ngModel]="telefono()" (ngModelChange)="telefono.set($event)"
-                   (blur)="marcarTocado('telefono')" autocomplete="tel" />
+            <input id="telefono" type="tel" inputmode="tel" formControlName="telefono"
+                   autocomplete="tel" />
           </div>
         </div>
       </section>
@@ -157,30 +154,60 @@
               We don't ship to this destination yet. Please write to us and we'll try to help.
             </p>
           } @else {
-            <div class="opciones">
-              @for (opcion of opciones(); track opcion.id) {
-                <label class="opcion" [class.elegida]="servicio()?.id === opcion.id">
-                  <input type="radio" name="envio" [checked]="servicio()?.id === opcion.id"
-                         (change)="elegirServicio(opcion.id)" />
-                  <span class="opcion-datos">
-                    <span class="opcion-nombre">{{ opcion.nombre }}</span>
-                    <span class="opcion-detalle">
-                      {{ opcion.plazo }}@if (opcion.entregaEnPunto) { · Pickup point }
+            <!-- El alias `; as` solo funciona en un @if, nunca en un @else if:
+                 ahí el nombre no llega a existir. Por eso esto va anidado. -->
+            @if (opcionUnica(); as unica) {
+              <!-- Una sola opción: no hay nada que elegir, así que se presenta
+                   como un hecho. Un botón de radio aquí preguntaría algo que no
+                   tiene otra respuesta posible. -->
+              <div class="opcion unica">
+                <span class="opcion-datos">
+                  <span class="opcion-nombre">{{ unica.nombre }}</span>
+                  <span class="opcion-detalle">
+                    {{ unica.plazo }}@if (unica.entregaEnPunto) { · Pickup point }
+                  </span>
+                </span>
+                <span class="opcion-precio">
+                  @if (envioGratis()) {
+                    <span class="gratis">Free</span>
+                  } @else {
+                    {{ precio(unica.precio) }}
+                  }
+                </span>
+              </div>
+            } @else {
+              <div class="opciones">
+                @for (opcion of opciones(); track opcion.id) {
+                  <label class="opcion" [class.elegida]="servicio()?.id === opcion.id">
+                    <!-- El grupo de radios lo lleva el propio formulario: basta
+                         con darle a cada uno su valor. -->
+                    <input type="radio" formControlName="servicioEnvio" [value]="opcion.id" />
+                    <span class="opcion-datos">
+                      <span class="opcion-nombre">{{ opcion.nombre }}</span>
+                      <span class="opcion-detalle">
+                        {{ opcion.plazo }}@if (opcion.entregaEnPunto) { · Pickup point }
+                      </span>
                     </span>
-                  </span>
-                  <span class="opcion-precio">
-                    @if (envioGratis()) {
-                      <span class="gratis">Free</span>
-                    } @else {
-                      {{ precio(opcion.precio) }}
-                    }
-                  </span>
-                </label>
-              }
-            </div>
+                    <span class="opcion-precio">
+                      @if (envioGratis()) {
+                        <span class="gratis">Free</span>
+                      } @else {
+                        {{ precio(opcion.precio) }}
+                      }
+                    </span>
+                  </label>
+                }
+              </div>
+            }
 
+            <!-- Comunes a los dos casos: con una sola opción el aviso de elegir
+                 nunca aparece, porque entonces ya hay servicio aplicado. -->
             @if (faltaParaGratis(); as falta) {
               <p class="pista-gratis">Add {{ precio(falta) }} more for free shipping.</p>
+            }
+
+            @if (error('servicioEnvio'); as aviso) {
+              <p class="nota-envio sin-envio">{{ aviso }}</p>
             }
           }
         </div>
@@ -193,7 +220,7 @@
           <div class="total-fila">
             <span>Shipping</span>
             @if (!servicio()) {
-              <span class="pendiente">—</span>
+              <span class="pendiente">Select a method</span>
             } @else if (envioGratis()) {
               <span class="gratis">Free</span>
             } @else {
@@ -202,11 +229,21 @@
           </div>
           <div class="total-fila final">
             <span>Total</span>
-            <span>{{ precio(total()) }}</span>
+            <!-- Sin envío elegido no hay total. Antes se mostraba el subtotal
+                 en esta fila, que es peor que no mostrar nada: es una cifra
+                 que el cliente puede creerse y que no es la que va a pagar. -->
+            @if (servicio()) {
+              <span>{{ precio(total()) }}</span>
+            } @else {
+              <span class="pendiente">—</span>
+            }
           </div>
         </div>
 
-        <button class="btn-pagar" (click)="continuar()">
+        <!-- No se deshabilita: un botón apagado sin decir por qué frustra. Al
+             pulsarlo con datos incompletos se revelan los errores y la vista
+             salta al primero. -->
+        <button type="submit" class="btn-pagar">
           Continue to payment
         </button>
 
@@ -223,6 +260,6 @@
         </div>
       </aside>
 
-    </div>
+    </form>
   }
 </div>

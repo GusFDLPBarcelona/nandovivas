@@ -1,9 +1,10 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { take } from 'rxjs';
+import { map, take } from 'rxjs';
 import { CartService } from '../../services/cart.service';
 import { CartItem } from '../../interfaces/product';
 import { ShippingService } from '../../services/shipping.service';
@@ -20,11 +21,15 @@ import { nombrePais, paisesOrdenados } from '../../shared/countries';
  * Pero ese precio es SOLO PARA MOSTRAR. Cuando llega el momento de cobrar, el
  * servidor recalcula productos, stock y envío por su cuenta. Aunque alguien
  * manipulase estos números en pantalla, el importe cobrado sería el correcto.
+ *
+ * El formulario es reactivo, como el resto de los del proyecto. Los cálculos
+ * que dependen de lo escrito —zona, opciones, totales, avisos— se derivan de
+ * `valores`, que convierte los cambios del formulario en un signal.
  */
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './checkout.component.html',
   styleUrls: ['./checkout.component.css'],
 })
@@ -32,23 +37,53 @@ export class CheckoutComponent implements OnInit {
   readonly cartService = inject(CartService);
   private shippingService = inject(ShippingService);
   private titleService = inject(Title);
+  private destroyRef = inject(DestroyRef);
+  private fb = inject(FormBuilder);
 
   readonly paises = paisesOrdenados('en');
 
   zonas = signal<ZonaEnvio[]>([]);
   cargandoTarifas = signal(true);
 
-  // Datos del comprador
-  nombre       = signal('');
-  email        = signal('');
-  direccion    = signal('');
-  direccion2   = signal('');
-  ciudad       = signal('');
-  codigoPostal = signal('');
-  pais         = signal('');
-  telefono     = signal('');
+  /**
+   * El envío no lleva `Validators.required` a propósito: cuando la zona tiene
+   * una sola opción se aplica sola y el control se queda vacío, así que el
+   * control por sí mismo no puede decidir si falta algo. Esa condición se
+   * comprueba contra `servicio()`, que sí conoce ese caso.
+   */
+  form = this.fb.nonNullable.group({
+    nombre: ['', Validators.required],
+    email: ['', [Validators.required, Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)]],
+    pais: ['', Validators.required],
+    codigoPostal: ['', Validators.required],
+    direccion: ['', Validators.required],
+    direccion2: [''],
+    ciudad: ['', Validators.required],
+    // Opcional, pero si se escribe debe poder marcarse: cifras, espacios, +,
+    // guiones y paréntesis, y nada más. No se bloquean las teclas, porque eso
+    // rompería el pegado y el autorrelleno del navegador.
+    telefono: ['', Validators.pattern(/^[0-9+()\s.-]*$/)],
+    servicioEnvio: [''],
+  });
 
-  servicioElegido = signal<string>('');
+  /**
+   * Los valores del formulario, como signal.
+   *
+   * Es el puente entre el formulario reactivo y los `computed` de abajo: sin
+   * esto habría que suscribirse a mano y ir copiando cada campo. Se usa
+   * `getRawValue()` en cada emisión para que el tipo sea siempre el completo y
+   * no el parcial que emite `valueChanges`.
+   */
+  private valores = toSignal(
+    this.form.valueChanges.pipe(map(() => this.form.getRawValue())),
+    { initialValue: this.form.getRawValue() },
+  );
+
+  pais = computed(() => this.valores().pais);
+  codigoPostal = computed(() => this.valores().codigoPostal);
+  // Solo los usa la plantilla, para decidir si enseña la pista del campo.
+  email = computed(() => this.valores().email);
+  telefono = computed(() => this.valores().telefono);
 
   /** Zona que corresponde al destino escrito, o null si aún no hay país. */
   zona = computed<ZonaEnvio | null>(() => {
@@ -67,9 +102,28 @@ export class CheckoutComponent implements OnInit {
     return umbral != null && this.subtotal() >= umbral;
   });
 
-  servicio = computed<ServicioEnvio | null>(() => {
+  /** La única opción de la zona, cuando no hay más que una. */
+  opcionUnica = computed<ServicioEnvio | null>(() => {
     const opciones = this.opciones();
-    return opciones.find(o => o.id === this.servicioElegido()) ?? opciones[0] ?? null;
+    return opciones.length === 1 ? opciones[0] : null;
+  });
+
+  /**
+   * El envío que se va a cobrar, o null mientras el cliente no haya elegido.
+   *
+   * Antes aquí había un `?? opciones[0]`: si nadie elegía, se cogía la primera.
+   * Eso hacía que el cliente viera una opción marcada que él no había tocado y
+   * la diera por suya. En España la primera es un punto de recogida, así que
+   * podía acabar pagando y descubriendo días después que tenía que ir a buscar
+   * el paquete a una taquilla.
+   *
+   * La excepción es cuando la zona tiene una sola opción: ahí no hay nada que
+   * elegir y obligar a un clic sería fricción sin contrapartida.
+   */
+  servicio = computed<ServicioEnvio | null>(() => {
+    const unica = this.opcionUnica();
+    if (unica) return unica;
+    return this.opciones().find(o => o.id === this.valores().servicioEnvio) ?? null;
   });
 
   costeEnvio = computed(() => {
@@ -88,52 +142,52 @@ export class CheckoutComponent implements OnInit {
 
   destinoSinEnvio = computed(() => !!this.pais() && !this.cargandoTarifas() && !this.opciones().length);
 
-  datosCompletos = computed(() =>
-    !!this.nombre().trim() &&
-    this.emailValido() &&
-    !!this.direccion().trim() &&
-    !!this.ciudad().trim() &&
-    !!this.codigoPostal().trim() &&
-    !!this.pais() &&
-    !!this.servicio()
-  );
+  /**
+   * Se lee `valores()` aunque no se use su resultado: es lo que hace que este
+   * cálculo se repita cuando el cliente escribe. `form.valid` por sí solo no es
+   * reactivo y dejaría el botón mirando a un estado viejo.
+   */
+  datosCompletos = computed(() => {
+    this.valores();
+    return this.form.valid && !!this.servicio();
+  });
 
-  emailValido = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email().trim()));
+  intentoContinuar = signal(false);
 
   /**
    * Validación.
    *
    * Un error solo se muestra cuando el campo ya se ha visitado, o cuando se
    * intenta continuar: avisar de que algo falta antes de que a nadie le haya
-   * dado tiempo a escribirlo resulta hostil.
+   * dado tiempo a escribirlo resulta hostil. De marcar los campos como
+   * visitados se encarga el propio formulario reactivo al salir de ellos.
    */
-  private tocados = signal<string[]>([]);
-  intentoContinuar = signal(false);
-
-  marcarTocado(campo: string): void {
-    if (!this.tocados().includes(campo)) this.tocados.update(t => [...t, campo]);
-  }
-
   error(campo: string): string {
-    if (!this.tocados().includes(campo) && !this.intentoContinuar()) return '';
+    // El envío no es un campo con foco, así que nunca se "visita": su aviso
+    // solo aparece al intentar continuar. Se calla cuando falta el país o
+    // cuando no hay envíos al destino, porque de eso ya avisa el propio bloque
+    // y dos mensajes para lo mismo confunden.
+    if (campo === 'servicioEnvio') {
+      if (!this.intentoContinuar()) return '';
+      if (!this.pais() || this.cargandoTarifas() || this.destinoSinEnvio()) return '';
+      return this.servicio() ? '' : 'Please choose a shipping method.';
+    }
+
+    const control = this.form.get(campo);
+    if (!control || !control.errors) return '';
+    if (!control.touched && !this.intentoContinuar()) return '';
+
     switch (campo) {
-      case 'nombre':    return this.nombre().trim() ? '' : 'Please enter your name.';
-      case 'email':
-        if (!this.email().trim()) return 'Please enter your email.';
-        return this.emailValido() ? '' : 'This email address doesn\'t look right.';
-      case 'direccion': return this.direccion().trim() ? '' : 'Please enter your address.';
-      case 'ciudad':    return this.ciudad().trim() ? '' : 'Please enter your city.';
-      case 'cp':        return this.codigoPostal().trim() ? '' : 'Please enter your postal code.';
-      case 'pais':      return this.pais() ? '' : 'Please select your country.';
-      // El teléfono es opcional, pero si se escribe debe poder marcarse: se
-      // admiten cifras, espacios, +, guiones y paréntesis, y nada más. No se
-      // bloquean las teclas, porque eso rompería el pegado y el autorrelleno.
-      case 'telefono': {
-        const valor = this.telefono().trim();
-        if (!valor) return '';
-        return /^[0-9+()\s.-]+$/.test(valor) ? '' : 'Phone numbers can only contain digits, spaces and + ( ) -';
-      }
-      default: return '';
+      case 'nombre':       return 'Please enter your name.';
+      case 'email':        return control.hasError('required')
+                                  ? 'Please enter your email.'
+                                  : 'This email address doesn\'t look right.';
+      case 'direccion':    return 'Please enter your address.';
+      case 'ciudad':       return 'Please enter your city.';
+      case 'codigoPostal': return 'Please enter your postal code.';
+      case 'pais':         return 'Please select your country.';
+      case 'telefono':     return 'Phone numbers can only contain digits, spaces and + ( ) -';
+      default:             return '';
     }
   }
 
@@ -143,7 +197,10 @@ export class CheckoutComponent implements OnInit {
     this.intentoContinuar.set(true);
     if (!this.datosCompletos()) {
       queueMicrotask(() => {
-        document.querySelector('.campo-error, .mensaje-envio.sin-envio')
+        // `.nota-envio.sin-envio`, no `.mensaje-envio`: esa clase no existe en
+        // la plantilla, así que esa mitad del selector no encontraba nada y un
+        // fallo que estuviera solo en el bloque de envío no movía la vista.
+        document.querySelector('.campo-error, .nota-envio.sin-envio')
           ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
       return;
@@ -153,21 +210,33 @@ export class CheckoutComponent implements OnInit {
 
   ngOnInit(): void {
     this.titleService.setTitle('Checkout — Nando Vivas');
+
     this.shippingService.getSettings().pipe(take(1)).subscribe(ajustes => {
       this.zonas.set(ajustes?.zonas ?? []);
       this.cargandoTarifas.set(false);
     });
+
+    // El país y el código postal determinan la zona, y con ella las opciones de
+    // envío y la búsqueda de la ciudad.
+    this.form.controls.pais.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.alCambiarDestino());
+
+    this.form.controls.codigoPostal.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.alCambiarDestino());
   }
 
-  elegirServicio(id: string): void {
-    this.servicioElegido.set(id);
-  }
-
-  /** Al cambiar de país, la opción elegida puede no existir en la zona nueva. */
-  alCambiarDestino(): void {
-    const opciones = this.opciones();
-    if (!opciones.some(o => o.id === this.servicioElegido())) {
-      this.servicioElegido.set(opciones[0]?.id ?? '');
+  /**
+   * Al cambiar de país, la opción elegida puede no existir en la zona nueva.
+   *
+   * En ese caso se borra la elección, no se sustituye por la primera de la zona:
+   * escribir "Alemania" no debería asignarte un envío alemán sin preguntarte.
+   */
+  private alCambiarDestino(): void {
+    const elegido = this.form.controls.servicioEnvio.value;
+    if (elegido && !this.opciones().some(o => o.id === elegido)) {
+      this.form.controls.servicioEnvio.setValue('');
     }
     this.avisoCodigoPostal.set('');
     this.programarBusquedaCiudad();
@@ -201,14 +270,15 @@ export class CheckoutComponent implements OnInit {
     return nombrePais(codigo, 'en');
   }
 
-  alEscribirCiudad(valor: string): void {
-    this.ciudad.set(valor);
+  /** Lo llama el propio campo al teclear: a partir de ahí la ciudad es del
+   *  cliente y el autorrelleno deja de tocarla. */
+  alEscribirCiudad(): void {
     this.ciudadAutorrellenada.set(false);
     this.ciudadSugerida.set('');
   }
 
   aceptarSugerencia(): void {
-    this.ciudad.set(this.ciudadSugerida());
+    this.form.controls.ciudad.setValue(this.ciudadSugerida());
     this.ciudadAutorrellenada.set(true);
     this.ciudadSugerida.set('');
   }
@@ -262,11 +332,13 @@ export class CheckoutComponent implements OnInit {
       const localidad: string | undefined = datos?.places?.[0]?.['place name'];
       if (!localidad) return;
 
-      if (!this.ciudad().trim() || this.ciudadAutorrellenada()) {
-        this.ciudad.set(localidad);
+      const ciudadActual = this.form.controls.ciudad.value.trim();
+
+      if (!ciudadActual || this.ciudadAutorrellenada()) {
+        this.form.controls.ciudad.setValue(localidad);
         this.ciudadAutorrellenada.set(true);
         this.ciudadSugerida.set('');
-      } else if (this.ciudad().trim().toLowerCase() !== localidad.toLowerCase()) {
+      } else if (ciudadActual.toLowerCase() !== localidad.toLowerCase()) {
         // La consulta funcionó y devuelve otra ciudad: aquí sí hay motivo para
         // dudar, así que se sugiere sin imponer. Cuando la consulta no devuelve
         // nada no se dice nada, porque un "no encontrado" puede significar
