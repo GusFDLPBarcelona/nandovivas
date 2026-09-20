@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { map, take } from 'rxjs';
+import { debounceTime, map, take } from 'rxjs';
 import { CartService } from '../../services/cart.service';
 import { CartItem } from '../../interfaces/product';
 import { ShippingService } from '../../services/shipping.service';
@@ -211,6 +211,12 @@ export class CheckoutComponent implements OnInit {
   ngOnInit(): void {
     this.titleService.setTitle('Checkout — Nando Vivas');
 
+    // El borrador se recupera ANTES de suscribirse a los cambios de destino, y
+    // el orden importa: al restaurarlo se disparan los `valueChanges`, y si las
+    // suscripciones ya estuvieran puestas se lanzaría una consulta de ciudad
+    // por un dato que ya tenemos.
+    this.recuperarBorrador();
+
     this.shippingService.getSettings().pipe(take(1)).subscribe(ajustes => {
       this.zonas.set(ajustes?.zonas ?? []);
       this.cargandoTarifas.set(false);
@@ -220,11 +226,93 @@ export class CheckoutComponent implements OnInit {
     // envío y la búsqueda de la ciudad.
     this.form.controls.pais.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.alCambiarDestino());
+      .subscribe(() => {
+        // La ciudad pertenece a un país. Si cambia el país, lo que hubiera
+        // escrito deja de valer — lo hubiera puesto el cliente o el
+        // autorrelleno — así que se vacía y se deja que la consulta la ponga de
+        // nuevo. Preguntar "did you mean Berlin?" teniendo Barcelona escrita y
+        // Alemania elegida no es prudencia, es no haber mirado el país.
+        this.form.controls.ciudad.setValue('');
+        this.ciudadAutorrellenada.set(false);
+        this.ciudadSugerida.set('');
+        this.alCambiarDestino();
+      });
 
     this.form.controls.codigoPostal.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.alCambiarDestino());
+
+    // Medio segundo de calma antes de guardar: escribir una dirección son
+    // decenas de pulsaciones y no hace falta guardar en cada una.
+    this.form.valueChanges
+      .pipe(debounceTime(500), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.guardarBorrador());
+  }
+
+  // ── Borrador del formulario ─────────────────────────────────────────────
+  //
+  // Resuelve dos cosas a la vez.
+  //
+  // La primera es un fallo: al recargar, el navegador rellena los campos por su
+  // cuenta y sin disparar ningún evento, así que se veían llenos mientras el
+  // formulario los tenía vacíos. No aparecían las opciones de envío y el
+  // cliente no tenía forma de arreglarlo — volver a elegir su mismo país no
+  // sirve, porque un desplegable solo avisa cuando su valor cambia de verdad.
+  // Guardando nosotros, lo que se ve y lo que sabe el componente salen del
+  // mismo sitio y no pueden discrepar.
+  //
+  // La segunda es lo que espera cualquiera que haya comprado por internet: que
+  // al volver más tarde siga estando lo que había escrito. Va en `localStorage`
+  // y con el mismo prefijo que el carrito (`nv_`), porque el carrito ya se
+  // guarda igual: no tendría sentido que los productos sobrevivieran a cerrar
+  // la pestaña y la dirección no.
+  //
+  // Nada de la tarjeta pasa por aquí — eso vive dentro del iframe de Stripe,
+  // fuera del alcance de este código.
+
+  private readonly CLAVE_BORRADOR = 'nv_checkout';
+
+  private guardarBorrador(): void {
+    try {
+      localStorage.setItem(this.CLAVE_BORRADOR, JSON.stringify({
+        ...this.form.getRawValue(),
+        // Va con el resto a propósito: sin ella, al recargar toda ciudad puesta
+        // por el autorrelleno pasaría a contar como escrita por el cliente, y
+        // dejaríamos de corregirla al cambiar el código postal.
+        ciudadAutorrellenada: this.ciudadAutorrellenada(),
+      }));
+    } catch {
+      // Almacenamiento bloqueado o lleno. No se avisa de nada: el formulario
+      // sigue funcionando igual, solo que sin memoria entre visitas.
+    }
+  }
+
+  private recuperarBorrador(): void {
+    try {
+      const guardado = localStorage.getItem(this.CLAVE_BORRADOR);
+      if (!guardado) return;
+      const datos = JSON.parse(guardado);
+      // `patchValue` ignora las claves que no existan en el formulario, así que
+      // un borrador de una versión anterior no puede colarse por ningún hueco.
+      if (!datos || typeof datos !== 'object') return;
+      this.form.patchValue(datos);
+      this.ciudadAutorrellenada.set(datos.ciudadAutorrellenada === true);
+    } catch {
+      // Si lo guardado no se puede leer, se empieza en blanco. Nunca se rompe.
+    }
+  }
+
+  /**
+   * Borra el borrador. Lo llamará el paso del pago al confirmar el pedido: a
+   * partir de ahí los datos ya viven en el pedido y no hay motivo para dejarlos
+   * también en el equipo del cliente.
+   */
+  limpiarBorrador(): void {
+    try {
+      localStorage.removeItem(this.CLAVE_BORRADOR);
+    } catch {
+      // Si no se puede borrar, tampoco pasa nada grave.
+    }
   }
 
   /**
@@ -234,8 +322,12 @@ export class CheckoutComponent implements OnInit {
    * escribir "Alemania" no debería asignarte un envío alemán sin preguntarte.
    */
   private alCambiarDestino(): void {
+    // Mientras las tarifas no hayan llegado, `opciones()` está vacío y no
+    // significa "no hay envíos": significa "todavía no lo sabemos". Sin este
+    // guardia se borraría un envío perfectamente válido recuperado del
+    // borrador, solo porque la consulta a Firestore aún no ha respondido.
     const elegido = this.form.controls.servicioEnvio.value;
-    if (elegido && !this.opciones().some(o => o.id === elegido)) {
+    if (elegido && !this.cargandoTarifas() && !this.opciones().some(o => o.id === elegido)) {
       this.form.controls.servicioEnvio.setValue('');
     }
     this.avisoCodigoPostal.set('');
