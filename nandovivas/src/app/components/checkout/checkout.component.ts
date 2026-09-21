@@ -67,6 +67,21 @@ export class CheckoutComponent implements OnInit {
   });
 
   /**
+   * «Recordar mis datos en este dispositivo».
+   *
+   * Va fuera del formulario y con su propia clave, no dentro del borrador. Si
+   * viviera dentro, al desmarcarla se borraría junto con todo lo demás y al
+   * recargar volvería a aparecer marcada — exactamente lo contrario de lo que
+   * el cliente acaba de pedir.
+   *
+   * Marcada por defecto: el comportamiento sin tocar nada es el que se decidió,
+   * que al volver siga estando la dirección. Quien esté en un ordenador
+   * prestado la desmarca y se lleva sus datos consigo.
+   */
+  recordarDatos = signal(true);
+  private readonly CLAVE_RECORDAR = 'nv_checkout_recordar';
+
+  /**
    * Los valores del formulario, como signal.
    *
    * Es el puente entre el formulario reactivo y los `computed` de abajo: sin
@@ -324,7 +339,28 @@ export class CheckoutComponent implements OnInit {
 
   private readonly CLAVE_BORRADOR = 'nv_checkout';
 
+  /**
+   * La casilla. Desmarcarla no solo deja de guardar: **borra en ese momento** lo
+   * que ya estuviera guardado. Si solo dejara de guardar, el cliente creería
+   * haberse llevado sus datos y seguirían ahí.
+   */
+  alCambiarRecordar(recordar: boolean): void {
+    this.recordarDatos.set(recordar);
+    try {
+      localStorage.setItem(this.CLAVE_RECORDAR, recordar ? 'si' : 'no');
+    } catch {
+      // Sin almacenamiento la preferencia no sobrevive, pero el borrado sí ocurre.
+    }
+    if (recordar) {
+      this.guardarBorrador();
+    } else {
+      this.limpiarBorrador();
+    }
+  }
+
   private guardarBorrador(): void {
+    // La casilla manda: si el cliente dijo que no, no se guarda nada.
+    if (!this.recordarDatos()) return;
     try {
       localStorage.setItem(this.CLAVE_BORRADOR, JSON.stringify({
         ...this.form.getRawValue(),
@@ -341,6 +377,14 @@ export class CheckoutComponent implements OnInit {
 
   private recuperarBorrador(): void {
     try {
+      // La preferencia primero: si el cliente dijo que no en su visita anterior,
+      // no debería encontrarse nada recuperado ahora.
+      const recordar = localStorage.getItem(this.CLAVE_RECORDAR);
+      if (recordar === 'no') {
+        this.recordarDatos.set(false);
+        return;
+      }
+
       const guardado = localStorage.getItem(this.CLAVE_BORRADOR);
       if (!guardado) return;
       const datos = JSON.parse(guardado);

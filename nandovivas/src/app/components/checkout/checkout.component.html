@@ -114,6 +114,24 @@
                    autocomplete="tel" />
           </div>
         </div>
+
+        <!-- Al final de la columna, que es donde se acaba de escribir todo.
+             Fuera del formGroup a propósito: no es un dato del pedido, es una
+             preferencia sobre este navegador. -->
+        <label class="recordar">
+          <input type="checkbox" [checked]="recordarDatos()"
+                 (change)="alCambiarRecordar($any($event.target).checked)" />
+          <span>
+            Remember my details on this device
+            <span class="recordar-pista">
+              @if (recordarDatos()) {
+                uncheck to erase them from this browser
+              } @else {
+                your details are not being saved
+              }
+            </span>
+          </span>
+        </label>
       </section>
 
       <!-- ══ Derecha: pedido, envío y total ══

@@ -232,6 +232,31 @@
   opacity: 1;
 }
 
+/* Casilla de recordar. Discreta a propósito: no es una decisión que deba
+   frenar a nadie, pero tiene que estar visible para quien la busque. */
+.recordar {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 22px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.recordar input {
+  width: auto;
+  margin: 2px 0 0;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.recordar-pista {
+  display: block;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
 /* Aviso de por qué no se puede continuar.
    Recuadro y no texto suelto: tiene que leerse como un estado del pedido, no
    como una nota al pie. Va pegado al botón, con más aire por arriba que por
