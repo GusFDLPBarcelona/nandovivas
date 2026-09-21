@@ -154,6 +154,49 @@ export class CheckoutComponent implements OnInit {
 
   intentoContinuar = signal(false);
 
+  // ── Aviso de por qué no se puede continuar ──────────────────────────────
+  //
+  // Un solo sitio para todos los motivos, y encima del botón: debajo queda
+  // donde ya nadie mira después de pulsar, y en pantallas bajas ni siquiera se
+  // ve sin bajar. Y no desaparece solo — si el mensaje pide una acción, tiene
+  // que seguir ahí cuando el cliente decida hacerla.
+
+  /** Mensaje que devuelve el servidor al preparar el cobro. Lo rellenará el
+   *  paso del pago; hasta entonces está siempre vacío. */
+  errorPedido = signal('');
+
+  /** Producto que el servidor señala como problemático (llega en el 409 de
+   *  stock). Sirve para resaltar su línea en el resumen: apuntar al producto
+   *  vale más que describirlo con palabras. */
+  productoConProblema = signal('');
+
+  /**
+   * Lo que se muestra en la caja. El error del servidor manda sobre el de
+   * validación: si el servidor ha dicho algo concreto, es más útil que un
+   * genérico "revisa los campos".
+   */
+  avisoContinuar = computed(() => {
+    if (this.errorPedido()) return this.errorPedido();
+
+    // Se mira `form.invalid` y no `datosCompletos()`, que además exige envío
+    // elegido. Si se mirara el segundo, al completar todos los campos sin haber
+    // elegido envío esta caja seguiría diciendo "completa los campos marcados"
+    // sin que quedara ninguno marcado. El envío tiene su propio aviso, justo
+    // debajo de sus opciones, que es donde hay que mirar para resolverlo.
+    this.valores(); // para recalcular al escribir: `form.invalid` no es reactivo
+    if (this.intentoContinuar() && this.form.invalid) {
+      return 'Please complete the highlighted fields above.';
+    }
+    return '';
+  });
+
+  /** Al cambiar cualquier cosa del pedido, el error del servidor caduca: se
+   *  refería a un carrito o un destino que ya no son los de ahora. */
+  private olvidarErrorDelServidor(): void {
+    if (this.errorPedido()) this.errorPedido.set('');
+    if (this.productoConProblema()) this.productoConProblema.set('');
+  }
+
   /**
    * Validación.
    *
@@ -200,7 +243,10 @@ export class CheckoutComponent implements OnInit {
         // `.nota-envio.sin-envio`, no `.mensaje-envio`: esa clase no existe en
         // la plantilla, así que esa mitad del selector no encontraba nada y un
         // fallo que estuviera solo en el bloque de envío no movía la vista.
-        document.querySelector('.campo-error, .nota-envio.sin-envio')
+        // El orden del documento decide: si falta un campo, la vista va al
+        // campo; si el único problema está en el envío o lo ha dicho el
+        // servidor, va al aviso de abajo.
+        document.querySelector('.campo-error, .nota-envio.sin-envio, .aviso-continuar')
           ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
       return;
@@ -247,6 +293,12 @@ export class CheckoutComponent implements OnInit {
     this.form.valueChanges
       .pipe(debounceTime(500), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.guardarBorrador());
+
+    // Este sí sin esperar: un error del servidor que ya no corresponde a lo que
+    // hay en pantalla confunde más que ayuda.
+    this.form.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.olvidarErrorDelServidor());
   }
 
   // ── Borrador del formulario ─────────────────────────────────────────────

@@ -125,7 +125,9 @@
 
         <div class="resumen">
         @for (item of cartService.cart(); track claveItem(item)) {
-          <div class="linea">
+          <!-- Cuando el servidor rechaza el pedido por stock, señala el producto
+               concreto. Marcarlo aquí vale más que describirlo con palabras. -->
+          <div class="linea" [class.linea-problema]="productoConProblema() === item.productId">
             <img class="linea-imagen" [src]="item.image" [alt]="item.name" />
             <span class="linea-datos">
               <span class="linea-nombre">{{ item.name }}</span>
@@ -240,16 +242,19 @@
           </div>
         </div>
 
+        <!-- El aviso va ENCIMA del botón, no debajo: debajo queda donde ya nadie
+             mira después de pulsar, y en pantallas bajas puede ni verse. Y no
+             desaparece solo, porque pide una acción. -->
+        @if (avisoContinuar(); as aviso) {
+          <p class="aviso-continuar" role="alert">{{ aviso }}</p>
+        }
+
         <!-- No se deshabilita: un botón apagado sin decir por qué frustra. Al
              pulsarlo con datos incompletos se revelan los errores y la vista
              salta al primero. -->
         <button type="submit" class="btn-pagar">
           Continue to payment
         </button>
-
-        @if (intentoContinuar() && !datosCompletos()) {
-          <p class="resumen-error">Please complete the highlighted fields.</p>
-        }
 
         @if (avisoAduanas()) {
           <p class="aviso-aduanas">
