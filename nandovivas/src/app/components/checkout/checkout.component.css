@@ -146,6 +146,74 @@
   padding: 2px 0 20px;
 }
 
+/* ── La etiqueta de envío, antes de pagar ──
+   Recuadro propio y no texto suelto: tiene que leerse como un objeto que se
+   revisa, no como un párrafo más de la página. */
+.etiqueta {
+  border: 1px solid var(--font-color-black);
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
+.etiqueta-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.6;
+}
+
+/* En minúsculas y sin espaciado de letras: se distingue del título de un
+   vistazo y no compite con él. Mismo tono que las pistas del formulario. */
+.etiqueta-pista {
+  text-transform: none;
+  letter-spacing: 0;
+  margin-left: 8px;
+  opacity: 0.85;
+}
+
+.etiqueta-editar {
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--font-color-black);
+  text-decoration: underline;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+@media (hover: hover) {
+  .etiqueta-editar:hover {
+    opacity: 1;
+  }
+}
+
+/* Cada dato en su renglón, como en una etiqueta de verdad. El interlineado es
+   generoso a propósito: se lee despacio, que es lo que queremos aquí. */
+.etiqueta-cuerpo {
+  display: flex;
+  flex-direction: column;
+  font-style: normal;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.etiqueta-envio {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+  opacity: 0.7;
+}
+
 .pendiente-pago {
   font-size: 13px;
   opacity: 0.6;

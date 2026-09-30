@@ -212,6 +212,31 @@ export class CheckoutComponent implements OnInit {
     this.intentoContinuar.set(false);
   }
 
+  /**
+   * La dirección con la forma que tendrá en la etiqueta del paquete.
+   *
+   * Existe porque es donde la gente detecta sus propios errores. Los mismos
+   * datos repartidos en campos de formulario se leen como algo ya revisado;
+   * puestos en el orden en que los lee un cartero —calle, código postal y
+   * ciudad juntos, país en mayúsculas— salta a la vista el número de portal que
+   * falta o el código que no corresponde.
+   *
+   * No valida nada ni puede equivocarse, funciona en los doscientos países y no
+   * depende de ningún servicio externo. Por eso se eligió frente a comprobar
+   * formatos de código postal país por país.
+   */
+  etiquetaEnvio = computed<string[]>(() => {
+    const v = this.valores();
+    return [
+      v.nombre.trim(),
+      v.direccion.trim(),
+      v.direccion2.trim(),
+      [v.codigoPostal.trim(), v.ciudad.trim()].filter(Boolean).join(' '),
+      v.pais ? this.nombreDelPais(v.pais).toUpperCase() : '',
+      v.telefono.trim(),
+    ].filter(Boolean);
+  });
+
   /** Lo que enseña cada cabecera cuando está plegada. El pago no resume nada:
    *  no hay ningún dato suyo que mostrar antes de haberlo hecho. */
   resumenSeccion(id: Paso): string {

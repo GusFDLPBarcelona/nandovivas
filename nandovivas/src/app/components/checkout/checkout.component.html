@@ -232,6 +232,37 @@
                 }
 
                 @if (s.id === 'pago') {
+                  <!-- La dirección como irá en el paquete. Es el paso que
+                       protege de verdad: no valida nada, pero es donde la gente
+                       reconoce sus propios errores. Y funciona en los
+                       doscientos países, sin depender de nadie. -->
+                  <div class="etiqueta">
+                    <p class="etiqueta-titulo">
+                      <span>
+                        Shipping to
+                        <!-- Explica por qué mirar, en vez de mandar mirar. Decir
+                             que esto es lo que acaba impreso hace que se lea
+                             solo; un "revisa tus datos" en imperativo, justo
+                             antes de pagar, solo pone nervioso. -->
+                        <span class="etiqueta-pista">this is what goes on the parcel</span>
+                      </span>
+                      <button type="button" class="etiqueta-editar"
+                              (click)="irAPaso('envio')">Edit</button>
+                    </p>
+
+                    <address class="etiqueta-cuerpo">
+                      @for (linea of etiquetaEnvio(); track $index) {
+                        <span>{{ linea }}</span>
+                      }
+                    </address>
+
+                    @if (servicio(); as elegido) {
+                      <p class="etiqueta-envio">
+                        {{ elegido.nombre }}@if (elegido.plazo) { · {{ elegido.plazo }} }
+                      </p>
+                    }
+                  </div>
+
                   <p class="pendiente-pago">The card form goes here next.</p>
                 }
 
