@@ -21,9 +21,29 @@
            Las pistas y los errores van en la línea de la etiqueta, nunca debajo:
            así el formulario mantiene siempre la misma altura, sin saltos. -->
       <section class="datos">
-        <h2 class="seccion-titulo">Shipping address</h2>
 
-        <div class="campos">
+        <!-- ETAPA 2: cada sección guarda su propio contenido y solo se ve el de
+             la activa. El bloque del envío sigue en la columna derecha; se
+             traslada aquí en el paso siguiente. -->
+        @for (s of SECCIONES; track s.id) {
+          <div class="seccion" [class.activa]="paso() === s.id">
+            <button type="button" class="seccion-cabecera"
+                    [class.activa]="paso() === s.id"
+                    [disabled]="!pasoDisponible(s.id)"
+                    (click)="irAPaso(s.id)">
+              <span class="seccion-marca" aria-hidden="true">{{ $index + 1 }}</span>
+              <span class="seccion-nombre">{{ s.nombre }}</span>
+              @if (paso() !== s.id && pasoDisponible(s.id) && resumenSeccion(s.id)) {
+                <span class="seccion-valor">{{ resumenSeccion(s.id) }}</span>
+                <span class="seccion-editar">Edit</span>
+              }
+            </button>
+
+            @if (paso() === s.id) {
+              <div class="seccion-cuerpo">
+
+                @if (s.id === 'contacto') {
+                  <div class="campos">
           <div class="campo" [class.campo-error]="error('nombre')">
             <label for="nombre">
               Full name <span class="req">*</span>
@@ -43,7 +63,11 @@
             </label>
             <input id="email" type="email" formControlName="email" autocomplete="email" />
           </div>
+                  </div>
+                }
 
+                @if (s.id === 'envio') {
+                  <div class="campos">
           <div class="campo" [class.campo-error]="error('pais')">
             <label for="pais">
               Country <span class="req">*</span>
@@ -101,6 +125,7 @@
             <input id="ciudad" formControlName="ciudad" (input)="alEscribirCiudad()"
                    autocomplete="address-level2" />
           </div>
+
           <div class="campo ancho" [class.campo-error]="error('telefono')">
             <label for="telefono">
               Phone
@@ -113,25 +138,107 @@
             <input id="telefono" type="tel" inputmode="tel" formControlName="telefono"
                    autocomplete="tel" />
           </div>
-        </div>
+                  </div>
 
-        <!-- Al final de la columna, que es donde se acaba de escribir todo.
-             Fuera del formGroup a propósito: no es un dato del pedido, es una
-             preferencia sobre este navegador. -->
-        <label class="recordar">
-          <input type="checkbox" [checked]="recordarDatos()"
-                 (change)="alCambiarRecordar($any($event.target).checked)" />
-          <span>
-            Remember my details on this device
-            <span class="recordar-pista">
-              @if (recordarDatos()) {
-                uncheck to erase them from this browser
-              } @else {
-                your details are not being saved
-              }
-            </span>
-          </span>
-        </label>
+                  <div class="bloque-envio">
+                    <h3 class="bloque-envio-titulo">Shipping method <span class="req">*</span></h3>
+
+                    @if (!pais()) {
+                      <p class="nota-envio" [class.sin-envio]="!!error('pais') && intentoContinuar()">
+                        Options appear here once you fill in the address.
+                      </p>
+                    } @else if (cargandoTarifas()) {
+                      <p class="nota-envio">Loading options…</p>
+                    } @else if (destinoSinEnvio()) {
+                      <p class="nota-envio sin-envio">
+                        We don't ship to this destination yet. Please write to us and we'll try to help.
+                      </p>
+                    } @else {
+                      <!-- El alias `; as` solo funciona en un @if, nunca en un @else if:
+                           ahí el nombre no llega a existir. Por eso esto va anidado. -->
+                      @if (opcionUnica(); as unica) {
+                        <!-- Una sola opción: no hay nada que elegir, así que se presenta
+                             como un hecho. Un botón de radio aquí preguntaría algo que no
+                             tiene otra respuesta posible. -->
+                        <div class="opcion unica">
+                          <span class="opcion-datos">
+                            <span class="opcion-nombre">{{ unica.nombre }}</span>
+                            <span class="opcion-detalle">
+                              {{ unica.plazo }}@if (unica.entregaEnPunto) { · Pickup point }
+                            </span>
+                          </span>
+                          <span class="opcion-precio">
+                            @if (envioGratis()) {
+                              <span class="gratis">Free</span>
+                            } @else {
+                              {{ precio(unica.precio) }}
+                            }
+                          </span>
+                        </div>
+                      } @else {
+                        <div class="opciones">
+                          @for (opcion of opciones(); track opcion.id) {
+                            <label class="opcion" [class.elegida]="servicio()?.id === opcion.id">
+                              <!-- El grupo de radios lo lleva el propio formulario: basta
+                                   con darle a cada uno su valor. -->
+                              <input type="radio" formControlName="servicioEnvio" [value]="opcion.id" />
+                              <span class="opcion-datos">
+                                <span class="opcion-nombre">{{ opcion.nombre }}</span>
+                                <span class="opcion-detalle">
+                                  {{ opcion.plazo }}@if (opcion.entregaEnPunto) { · Pickup point }
+                                </span>
+                              </span>
+                              <span class="opcion-precio">
+                                @if (envioGratis()) {
+                                  <span class="gratis">Free</span>
+                                } @else {
+                                  {{ precio(opcion.precio) }}
+                                }
+                              </span>
+                            </label>
+                          }
+                        </div>
+                      }
+
+                      <!-- Comunes a los dos casos: con una sola opción el aviso de elegir
+                           nunca aparece, porque entonces ya hay servicio aplicado. -->
+                      @if (faltaParaGratis(); as falta) {
+                        <p class="pista-gratis">Add {{ precio(falta) }} more for free shipping.</p>
+                      }
+
+                      @if (error('servicioEnvio'); as aviso) {
+                        <p class="nota-envio sin-envio">{{ aviso }}</p>
+                      }
+                    }
+                  </div>
+
+                  <!-- Al final de la sección, que es donde se acaba de escribir
+                       todo. Fuera del formGroup a propósito: no es un dato del
+                       pedido, es una preferencia sobre este navegador. -->
+                  <label class="recordar">
+                    <input type="checkbox" [checked]="recordarDatos()"
+                           (change)="alCambiarRecordar($any($event.target).checked)" />
+                    <span>
+                      Remember my details on this device
+                      <span class="recordar-pista">
+                        @if (recordarDatos()) {
+                          uncheck to erase them from this browser
+                        } @else {
+                          your details are not being saved
+                        }
+                      </span>
+                    </span>
+                  </label>
+                }
+
+                @if (s.id === 'pago') {
+                  <p class="pendiente-pago">The card form goes here next.</p>
+                }
+
+              </div>
+            }
+          </div>
+        }
       </section>
 
       <!-- ══ Derecha: pedido, envío y total ══
@@ -168,78 +275,6 @@
             <span class="linea-precio">{{ precio(item.price * item.quantity) }}</span>
           </div>
         }
-
-        <div class="bloque-envio">
-          <h3 class="bloque-envio-titulo">Shipping method <span class="req">*</span></h3>
-
-          @if (!pais()) {
-            <p class="nota-envio" [class.sin-envio]="!!error('pais') && intentoContinuar()">
-              Options appear here once you fill in the address.
-            </p>
-          } @else if (cargandoTarifas()) {
-            <p class="nota-envio">Loading options…</p>
-          } @else if (destinoSinEnvio()) {
-            <p class="nota-envio sin-envio">
-              We don't ship to this destination yet. Please write to us and we'll try to help.
-            </p>
-          } @else {
-            <!-- El alias `; as` solo funciona en un @if, nunca en un @else if:
-                 ahí el nombre no llega a existir. Por eso esto va anidado. -->
-            @if (opcionUnica(); as unica) {
-              <!-- Una sola opción: no hay nada que elegir, así que se presenta
-                   como un hecho. Un botón de radio aquí preguntaría algo que no
-                   tiene otra respuesta posible. -->
-              <div class="opcion unica">
-                <span class="opcion-datos">
-                  <span class="opcion-nombre">{{ unica.nombre }}</span>
-                  <span class="opcion-detalle">
-                    {{ unica.plazo }}@if (unica.entregaEnPunto) { · Pickup point }
-                  </span>
-                </span>
-                <span class="opcion-precio">
-                  @if (envioGratis()) {
-                    <span class="gratis">Free</span>
-                  } @else {
-                    {{ precio(unica.precio) }}
-                  }
-                </span>
-              </div>
-            } @else {
-              <div class="opciones">
-                @for (opcion of opciones(); track opcion.id) {
-                  <label class="opcion" [class.elegida]="servicio()?.id === opcion.id">
-                    <!-- El grupo de radios lo lleva el propio formulario: basta
-                         con darle a cada uno su valor. -->
-                    <input type="radio" formControlName="servicioEnvio" [value]="opcion.id" />
-                    <span class="opcion-datos">
-                      <span class="opcion-nombre">{{ opcion.nombre }}</span>
-                      <span class="opcion-detalle">
-                        {{ opcion.plazo }}@if (opcion.entregaEnPunto) { · Pickup point }
-                      </span>
-                    </span>
-                    <span class="opcion-precio">
-                      @if (envioGratis()) {
-                        <span class="gratis">Free</span>
-                      } @else {
-                        {{ precio(opcion.precio) }}
-                      }
-                    </span>
-                  </label>
-                }
-              </div>
-            }
-
-            <!-- Comunes a los dos casos: con una sola opción el aviso de elegir
-                 nunca aparece, porque entonces ya hay servicio aplicado. -->
-            @if (faltaParaGratis(); as falta) {
-              <p class="pista-gratis">Add {{ precio(falta) }} more for free shipping.</p>
-            }
-
-            @if (error('servicioEnvio'); as aviso) {
-              <p class="nota-envio sin-envio">{{ aviso }}</p>
-            }
-          }
-        </div>
 
         <div class="totales">
           <div class="total-fila">
@@ -280,7 +315,9 @@
              pulsarlo con datos incompletos se revelan los errores y la vista
              salta al primero. -->
         <button type="submit" class="btn-pagar">
-          Continue to payment
+          @if (paso() === 'contacto') { Continue to shipping }
+          @else if (paso() === 'envio') { Continue to payment }
+          @else { Pay now }
         </button>
 
         @if (avisoAduanas()) {

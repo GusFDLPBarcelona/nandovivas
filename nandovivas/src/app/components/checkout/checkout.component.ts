@@ -11,6 +11,9 @@ import { ShippingService } from '../../services/shipping.service';
 import { ServicioEnvio, ZonaEnvio } from '../../interfaces/shipping';
 import { nombrePais, paisesOrdenados } from '../../shared/countries';
 
+/** Las tres secciones del checkout, en orden. */
+type Paso = 'contacto' | 'envio' | 'pago';
+
 /**
  * Checkout.
  *
@@ -167,6 +170,75 @@ export class CheckoutComponent implements OnInit {
     return this.form.valid && !!this.servicio();
   });
 
+  // ── Las tres secciones ──────────────────────────────────────────────────
+  //
+  // El checkout se organiza como un acordeón: una sección abierta cada vez, y
+  // las cumplidas plegadas mostrando el dato del cliente en lugar de un título
+  // vacío. Así se leen como información y no como un menú que invita a
+  // explorar, y el avance se percibe bajando, que es como se entiende un
+  // proceso.
+
+  paso = signal<Paso>('contacto');
+
+  readonly SECCIONES: { id: Paso; nombre: string }[] = [
+    { id: 'contacto', nombre: 'Contact' },
+    { id: 'envio', nombre: 'Ship to' },
+    { id: 'pago', nombre: 'Payment' },
+  ];
+
+  /** Nombre y email: lo que hace falta para mandarle el recibo. */
+  contactoCompleto = computed(() => {
+    this.valores();
+    return this.form.controls.nombre.valid && this.form.controls.email.valid;
+  });
+
+  /** La dirección completa más el envío elegido. */
+  envioCompleto = computed(() => {
+    this.valores();
+    return this.form.valid && !!this.servicio();
+  });
+
+  /** Se puede volver a una sección cumplida, pero no saltar adelante: una
+   *  sección posterior pediría datos que todavía no existen. */
+  pasoDisponible(id: Paso): boolean {
+    if (id === 'contacto') return true;
+    if (id === 'envio') return this.contactoCompleto();
+    return this.envioCompleto();
+  }
+
+  irAPaso(id: Paso): void {
+    if (!this.pasoDisponible(id)) return;
+    this.paso.set(id);
+    this.intentoContinuar.set(false);
+  }
+
+  /** Lo que enseña cada cabecera cuando está plegada. El pago no resume nada:
+   *  no hay ningún dato suyo que mostrar antes de haberlo hecho. */
+  resumenSeccion(id: Paso): string {
+    if (id === 'contacto') return this.resumenContacto();
+    if (id === 'envio') return this.resumenDireccion();
+    return '';
+  }
+
+  /** Lo que enseña la cabecera de contacto cuando está plegada. */
+  resumenContacto = computed(() => {
+    const v = this.valores();
+    return [v.nombre.trim(), v.email.trim()].filter(Boolean).join(' · ');
+  });
+
+  /** Y la de la dirección: como se leería en la etiqueta, más el envío. */
+  resumenDireccion = computed(() => {
+    const v = this.valores();
+    if (!v.direccion.trim()) return '';
+    const destino = [
+      v.direccion.trim(),
+      [v.codigoPostal.trim(), v.ciudad.trim()].filter(Boolean).join(' '),
+      v.pais ? this.nombreDelPais(v.pais) : '',
+    ].filter(Boolean).join(', ');
+    const envio = this.servicio()?.nombre;
+    return envio ? `${destino} · ${envio}` : destino;
+  });
+
   intentoContinuar = signal(false);
 
   // ── Aviso de por qué no se puede continuar ──────────────────────────────
@@ -199,7 +271,14 @@ export class CheckoutComponent implements OnInit {
     // sin que quedara ninguno marcado. El envío tiene su propio aviso, justo
     // debajo de sus opciones, que es donde hay que mirar para resolverlo.
     this.valores(); // para recalcular al escribir: `form.invalid` no es reactivo
-    if (this.intentoContinuar() && this.form.invalid) {
+    if (!this.intentoContinuar()) return '';
+
+    // Cada sección habla de lo suyo. En la del envío no se repite el aviso de
+    // elegir método: ese ya sale junto a las opciones, que es donde se resuelve.
+    if (this.paso() === 'contacto' && !this.contactoCompleto()) {
+      return 'Please complete the highlighted fields above.';
+    }
+    if (this.paso() === 'envio' && this.form.invalid) {
       return 'Please complete the highlighted fields above.';
     }
     return '';
@@ -249,24 +328,37 @@ export class CheckoutComponent implements OnInit {
     }
   }
 
-  /** Al pulsar Continuar con datos incompletos: se revelan los errores y se
-   *  lleva la vista al primero, en vez de dejar un botón apagado sin explicar. */
+  /**
+   * El botón de cada sección. No se deshabilita nunca: un botón apagado sin
+   * decir por qué frustra. Al pulsarlo con algo incompleto se revelan los
+   * errores y la vista salta al primero.
+   */
   continuar(): void {
     this.intentoContinuar.set(true);
-    if (!this.datosCompletos()) {
-      queueMicrotask(() => {
-        // `.nota-envio.sin-envio`, no `.mensaje-envio`: esa clase no existe en
-        // la plantilla, así que esa mitad del selector no encontraba nada y un
-        // fallo que estuviera solo en el bloque de envío no movía la vista.
-        // El orden del documento decide: si falta un campo, la vista va al
-        // campo; si el único problema está en el envío o lo ha dicho el
-        // servidor, va al aviso de abajo.
-        document.querySelector('.campo-error, .nota-envio.sin-envio, .aviso-continuar')
-          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
+
+    if (this.paso() === 'contacto') {
+      if (!this.contactoCompleto()) return this.irAlPrimerError();
+      this.irAPaso('envio');
       return;
     }
-    // El pago se monta en el siguiente paso.
+
+    if (this.paso() === 'envio') {
+      if (!this.envioCompleto()) return this.irAlPrimerError();
+      this.irAPaso('pago');
+      return;
+    }
+
+    // El cobro se monta en la sección siguiente del plan.
+  }
+
+  /** Lleva la vista al primer problema. El orden del documento decide: si falta
+   *  un campo va al campo, y si el único problema es el envío o lo ha dicho el
+   *  servidor, va al aviso. */
+  private irAlPrimerError(): void {
+    queueMicrotask(() => {
+      document.querySelector('.campo-error, .nota-envio.sin-envio, .aviso-continuar')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
   }
 
   ngOnInit(): void {

@@ -127,6 +127,108 @@
   grid-column: 1 / -1;
 }
 
+/* ══ Acordeón ══════════════════════════════════════════════════════════════
+   Las secciones SON los pasos: apiladas, una abierta cada vez, y las cumplidas
+   plegadas mostrando el dato del cliente en lugar de un título vacío. Así se
+   leen como información y no como un menú que invita a explorar, que fue lo que
+   falló en el intento anterior. */
+.seccion {
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.seccion:last-of-type {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+/* El contenido de la sección abierta. El relleno inferior solo aparece cuando
+   hay algo dentro, para que las cerradas queden pegadas unas a otras. */
+.seccion-cuerpo {
+  padding: 2px 0 20px;
+}
+
+.pendiente-pago {
+  font-size: 13px;
+  opacity: 0.6;
+  margin: 0;
+}
+
+.seccion-cabecera {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  color: var(--font-color-black);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Una sección a la que todavía no se puede llegar no responde: llevaría a
+   pedir datos que aún no existen. */
+.seccion-cabecera:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.seccion-marca {
+  flex: 0 0 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--font-color-black);
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  opacity: 0.55;
+}
+
+.seccion-cabecera.activa .seccion-marca {
+  background-color: var(--font-color-black);
+  color: var(--background-color);
+  opacity: 1;
+}
+
+.seccion-nombre {
+  flex: 0 0 auto;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: var(--font-weight-medium);
+}
+
+.seccion-cabecera.activa .seccion-nombre {
+  font-weight: var(--font-weight-bold);
+}
+
+/* El dato plegado se recorta con puntos suspensivos en vez de partirse en dos
+   líneas: la cabecera debe medir siempre lo mismo. */
+.seccion-valor {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seccion-editar {
+  flex: 0 0 auto;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: underline;
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .seccion-cabecera:not(:disabled):hover .seccion-editar {
+    opacity: 1;
+  }
+}
+
 .campo label {
   display: flex;
   align-items: baseline;
