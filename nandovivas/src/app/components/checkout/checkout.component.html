@@ -146,7 +146,17 @@
           <!-- Cuando el servidor rechaza el pedido por stock, señala el producto
                concreto. Marcarlo aquí vale más que describirlo con palabras. -->
           <div class="linea" [class.linea-problema]="productoConProblema() === item.productId">
-            <img class="linea-imagen" [src]="item.image" [alt]="item.name" />
+            <!-- La cantidad va como insignia sobre la miniatura, no como un
+                 renglón de texto: se lee más rápido y ahorra una línea entera
+                 por artículo, que es lo que aquí escasea. -->
+            <span class="linea-miniatura">
+              <img class="linea-imagen" [src]="item.image" [alt]="item.name" />
+              @if (item.quantity > 1) {
+                <span class="linea-cantidad" [attr.aria-label]="'Quantity: ' + item.quantity">
+                  {{ item.quantity }}
+                </span>
+              }
+            </span>
             <span class="linea-datos">
               <span class="linea-nombre">{{ item.name }}</span>
               @if (item.color || item.size) {
@@ -154,7 +164,6 @@
                   {{ item.color }}@if (item.color && item.size) { · }{{ item.size }}
                 </span>
               }
-              <span class="linea-variante">Qty: {{ item.quantity }}</span>
             </span>
             <span class="linea-precio">{{ precio(item.price * item.quantity) }}</span>
           </div>

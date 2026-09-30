@@ -8,7 +8,9 @@
      altura del borde superior del primer campo del formulario. */
   --alto-etiqueta: 14px;
   --hueco-etiqueta: 5px;
-  padding: 160px 280px 60px;
+  /* 140px arriba: el enlace CART ocupa los 130 primeros en posición fija, así
+     que este es su suelo real más un respiro de 10. */
+  padding: 140px 280px 48px;
   min-height: 100vh;
   background-color: var(--background-color);
 }
@@ -74,7 +76,9 @@
 .page-title {
   font-size: 22px;
   font-weight: var(--font-weight-bold);
-  margin: 0 0 28px;
+  /* Mueve a la vez el título y los dos encabezados de columna, porque están al
+     mismo nivel. */
+  margin: 0 0 12px;
   color: var(--font-color-black);
 }
 
@@ -97,14 +101,14 @@
   font-weight: var(--font-weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   color: var(--font-color-black);
 }
 
 .campos {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 11px;
 }
 
 .campo {
@@ -238,7 +242,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  margin-top: 22px;
+  margin-top: 15px;
   cursor: pointer;
   font-size: 13px;
   line-height: 1.5;
@@ -262,8 +266,8 @@
    como una nota al pie. Va pegado al botón, con más aire por arriba que por
    abajo, para que se lea como "esto es lo que le pasa a ese botón". */
 .aviso-continuar {
-  margin: 20px 0 0;
-  padding: 12px 14px;
+  margin: 13px 0 0;
+  padding: 9px 12px;
   border: 1px solid #c00;
   background-color: rgba(204, 0, 0, 0.05);
   color: #c00;
@@ -283,14 +287,14 @@
 .opciones {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 
 .opcion {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px;
+  padding: 8px 12px;
   border: 1px solid var(--font-color-black);
   cursor: pointer;
   transition: background-color 0.15s ease;
@@ -360,27 +364,27 @@
 
 .pista-gratis {
   font-size: 12px;
-  margin: 10px 0 0;
+  margin: 7px 0 0;
   opacity: 0.75;
 }
 
 .aviso-aduanas {
   font-size: 12px;
-  line-height: 1.6;
-  margin: 14px 0 0;
+  line-height: 1.45;
+  margin: 10px 0 0;
   opacity: 0.75;
 }
 
 /* ── Envío, dentro del resumen ── */
 .bloque-envio {
-  padding: 4px 0 16px;
+  padding: 2px 0 10px;
 }
 
 .bloque-envio-titulo {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  margin: 0 0 10px;
+  margin: 0 0 6px;
   opacity: 0.65;
   font-weight: var(--font-weight-medium);
 }
@@ -388,8 +392,9 @@
 /* ── Resumen del pedido ── */
 .resumen {
   border: 1px solid var(--font-color-black);
-  padding: 20px;
+  padding: 14px;
 }
+
 
 /* Los dos títulos de columna —"Shipping address" y "Your order"— comparten
    estilo y altura: son el mismo nivel de jerarquía. El recuadro empieza
@@ -412,18 +417,52 @@
 
 .linea {
   display: flex;
-  gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 14px;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.12);
 }
 
+/* La última no lleva raya: separa de algo que no existe y roba espacio. */
+.linea:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.linea-miniatura {
+  position: relative;
+  flex-shrink: 0;
+  line-height: 0; /* sin esto el contenedor hereda interlineado y crece unos px */
+}
+
+/* A 54px: en una tienda de piezas artesanas el producto es lo visual, y con el
+   checkout por pasos ya no compite por el alto de la pantalla. */
 .linea-imagen {
   width: 54px;
   height: 54px;
   object-fit: contain;
   background-color: var(--background-color);
-  flex-shrink: 0;
+  display: block;
+}
+
+/* Solo aparece a partir de 2 unidades: poner un "1" en cada artículo sería
+   ruido en todos para informar en ninguno. */
+.linea-cantidad {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background-color: var(--font-color-black);
+  color: var(--background-color);
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  font-weight: var(--font-weight-medium);
 }
 
 .linea-datos {
@@ -456,8 +495,8 @@
 .totales {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-top: 4px;
+  gap: 5px;
+  padding-top: 2px;
 }
 
 .total-fila {
@@ -469,8 +508,8 @@
 .total-fila.final {
   font-size: 16px;
   font-weight: var(--font-weight-bold);
-  padding-top: 10px;
-  margin-top: 4px;
+  padding-top: 7px;
+  margin-top: 2px;
   border-top: 1px solid var(--font-color-black);
 }
 
@@ -481,8 +520,8 @@
 /* ── Botón principal ── */
 .btn-pagar {
   width: 100%;
-  margin-top: 20px;
-  padding: 15px;
+  margin-top: 13px;
+  padding: 13px;
   background-color: #1a1a1a;
   color: #fff;
   border: none;
@@ -521,7 +560,7 @@
 @media (min-width: 768px) and (max-height: 800px) {
   .checkout-container {
     --escala: 0.9;
-    padding-top: 144px;   /* 160 x 0.9, acompañando a la escala */
+    padding-top: 126px;    /* 140 x 0.9, acompañando a la escala */
     padding-bottom: 32px;
   }
 
