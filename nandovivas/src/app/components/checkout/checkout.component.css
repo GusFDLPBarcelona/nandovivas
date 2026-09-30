@@ -73,8 +73,13 @@
   }
 }
 
+/* Los encabezados heredan de Angular Material una caja de línea pensada para
+   letras mucho más grandes: un h1 de 22px acababa dentro de una caja de 64.
+   Ese aire vacío es lo que hacía que el bloque pareciera desahogado sin que
+   ningún margen lo explicara. Interlineado explícito en todos ellos. */
 .page-title {
   font-size: 22px;
+  line-height: 1.2;
   font-weight: var(--font-weight-bold);
   /* Mueve a la vez el título y los dos encabezados de columna, porque están al
      mismo nivel. */
@@ -98,6 +103,7 @@
 
 .seccion-titulo {
   font-size: 13px;
+  line-height: 1.3;
   font-weight: var(--font-weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -382,6 +388,7 @@
 
 .bloque-envio-titulo {
   font-size: 11px;
+  line-height: 1.3;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   margin: 0 0 6px;
