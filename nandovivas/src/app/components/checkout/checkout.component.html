@@ -235,6 +235,23 @@
                   <p class="pendiente-pago">The card form goes here next.</p>
                 }
 
+                <!-- La acción vive al final de la sección que cierra. En la
+                     columna de al lado no se sabría a qué paso pertenece.
+                     El aviso va justo encima: debajo del botón queda donde ya
+                     nadie mira después de pulsar. -->
+                @if (avisoContinuar(); as aviso) {
+                  <p class="aviso-continuar" role="alert">{{ aviso }}</p>
+                }
+
+                <!-- No se deshabilita: un botón apagado sin decir por qué
+                     frustra. Al pulsarlo con algo incompleto se revelan los
+                     errores y la vista salta al primero. -->
+                <button type="submit" class="btn-pagar">
+                  @if (s.id === 'contacto') { Continue to shipping }
+                  @else if (s.id === 'envio') { Continue to payment }
+                  @else { Pay now }
+                </button>
+
               </div>
             }
           </div>
@@ -304,22 +321,7 @@
           </div>
         </div>
 
-        <!-- El aviso va ENCIMA del botón, no debajo: debajo queda donde ya nadie
-             mira después de pulsar, y en pantallas bajas puede ni verse. Y no
-             desaparece solo, porque pide una acción. -->
-        @if (avisoContinuar(); as aviso) {
-          <p class="aviso-continuar" role="alert">{{ aviso }}</p>
-        }
-
-        <!-- No se deshabilita: un botón apagado sin decir por qué frustra. Al
-             pulsarlo con datos incompletos se revelan los errores y la vista
-             salta al primero. -->
-        <button type="submit" class="btn-pagar">
-          @if (paso() === 'contacto') { Continue to shipping }
-          @else if (paso() === 'envio') { Continue to payment }
-          @else { Pay now }
-        </button>
-
+        <!-- Habla de dinero, así que se queda junto a los importes. -->
         @if (avisoAduanas()) {
           <p class="aviso-aduanas">
             Orders outside the EU may be subject to customs duties and import taxes,

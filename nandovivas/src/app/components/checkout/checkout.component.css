@@ -427,21 +427,39 @@
   cursor: default;
 }
 
+/* Nombre y plazo en la misma línea, no uno debajo del otro: ahorra unos veinte
+   píxeles por opción sin renunciar a la lectura vertical, que es como se
+   comparan unas opciones con otras. Partir la columna en dos habría ahorrado lo
+   mismo rompiendo los nombres largos. */
 .opcion-datos {
   flex: 1;
+  min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-direction: row;
+  align-items: baseline;
 }
 
 .opcion-nombre {
+  flex: 0 0 auto;
   font-size: 14px;
   font-weight: var(--font-weight-medium);
 }
 
+/* El plazo cede antes que el nombre si falta sitio: saber que es Correos
+   importa más que los días exactos, que además están en el resumen. */
 .opcion-detalle {
+  min-width: 0;
   font-size: 12px;
   opacity: 0.65;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.opcion-detalle::before {
+  content: "·";
+  margin: 0 6px;
+  opacity: 0.6;
 }
 
 .opcion-precio {
@@ -511,6 +529,12 @@
 .columna-resumen {
   display: flex;
   flex-direction: column;
+  /* Acompaña al cliente mientras baja por las secciones. Los costes
+     inesperados al final son la primera causa de abandono, así que el importe
+     no se queda esperando abajo. Arranca por debajo del enlace fijo del
+     carrito, que ocupa los 130 primeros píxeles de la pantalla. */
+  position: sticky;
+  top: 150px;
 }
 
 /* Ocupa la misma línea que las etiquetas del formulario de la izquierda. Con
