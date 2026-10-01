@@ -254,6 +254,11 @@ export class CheckoutComponent implements OnInit {
       this.clientSecret.set(respuesta.clientSecret);
       this.pedidoId.set(respuesta.orderId);
       this.numeroPedido.set(respuesta.numero);
+      // Se guarda aquí mismo y no se espera a que el cliente toque un campo:
+      // el borrador solo se graba al cambiar el formulario, y entre recibir el
+      // pedido y recargar la página puede no haber ningún cambio. Sin esta
+      // línea, el identificador no llegaría a guardarse nunca.
+      this.guardarBorrador();
     } catch (error: any) {
       this.errorPedido.set(error?.message ?? 'Something went wrong. Please try again.');
       if (error?.productId) this.productoConProblema.set(error.productId);
@@ -280,11 +285,18 @@ export class CheckoutComponent implements OnInit {
     const v = this.valores();
     return [
       v.nombre.trim(),
-      v.direccion.trim(),
-      v.direccion2.trim(),
+      // El piso se une a la calle en vez de ocupar un renglón propio. Suelto
+      // queda un "3" que nadie sabe interpretar, y ponerle un prefijo obligaría
+      // a adivinar: el campo admite piso, puerta o planta, así que "Floor" o
+      // "Apt" serían falsos la mitad de las veces.
+      [v.direccion.trim(), v.direccion2.trim()].filter(Boolean).join(', '),
       [v.codigoPostal.trim(), v.ciudad.trim()].filter(Boolean).join(' '),
       v.pais ? this.nombreDelPais(v.pais).toUpperCase() : '',
-      v.telefono.trim(),
+      // Con la misma palabra que el campo del formulario, no con la abreviatura
+      // "Tel": un número suelto parece un dato recogido porque sí, y nombrarlo
+      // explica por qué está ahí. Además el cliente lo reconoce como lo que
+      // acaba de escribir.
+      v.telefono.trim() ? `Phone ${v.telefono.trim()}` : '',
     ].filter(Boolean);
   });
 
@@ -536,6 +548,12 @@ export class CheckoutComponent implements OnInit {
         // por el autorrelleno pasaría a contar como escrita por el cliente, y
         // dejaríamos de corregirla al cambiar el código postal.
         ciudadAutorrellenada: this.ciudadAutorrellenada(),
+        // El pedido ya creado viaja con el borrador. Sin esto, recargar la
+        // página perdía el identificador y la siguiente visita al pago creaba
+        // un pedido nuevo, dejando el anterior huérfano en la base de datos
+        // para siempre. Le pasaría a cualquiera que recargue, pierda la
+        // conexión o vuelva con el botón atrás.
+        pedidoId: this.pedidoId(),
       }));
     } catch {
       // Almacenamiento bloqueado o lleno. No se avisa de nada: el formulario
@@ -561,6 +579,10 @@ export class CheckoutComponent implements OnInit {
       if (!datos || typeof datos !== 'object') return;
       this.form.patchValue(datos);
       this.ciudadAutorrellenada.set(datos.ciudadAutorrellenada === true);
+      // Recuperar el pedido es lo que evita que una recarga deje el anterior
+      // huérfano. El servidor comprueba por su cuenta que siga siendo
+      // reutilizable: si ya se cobró, responde que está cerrado y se crea otro.
+      if (typeof datos.pedidoId === 'string') this.pedidoId.set(datos.pedidoId);
     } catch {
       // Si lo guardado no se puede leer, se empieza en blanco. Nunca se rompe.
     }

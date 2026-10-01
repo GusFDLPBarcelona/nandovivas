@@ -416,7 +416,7 @@
    frenar a nadie, pero tiene que estar visible para quien la busque. */
 .recordar {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
   margin-top: 15px;
   cursor: pointer;
@@ -426,15 +426,9 @@
 
 .recordar input {
   width: auto;
-  margin: 2px 0 0;
+  margin: 0;
   flex-shrink: 0;
   cursor: pointer;
-}
-
-.recordar-pista {
-  display: block;
-  font-size: 12px;
-  opacity: 0.6;
 }
 
 /* Aviso de por qué no se puede continuar.
@@ -570,8 +564,11 @@
 }
 
 /* ── Envío, dentro del resumen ── */
+/* Ahora empieza un bloque distinto —se acabó la dirección, toca elegir cómo
+   llega— y necesita un respiro que lo separe de la casilla de recordar, en vez
+   de quedar pegado a ella como si fuera lo mismo. */
 .bloque-envio {
-  padding: 2px 0 10px;
+  padding: 20px 0 10px;
 }
 
 .bloque-envio-titulo {
