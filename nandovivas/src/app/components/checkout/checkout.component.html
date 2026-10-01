@@ -8,7 +8,20 @@
 
   <h1 class="page-title">Checkout</h1>
 
-  @if (!cartService.itemCount()) {
+  <!-- ETAPA C: acuse provisional. La página de pedido confirmado, con su
+       propia dirección, es la pieza siguiente — y hace falta de verdad porque
+       las tarjetas que piden 3D Secure vuelven del banco a una dirección, no a
+       un estado guardado en memoria. -->
+  @if (pagado()) {
+    <div class="pagado">
+      <h2 class="pagado-titulo">Thank you — your order is confirmed</h2>
+      <p class="pagado-texto">
+        Order <strong>{{ numeroPedido() }}</strong>. We've sent a receipt to your email,
+        and you'll hear from us again when the parcel ships.
+      </p>
+      <a class="pagado-enlace" routerLink="/shop">Continue shopping</a>
+    </div>
+  } @else if (!cartService.itemCount()) {
     <p class="vacio">
       Your cart is empty. <a routerLink="/shop">Continue shopping</a>.
     </p>
@@ -262,16 +275,16 @@
                     }
                   </div>
 
-                  <!-- ETAPA A: solo el enganche con Stripe. El formulario de
-                       tarjeta se monta en la siguiente, dentro de este hueco. -->
                   @if (preparandoCobro()) {
                     <p class="pendiente-pago">Preparing secure payment…</p>
-                  } @else if (clientSecret()) {
-                    <p class="pendiente-pago">
-                      Ready to charge · order {{ numeroPedido() }}<br />
-                      The card form goes here next.
-                    </p>
                   }
+
+                  <!-- Aquí dentro monta Stripe su formulario, que vive en un
+                       iframe de su dominio: por eso el número de tarjeta no
+                       pasa jamás por nuestro código. El hueco existe siempre
+                       aunque esté vacío, porque el montaje necesita encontrarlo
+                       en el documento. -->
+                  <div id="hueco-tarjeta" class="hueco-tarjeta"></div>
                 }
 
                 <!-- La acción vive al final de la sección que cierra. En la
@@ -282,13 +295,15 @@
                   <p class="aviso-continuar" role="alert">{{ aviso }}</p>
                 }
 
-                <!-- No se deshabilita: un botón apagado sin decir por qué
-                     frustra. Al pulsarlo con algo incompleto se revelan los
-                     errores y la vista salta al primero. -->
-                <button type="submit" class="btn-pagar">
+                <!-- No se deshabilita por datos incompletos: un botón apagado
+                     sin decir por qué frustra, y al pulsarlo se revelan los
+                     errores. La excepción es mientras se está cobrando, donde
+                     un segundo clic sería un segundo cargo. -->
+                <button type="submit" class="btn-pagar" [disabled]="confirmando()">
                   @if (s.id === 'contacto') { Continue to shipping }
                   @else if (s.id === 'envio') { Continue to payment }
-                  @else { Pay now }
+                  @else if (confirmando()) { Processing… }
+                  @else { Pay {{ precio(total()) }} }
                 </button>
 
               </div>

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Stripe, loadStripe } from '@stripe/stripe-js';
+import { Appearance, Stripe, loadStripe } from '@stripe/stripe-js';
 import { environment } from '../../environments/environment';
 import { CartItem } from '../interfaces/product';
 
@@ -100,6 +100,67 @@ export class PaymentService {
     }
 
     return datos as RespuestaCobro;
+  }
+
+  /**
+   * El aspecto de los campos de la pasarela.
+   *
+   * Hay que pasárselo explícitamente porque esos campos viven dentro de un
+   * iframe del dominio de Stripe: nuestro CSS no llega hasta ahí. Esa frontera
+   * es justamente lo que hace que el número de tarjeta no pase nunca por
+   * nuestro código, así que el precio a pagar es describir los estilos aquí.
+   *
+   * Los valores salen de `variables.css` y de los campos del checkout, para que
+   * el formulario de la tarjeta no parezca pegado de otra web.
+   */
+  apariencia(): Appearance {
+    return {
+      theme: 'stripe',
+      variables: {
+        colorPrimary: '#1a1a1a',
+        colorBackground: '#c7c7c7',
+        colorText: '#1a1a1a',
+        colorDanger: '#cc0000',
+        fontFamily: 'Inter, sans-serif',
+        fontSizeBase: '14px',
+        spacingUnit: '4px',
+        // Esquinas rectas: el sitio entero lo es, y una caja redondeada en
+        // mitad del formulario se nota más que cualquier color.
+        borderRadius: '0',
+      },
+      rules: {
+        '.Input': {
+          border: '1px solid #1a1a1a',
+          boxShadow: 'none',
+          padding: '11px 12px',
+        },
+        '.Input:focus': {
+          outline: '2px solid #1a1a1a',
+          outlineOffset: '-2px',
+          boxShadow: 'none',
+        },
+        '.Input--invalid': {
+          border: '1px solid #cc0000',
+          boxShadow: 'none',
+        },
+        // Las etiquetas, como las nuestras: pequeñas, en versalitas y tenues.
+        '.Label': {
+          fontSize: '11px',
+          textTransform: 'uppercase',
+          letterSpacing: '0.04em',
+          opacity: '0.65',
+          marginBottom: '5px',
+        },
+        '.Tab': {
+          border: '1px solid #1a1a1a',
+          boxShadow: 'none',
+        },
+        '.Tab--selected': {
+          backgroundColor: '#1a1a1a',
+          color: '#c7c7c7',
+        },
+      },
+    };
   }
 
   /** Traduce el carrito a lo que espera la función: qué se compra, nunca cuánto

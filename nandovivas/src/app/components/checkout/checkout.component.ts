@@ -9,6 +9,7 @@ import { CartService } from '../../services/cart.service';
 import { CartItem } from '../../interfaces/product';
 import { ShippingService } from '../../services/shipping.service';
 import { PaymentService } from '../../services/payment.service';
+import { StripeElements, StripePaymentElement } from '@stripe/stripe-js';
 import { ServicioEnvio, ZonaEnvio } from '../../interfaces/shipping';
 import { nombrePais, paisesOrdenados } from '../../shared/countries';
 
@@ -227,6 +228,8 @@ export class CheckoutComponent implements OnInit {
 
   preparandoCobro = signal(false);
   clientSecret = signal('');
+  private elements?: StripeElements;
+  private elementoPago?: StripePaymentElement;
   /** Identificador del pedido ya creado. Se reenvía en cada intento para que
    *  volver atrás y corregir no genere pedidos nuevos. */
   pedidoId = signal('');
@@ -254,6 +257,7 @@ export class CheckoutComponent implements OnInit {
       this.clientSecret.set(respuesta.clientSecret);
       this.pedidoId.set(respuesta.orderId);
       this.numeroPedido.set(respuesta.numero);
+      await this.montarFormularioTarjeta(respuesta.clientSecret);
       // Se guarda aquí mismo y no se espera a que el cliente toque un campo:
       // el borrador solo se graba al cambiar el formulario, y entre recibir el
       // pedido y recargar la página puede no haber ningún cambio. Sin esta
@@ -266,6 +270,49 @@ export class CheckoutComponent implements OnInit {
     } finally {
       this.preparandoCobro.set(false);
     }
+  }
+
+  /**
+   * Monta el formulario de tarjeta de Stripe dentro de nuestro hueco.
+   *
+   * Lo que aparece ahí no lo dibujamos nosotros: es un iframe servido desde el
+   * dominio de Stripe. Esa frontera entre dominios es lo que impide que nuestro
+   * JavaScript lea el número de tarjeta aunque quisiera, y por eso la tienda no
+   * asume el nivel de cumplimiento más pesado. Solo le pasamos el aspecto.
+   *
+   * Qué métodos de pago salen —tarjeta, Apple Pay, Google Pay, y los que
+   * correspondan al país— lo decide Stripe según el dispositivo y el importe.
+   * No hay que programarlos uno a uno.
+   */
+  private async montarFormularioTarjeta(clientSecret: string): Promise<void> {
+    const stripe = await this.paymentService.cargarStripe();
+    if (!stripe) {
+      this.errorPedido.set('We couldn\'t load the payment form. Please try again.');
+      return;
+    }
+
+    // Si ya había uno montado, se desmonta: entrar y salir del paso del pago
+    // dejaría formularios apilados, cada uno con su propio permiso de cobro.
+    this.elementoPago?.destroy();
+
+    this.elements = stripe.elements({
+      clientSecret,
+      appearance: this.paymentService.apariencia(),
+    });
+
+    this.elementoPago = this.elements.create('payment', {
+      layout: 'tabs',
+      // La dirección ya la pedimos nosotros y se la mandamos al servidor; que
+      // Stripe la vuelva a pedir sería preguntar dos veces lo mismo.
+      fields: { billingDetails: { address: 'never', name: 'never', email: 'never' } },
+    });
+
+    // El montaje espera un turno porque el hueco acaba de aparecer en pantalla
+    // y Angular todavía no lo ha pintado.
+    queueMicrotask(() => {
+      const hueco = document.getElementById('hueco-tarjeta');
+      if (hueco) this.elementoPago?.mount(hueco);
+    });
   }
 
   /**
@@ -436,7 +483,99 @@ export class CheckoutComponent implements OnInit {
       return;
     }
 
-    // El cobro se monta en la sección siguiente del plan.
+    if (this.paso() === 'pago') this.confirmarPago();
+  }
+
+  /**
+   * Confirma el cobro.
+   *
+   * El número de tarjeta nunca llega aquí: viaja desde el iframe de Stripe
+   * directamente a sus servidores. Lo que hacemos nosotros es dar la orden y
+   * recoger el resultado.
+   *
+   * `redirect: 'if_required'` evita salir de la página cuando no hace falta.
+   * Con tarjetas que piden 3D Secure, el banco necesita su propia pantalla y
+   * ahí sí hay salto: por eso se le da una dirección de vuelta.
+   */
+  confirmando = signal(false);
+  pagado = signal(false);
+
+  private async confirmarPago(): Promise<void> {
+    if (!this.elements || this.confirmando()) return;
+
+    const stripe = await this.paymentService.cargarStripe();
+    if (!stripe) {
+      this.errorPedido.set('We couldn\'t reach the payment service. Please try again.');
+      return;
+    }
+
+    this.confirmando.set(true);
+    this.errorPedido.set('');
+
+    const v = this.valores();
+    let error, paymentIntent;
+
+    try {
+      ({ error, paymentIntent } = await stripe.confirmPayment({
+        elements: this.elements,
+        confirmParams: {
+          return_url: `${location.origin}/checkout`,
+          // Obligatorio porque al crear el formulario le dijimos que no pidiera
+          // estos datos. Quien renuncia a que Stripe los recoja tiene que
+          // dárselos al confirmar, o no sabe a nombre de quién cobra.
+          payment_method_data: {
+            billing_details: {
+              name: v.nombre.trim(),
+              email: v.email.trim(),
+              phone: v.telefono.trim() || undefined,
+              address: {
+                line1: v.direccion.trim(),
+                line2: v.direccion2.trim() || undefined,
+                city: v.ciudad.trim(),
+                postal_code: v.codigoPostal.trim(),
+                country: v.pais,
+                // El formulario no pide provincia, pero Stripe exige el objeto
+                // completo cuando se renuncia a que lo recoja él. Va vacío.
+                // Para la entrega no se echa en falta: en los países que usan
+                // provincia, el código postal ya la determina.
+                state: '',
+              },
+            },
+          },
+        },
+        redirect: 'if_required',
+      }));
+    } catch (fallo: any) {
+      // Un error de integración llega como excepción, no como respuesta. Sin
+      // este try el botón se quedaba bloqueado en "Processing…" para siempre.
+      this.errorPedido.set(fallo?.message ?? 'The payment could not be completed.');
+      this.confirmando.set(false);
+      return;
+    }
+
+    if (error) {
+      // Stripe redacta estos mensajes para el cliente y en su idioma: tarjeta
+      // rechazada, fondos insuficientes, datos incompletos. Escribir los
+      // nuestros sería decirlo peor y en un idioma solo.
+      this.errorPedido.set(error.message ?? 'The payment could not be completed.');
+      this.confirmando.set(false);
+      return;
+    }
+
+    if (paymentIntent?.status === 'succeeded') {
+      this.pagado.set(true);
+      // Lo que de verdad confirma el pedido y descuenta el stock es el aviso
+      // que Stripe manda al servidor, no esto: el navegador puede cerrarse
+      // justo ahora. Aquí solo se limpia lo que es del navegador.
+      this.cartService.clear();
+      this.limpiarBorrador();
+    } else {
+      // Queda algo pendiente —un banco procesando, por ejemplo—. No se vacía
+      // nada todavía.
+      this.errorPedido.set('Your payment is being processed. We\'ll email you as soon as it clears.');
+    }
+
+    this.confirmando.set(false);
   }
 
   /** Lleva la vista al primer problema. El orden del documento decide: si falta
