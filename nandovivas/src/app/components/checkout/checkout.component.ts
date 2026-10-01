@@ -8,6 +8,7 @@ import { debounceTime, map, take } from 'rxjs';
 import { CartService } from '../../services/cart.service';
 import { CartItem } from '../../interfaces/product';
 import { ShippingService } from '../../services/shipping.service';
+import { PaymentService } from '../../services/payment.service';
 import { ServicioEnvio, ZonaEnvio } from '../../interfaces/shipping';
 import { nombrePais, paisesOrdenados } from '../../shared/countries';
 
@@ -39,6 +40,7 @@ type Paso = 'contacto' | 'envio' | 'pago';
 export class CheckoutComponent implements OnInit {
   readonly cartService = inject(CartService);
   private shippingService = inject(ShippingService);
+  private paymentService = inject(PaymentService);
   private titleService = inject(Title);
   private destroyRef = inject(DestroyRef);
   private fb = inject(FormBuilder);
@@ -210,6 +212,55 @@ export class CheckoutComponent implements OnInit {
     if (!this.pasoDisponible(id)) return;
     this.paso.set(id);
     this.intentoContinuar.set(false);
+    if (id === 'pago') this.prepararCobro();
+  }
+
+  // ── El cobro ────────────────────────────────────────────────────────────
+  //
+  // El permiso para cobrar se pide al ENTRAR en la sección del pago, no al
+  // pulsar el botón: así, cuando el cliente tenga la tarjeta delante, el
+  // formulario ya está montado y no hay una espera justo en el peor momento.
+  //
+  // Lo que llega es un `clientSecret`: el permiso para confirmar ese cobro
+  // concreto y ningún otro. Los importes que lo acompañan son solo para
+  // mostrar — el dinero que se cobra lo fijó el servidor leyendo Firestore.
+
+  preparandoCobro = signal(false);
+  clientSecret = signal('');
+  /** Identificador del pedido ya creado. Se reenvía en cada intento para que
+   *  volver atrás y corregir no genere pedidos nuevos. */
+  pedidoId = signal('');
+  numeroPedido = signal('');
+
+  private async prepararCobro(): Promise<void> {
+    if (this.preparandoCobro()) return;
+
+    this.preparandoCobro.set(true);
+    this.errorPedido.set('');
+    this.productoConProblema.set('');
+
+    const v = this.valores();
+    try {
+      const respuesta = await this.paymentService.prepararCobro({
+        items: this.paymentService.itemsParaCobro(this.cartService.cart()),
+        country: v.pais,
+        postalCode: v.codigoPostal.trim(),
+        shippingServiceId: this.servicio()?.id ?? '',
+        customer: { name: v.nombre.trim(), email: v.email.trim(), phone: v.telefono.trim() },
+        address: { line1: v.direccion.trim(), line2: v.direccion2.trim(), city: v.ciudad.trim() },
+        orderId: this.pedidoId() || undefined,
+      });
+
+      this.clientSecret.set(respuesta.clientSecret);
+      this.pedidoId.set(respuesta.orderId);
+      this.numeroPedido.set(respuesta.numero);
+    } catch (error: any) {
+      this.errorPedido.set(error?.message ?? 'Something went wrong. Please try again.');
+      if (error?.productId) this.productoConProblema.set(error.productId);
+      this.clientSecret.set('');
+    } finally {
+      this.preparandoCobro.set(false);
+    }
   }
 
   /**

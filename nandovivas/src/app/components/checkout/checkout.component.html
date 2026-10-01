@@ -263,7 +263,16 @@
                     }
                   </div>
 
-                  <p class="pendiente-pago">The card form goes here next.</p>
+                  <!-- ETAPA A: solo el enganche con Stripe. El formulario de
+                       tarjeta se monta en la siguiente, dentro de este hueco. -->
+                  @if (preparandoCobro()) {
+                    <p class="pendiente-pago">Preparing secure payment…</p>
+                  } @else if (clientSecret()) {
+                    <p class="pendiente-pago">
+                      Ready to charge · order {{ numeroPedido() }}<br />
+                      The card form goes here next.
+                    </p>
+                  }
                 }
 
                 <!-- La acción vive al final de la sección que cierra. En la
