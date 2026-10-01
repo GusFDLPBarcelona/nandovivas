@@ -68,3 +68,8 @@ export const sendContactEmail = onRequest(
 
 // Cobro con Stripe (ver checkout.ts)
 export { createPaymentIntent } from "./checkout";
+
+// Aviso de Stripe cuando el cobro sale bien: confirma el pedido y descuenta
+// el stock. Es lo único en lo que se puede confiar, porque el navegador puede
+// cerrarse justo después de pagar (ver webhook.ts).
+export { stripeWebhook } from "./webhook";
