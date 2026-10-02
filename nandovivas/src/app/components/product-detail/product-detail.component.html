@@ -1,4 +1,4 @@
-@if (product) {
+@if (product(); as product) {
   <div class="detail-container">
 
     <div class="back-link-wrapper">
@@ -118,7 +118,11 @@
               <span class="qty-value">{{ quantity() }}</span>
               <button class="qty-btn" type="button" (click)="incrementQty()" [disabled]="quantity() >= maxStock() - cartQtyForSelection()">+</button>
             </div>
-            @if (isStockZero()) {
+            @if (retirado()) {
+              <span class="stock-limit-msg">This item is no longer available.</span>
+            } @else if (agotadoEnVisita() && isStockZero()) {
+              <span class="stock-limit-msg">Just sold out.</span>
+            } @else if (isStockZero()) {
               <span class="stock-limit-msg">{{ soldOutText() }}</span>
             } @else if (alreadyAtMax()) {
               <span class="stock-limit-msg">All available stock is in your cart.</span>
