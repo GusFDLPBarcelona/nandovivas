@@ -282,6 +282,26 @@
 
 .toggle-second { margin-top: 6px; }
 
+/* Cabecera de las columnas de variantes. Repite las medidas de .variant-row
+   (flex:1 / 80px / 28px) para que cada titulo caiga sobre su columna. */
+.variant-head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.variant-head span {
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #718096;
+}
+
+.variant-head-label  { flex: 1; }
+.variant-head-stock  { width: 80px; }
+.variant-head-spacer { width: 28px; flex-shrink: 0; }
+
 .variant-row {
   display: flex;
   gap: 6px;
@@ -318,6 +338,18 @@
 }
 
 .variant-stock-input:focus { border-color: #999; }
+
+/* Esta regla existe solo para ganarle a `.field input[type="number"]` (linea 83).
+   Aquella es mas especifica que una sola clase --clase + atributo + elemento--
+   y le estaba imponiendo al campo de stock ancho completo, relleno de 10px y
+   cuerpo de 14: por eso salia mas ancho y mas ALTO que el campo de talla, que
+   se libra porque en el HTML no lleva atributo `type` y la regla no lo alcanza.
+   Anadiendo `input` empatamos en especificidad y decide el orden del archivo. */
+.field input.variant-stock-input {
+  width: 80px;
+  padding: 7px 10px;
+  font-size: 13px;
+}
 
 .variant-remove {
   width: 28px;
