@@ -31,6 +31,14 @@ export const routes: Routes = [
       import('./components/checkout/checkout.component').then((m) => m.CheckoutComponent),
   },
   {
+    // Pedido confirmado. Lleva el id de Firestore, no el numero de pedido: el
+    // numero es correlativo y se adivinaria restando (ver order-confirmation).
+    path: 'order/:id',
+    loadComponent: () =>
+      import('./components/order-confirmation/order-confirmation.component')
+        .then((m) => m.OrderConfirmationComponent),
+  },
+  {
     path: 'work',
     loadComponent: () =>
       import('./components/work/work.component').then((m) => m.WorkComponent),

@@ -15,5 +15,7 @@ export const environment = {
   // fuera de este repositorio.
   stripePublishableKey: "pk_test_518owrQAByb1YD1jM4dufF7D2e464yOfKAL3eakiMaRv9rJ0BO7aTX3QYZzbTcr5QJjaCyzcW3DRWY751gILIiOGH00vYSUjkpk",
   // Función de servidor que calcula el total real y prepara el cobro.
-  createPaymentIntentUrl: "https://europe-west1-nando-vivas.cloudfunctions.net/createPaymentIntent"
+  createPaymentIntentUrl: "https://europe-west1-nando-vivas.cloudfunctions.net/createPaymentIntent",
+  // Lectura del pedido ya cobrado, para la pagina de confirmacion.
+  getOrderUrl: "https://europe-west1-nando-vivas.cloudfunctions.net/getOrder"
 };

@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { debounceTime, map, take } from 'rxjs';
 import { CartService } from '../../services/cart.service';
@@ -498,7 +498,7 @@ export class CheckoutComponent implements OnInit {
    * ahí sí hay salto: por eso se le da una dirección de vuelta.
    */
   confirmando = signal(false);
-  pagado = signal(false);
+  private router = inject(Router);
 
   private async confirmarPago(): Promise<void> {
     if (!this.elements || this.confirmando()) return;
@@ -519,7 +519,10 @@ export class CheckoutComponent implements OnInit {
       ({ error, paymentIntent } = await stripe.confirmPayment({
         elements: this.elements,
         confirmParams: {
-          return_url: `${location.origin}/checkout`,
+          // Vuelta del 3D Secure. Se aterriza en la pagina del pedido y no
+          // aqui: el checkout se reconstruye desde cero en ese viaje, asi que
+          // un acuse guardado en su memoria se habria perdido.
+          return_url: `${location.origin}/order/${this.pedidoId()}`,
           // Obligatorio porque al crear el formulario le dijimos que no pidiera
           // estos datos. Quien renuncia a que Stripe los recoja tiene que
           // dárselos al confirmar, o no sabe a nombre de quién cobra.
@@ -563,12 +566,14 @@ export class CheckoutComponent implements OnInit {
     }
 
     if (paymentIntent?.status === 'succeeded') {
-      this.pagado.set(true);
       // Lo que de verdad confirma el pedido y descuenta el stock es el aviso
       // que Stripe manda al servidor, no esto: el navegador puede cerrarse
-      // justo ahora. Aquí solo se limpia lo que es del navegador.
-      this.cartService.clear();
-      this.limpiarBorrador();
+      // justo ahora.
+      //
+      // El carrito y el borrador NO se vacían aquí sino en la página del
+      // pedido. Es el único sitio por el que se pasa también al volver del
+      // 3D Secure, camino en el que esta función ni llega a ejecutarse.
+      this.router.navigate(['/order', this.pedidoId()]);
     } else {
       // Queda algo pendiente —un banco procesando, por ejemplo—. No se vacía
       // nada todavía.

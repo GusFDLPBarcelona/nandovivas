@@ -1,0 +1,112 @@
+<div class="order-page">
+
+  <!-- Mismo enlace de vuelta que el carrito y la ficha: barra fija arriba a la
+       izquierda. Va fuera del @if para que esté también mientras carga. -->
+  <div class="back-link-wrapper">
+    <a class="back-link" routerLink="/shop" [queryParams]="backQueryParams()">
+      <span aria-hidden="true" class="back-arrow"></span>CONTINUE SHOPPING
+    </a>
+  </div>
+
+  <!-- El pedido va PRIMERO y no en un @else if, porque el alias `; as` solo
+       funciona en un @if de cabeza: en un @else if no se crea la variable. -->
+  @if (pedido(); as p) {
+    <div class="confirmacion">
+
+      @if (esperando()) {
+        <h1 class="titulo">Finishing up your order…</h1>
+        <p class="intro">
+          Your payment went through. We're waiting for the final confirmation —
+          this page will update on its own.
+        </p>
+      } @else {
+        <h1 class="titulo">Thank you, {{ p.cliente.nombre }}</h1>
+        <p class="intro">
+          Your order is confirmed. We've sent the details to
+          <strong>{{ p.cliente.email }}</strong>.
+        </p>
+      }
+
+      <p class="guardalo">Bookmark this page to check your order later.</p>
+
+      <p class="numero">Order <strong>{{ p.numero }}</strong></p>
+
+      <!-- ── El recibo ──
+           Las tres partes van dentro de un mismo recuadro porque son una sola
+           cosa: qué llevas, cuánto cuesta y adónde va. -->
+      <div class="recibo">
+
+        <section class="recibo-parte">
+          <h2 class="bloque-titulo">Items</h2>
+          @for (linea of p.lineas; track linea.nombre + linea.size + linea.color) {
+            <div class="linea">
+              <div class="linea-info">
+                <span class="linea-nombre">{{ linea.nombre }}</span>
+                @if (lineaVariante(linea)) {
+                  <span class="linea-variante">{{ lineaVariante(linea) }}</span>
+                }
+              </div>
+              <span class="linea-cantidad">× {{ linea.cantidad }}</span>
+              <span class="linea-importe">€ {{ euros(linea.centimos) }}</span>
+            </div>
+          }
+        </section>
+
+        <section class="recibo-parte">
+          <div class="total-fila">
+            <span>Subtotal</span>
+            <span>€ {{ euros(p.totales.subtotalCentimos) }}</span>
+          </div>
+          <div class="total-fila">
+            <span>Shipping</span>
+            @if (p.envio.gratis) {
+              <span>Free</span>
+            } @else {
+              <span>€ {{ euros(p.totales.envioCentimos) }}</span>
+            }
+          </div>
+          <div class="total-fila total-final">
+            <span>Total</span>
+            <span>€ {{ euros(p.totales.totalCentimos) }}</span>
+          </div>
+        </section>
+
+        <!-- Se le enseña al cliente su propia dirección para que detecte un
+             error mientras todavía hay tiempo de avisarnos. -->
+        <section class="recibo-parte">
+          <h2 class="bloque-titulo">Shipping to</h2>
+          <p class="direccion">
+            {{ p.cliente.nombre }}<br />
+            {{ calle() }}<br />
+            {{ p.direccion.codigoPostal }} {{ p.direccion.ciudad }}<br />
+            {{ p.direccion.pais }}
+          </p>
+          <p class="metodo">{{ metodoEnvio() }}</p>
+          @if (p.seguimiento) {
+            <p class="seguimiento">Tracking: <strong>{{ p.seguimiento }}</strong></p>
+          }
+        </section>
+
+      </div>
+
+      <section class="siguiente">
+        <h2 class="siguiente-titulo">What happens next</h2>
+        <ol class="pasos">
+          <li>Nando prepares your parcel by hand.</li>
+          <li>We'll let you know when your parcel is on its way.</li>
+          <li>Anything to tell us? Just reply to the confirmation email.</li>
+        </ol>
+      </section>
+
+    </div>
+  } @else if (cargando()) {
+    <div class="estado">
+      <p class="estado-texto">Loading your order…</p>
+    </div>
+  } @else {
+    <div class="estado">
+      <p class="estado-texto">{{ error() }}</p>
+    </div>
+  }
+
+</div>

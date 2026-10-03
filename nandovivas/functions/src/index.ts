@@ -73,3 +73,7 @@ export { createPaymentIntent } from "./checkout";
 // el stock. Es lo único en lo que se puede confiar, porque el navegador puede
 // cerrarse justo después de pagar (ver webhook.ts).
 export { stripeWebhook } from "./webhook";
+
+// Lectura del pedido para la pagina de confirmacion. No lee Firestore el
+// navegador: aqui se decide que campos salen (ver order.ts).
+export { getOrder } from "./order";

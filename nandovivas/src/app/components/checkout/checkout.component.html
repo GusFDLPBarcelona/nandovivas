@@ -12,16 +12,7 @@
        propia dirección, es la pieza siguiente — y hace falta de verdad porque
        las tarjetas que piden 3D Secure vuelven del banco a una dirección, no a
        un estado guardado en memoria. -->
-  @if (pagado()) {
-    <div class="pagado">
-      <h2 class="pagado-titulo">Thank you — your order is confirmed</h2>
-      <p class="pagado-texto">
-        Order <strong>{{ numeroPedido() }}</strong>. We've sent a receipt to your email,
-        and you'll hear from us again when the parcel ships.
-      </p>
-      <a class="pagado-enlace" routerLink="/shop">Continue shopping</a>
-    </div>
-  } @else if (!cartService.itemCount()) {
+  @if (!cartService.itemCount()) {
     <p class="vacio">
       Your cart is empty. <a routerLink="/shop">Continue shopping</a>.
     </p>
