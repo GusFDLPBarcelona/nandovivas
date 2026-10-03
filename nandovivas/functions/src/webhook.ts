@@ -3,6 +3,7 @@ import { defineSecret } from "firebase-functions/params";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import Stripe from "stripe";
+import { enviarConfirmacion } from "./email";
 
 /**
  * Aviso de Stripe cuando un cobro sale bien.
@@ -26,6 +27,12 @@ const claveStripe = defineSecret("STRIPE_SECRET_KEY");
 /** El secreto de firma lo da Stripe al crear el endpoint. Es distinto de la
  *  clave secreta de la cuenta y sirve solo para verificar estos avisos. */
 const secretoWebhook = defineSecret("STRIPE_WEBHOOK_SECRET");
+
+/** Cuenta desde la que sale la confirmacion: info@nandovivas.com, la misma que
+ *  ya usa el formulario de contacto. Al salir de ahi, responder al correo va
+ *  directamente a Nando sin necesidad de Reply-To. */
+const usuarioCorreo = defineSecret("GMAIL_USER");
+const claveCorreo = defineSecret("GMAIL_APP_PASSWORD");
 
 let firestore: FirebaseFirestore.Firestore | null = null;
 function db(): FirebaseFirestore.Firestore {
@@ -95,7 +102,7 @@ function descontarStock(
 export const stripeWebhook = onRequest(
   {
     region: "europe-west1",
-    secrets: [claveStripe, secretoWebhook],
+    secrets: [claveStripe, secretoWebhook, usuarioCorreo, claveCorreo],
     invoker: "public",
   },
   async (req, res) => {
@@ -142,7 +149,28 @@ export const stripeWebhook = onRequest(
     }
 
     try {
-      await confirmarPedido(orderId, intento.id);
+      // Devuelve el pedido solo si ESTA llamada fue la que lo confirmo. En los
+      // reintentos de Stripe devuelve null, y asi el correo sale una sola vez.
+      const pedido = await confirmarPedido(orderId, intento.id);
+
+      if (pedido) {
+        // Se espera al envio ANTES de responder: lo que queda pendiente despues
+        // de res.send() en Cloud Functions puede no llegar a ejecutarse nunca.
+        const enviado = await enviarConfirmacion(
+          usuarioCorreo.value(),
+          claveCorreo.value(),
+          String(pedido.cliente?.email ?? ""),
+          orderId,
+          pedido,
+        );
+        // Queda anotado para que Nando pueda ver desde el admin a quien no le
+        // llego el correo. Si esta anotacion falla no se corta nada: el pedido
+        // ya esta cobrado y confirmado, que es lo que importa.
+        await db().collection("orders").doc(orderId)
+          .update({ emailEnviado: enviado })
+          .catch((e) => console.error("No se pudo anotar emailEnviado", orderId, e));
+      }
+
       res.status(200).json({ recibido: true });
     } catch (error) {
       // Aquí sí conviene fallar: si Firestore no respondió, el pedido se quedó
@@ -160,10 +188,14 @@ export const stripeWebhook = onRequest(
  * entre sí: si se descontara el stock y fallara el marcado, un reintento de
  * Stripe volvería a descontar.
  */
-async function confirmarPedido(orderId: string, paymentIntentId: string): Promise<void> {
+async function confirmarPedido(orderId: string, paymentIntentId: string): Promise<any | null> {
   const pedidoRef = db().collection("orders").doc(orderId);
+  let confirmado: any | null = null;
 
   await db().runTransaction(async (tx) => {
+    // Firestore puede reintentar la transaccion entera si hay conflicto, asi
+    // que se parte de cero en cada vuelta y no de lo que dejo la anterior.
+    confirmado = null;
     const pedidoSnap = await tx.get(pedidoRef);
     if (!pedidoSnap.exists) {
       console.error("El pedido no existe:", orderId);
@@ -206,5 +238,9 @@ async function confirmarPedido(orderId: string, paymentIntentId: string): Promis
       stockDescontado: true,
       "stripe.paymentIntentId": paymentIntentId,
     });
+
+    confirmado = pedido;
   });
+
+  return confirmado;
 }
