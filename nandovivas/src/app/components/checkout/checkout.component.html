@@ -290,7 +290,9 @@
                      sin decir por qué frustra, y al pulsarlo se revelan los
                      errores. La excepción es mientras se está cobrando, donde
                      un segundo clic sería un segundo cargo. -->
-                <button type="submit" class="btn-pagar" [disabled]="confirmando()">
+                <button type="submit" class="btn-pagar"
+                        [class.btn-paso]="s.id !== 'pago'"
+                        [disabled]="confirmando()">
                   @if (s.id === 'contacto') { Continue to shipping }
                   @else if (s.id === 'envio') { Continue to payment }
                   @else if (confirmando()) { Processing… }

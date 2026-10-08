@@ -588,18 +588,34 @@
     display: none;
   }
 
+  /* minmax(0, 1fr) y no 1fr a secas: `1fr` equivale a `minmax(auto, 1fr)`, y
+     ese `auto` impide que la columna encoja por debajo de lo que mide su
+     contenido. La tira de miniaturas --5 x 68px mas huecos y margenes, unos
+     402px-- ensanchaba la columna por encima del ancho de pantalla, y todo lo
+     que se estira dentro heredaba ese ancho: por eso los botones y la fila de
+     cantidad perdian el margen derecho y la foto salia descentrada (estaba
+     centrada, pero en 402px en vez de en los 390 visibles). */
   .product-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
 
   .images-col {
     flex-direction: column;
     gap: 8px;
+    /* El equivalente en ancho del `min-height: 0` que ya tenia: sin esto, un
+       hijo de grid tampoco encoge por debajo de su contenido. */
+    min-width: 0;
+    /* El MISMO margen lateral que `.info-col`. Hasta ahora la columna de texto
+       se ponia el suyo y la de imagenes no, asi que la foto iba de borde a
+       borde mientras el nombre y los botones si respiraban. */
+    padding: 0 15px;
   }
 
+  /* Sin relleno propio: ahora lo pone la columna. Si lo mantuviera, las
+     miniaturas quedarian a 30px mientras el resto esta a 15. */
   .thumbnails {
-    padding: 0 15px;
+    padding: 0;
   }
 
   .thumb {
@@ -623,4 +639,18 @@
   .actions {
     flex-direction: column;
   }
+
+  /* 28px es la mitad de lo que piden las guias tactiles (44px en iOS, 48 en
+     Android), y el + y el - estan pegados: es facil darle al que no es.
+     El numero sube con ellos para que no quede diminuto al lado. */
+  .qty-btn {
+    width: 45px;
+    height: 45px;
+    font-size: 20px;
+  }
+
+  .qty-value {
+    font-size: 16px;
+  }
+
 }

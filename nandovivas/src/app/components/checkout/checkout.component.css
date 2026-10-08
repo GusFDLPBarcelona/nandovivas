@@ -748,6 +748,25 @@
   cursor: not-allowed;
 }
 
+/* Los pasos intermedios NO son la accion principal del checkout: la unica que
+   lo es --y la unica que cobra-- es la ultima. Si los tres se pintan igual, el
+   negro deja de significar nada y cuando llega el boton que cobra ya no
+   destaca. El borde es el mismo estilo que usa "Buy now" en la ficha, asi que
+   no introduce ninguna forma nueva en el sitio. */
+.btn-pagar.btn-paso {
+  background-color: transparent;
+  color: var(--font-color-black);
+  border: 1px solid var(--font-color-black);
+}
+
+@media (hover: hover) {
+  .btn-pagar.btn-paso:hover:not(:disabled) {
+    background-color: var(--font-color-black);
+    color: #fff;
+    opacity: 1;
+  }
+}
+
 /* ── Carrito vacío ── */
 .vacio {
   max-width: 1100px;
@@ -805,9 +824,23 @@
     padding-inline: 60px;
   }
 
+  /* minmax(0, 1fr) y no `1fr`: `1fr` equivale a `minmax(auto, 1fr)`, y ese
+     `auto` impide que la columna encoja por debajo de lo que mide su contenido.
+     Con el resumen de la seccion completada --una direccion larga en una sola
+     linea-- y el formulario de Stripe dentro, la columna se ensanchaba por
+     encima del ancho de pantalla y arrastraba a todo lo demas: los importes del
+     pedido quedaban fuera de la vista y los campos de tarjeta se cortaban.
+
+     El `min-width: 0` de los hijos es la otra mitad: una pista de rejilla puede
+     medir lo que toca y aun asi el elemento de dentro negarse a encoger. */
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 32px;
+  }
+
+  .datos,
+  .columna-resumen {
+    min-width: 0;
   }
 }
 

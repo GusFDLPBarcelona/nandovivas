@@ -224,10 +224,24 @@
     background-color: var(--background-color);
     height: 50px;
     align-items: center;
-    gap: 4px;
+    /* `safe center` y no `center` a secas: centra mientras quepan, pero si la
+       lista crece y desborda vuelve a la izquierda. Con `center` normal, al
+       desbordar los primeros se salen por la izquierda y NO hay forma de
+       desplazarse hasta ellos: «All» quedaria inalcanzable. */
+    justify-content: safe center;
+    gap: 10px;
   }
   .filters-pills::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Los botones heredaban la escala de escritorio --14px en negrita con 12px
+     de relleno-- y entre los cuatro ocupaban casi los 390px de pantalla, de
+     borde a borde. Bajados de escala dejan de competir con los nombres de
+     producto y la fila recupera margenes, sin anadir lineas ni cajas. */
+  .filter-link {
+    font-size: 12px;
+    padding: 6px 8px;
   }
 
   /* Grid empieza bajo navbar + pills */
