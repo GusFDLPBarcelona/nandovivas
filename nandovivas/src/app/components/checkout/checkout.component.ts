@@ -214,6 +214,45 @@ export class CheckoutComponent implements OnInit {
     this.paso.set(id);
     this.intentoContinuar.set(false);
     if (id === 'pago') this.prepararCobro();
+    this.subirAlAcordeon();
+  }
+
+  /**
+   * Lleva la vista al principio del acordeon al abrir un paso.
+   *
+   * Sin esto el scroll se queda donde estaba, y como la seccion del envio es
+   * larga --campos, metodos y la etiqueta-- al pulsar continuar estas muy
+   * abajo: el paso siguiente se despliega desde ahi y las secciones ya
+   * completadas quedan por encima de la pantalla. Justo cuando mas falta
+   * hacen, porque son las que llevan los datos del cliente y su boton de
+   * editar, y son la unica defensa contra un autorrellenado que haya metido
+   * una ciudad que no toca.
+   *
+   * El hueco que deja la barra fija lo resuelve `scroll-margin-top` en el CSS,
+   * no un calculo aqui: asi el numero vive junto a la barra que lo causa.
+   */
+  private subirAlAcordeon(): void {
+    // Doble requestAnimationFrame y no queueMicrotask: al cambiar de paso la
+    // seccion anterior se pliega --el envio pierde unos 700px de alto-- y la
+    // nueva se despliega. Un microtask se ejecuta ANTES de que el navegador
+    // haya recalculado nada, asi que el desplazamiento se calculaba contra una
+    // pagina que ya no existia y aterrizaba a media etiqueta.
+    //
+    // El primer fotograma deja que Angular aplique los cambios; el segundo,
+    // que el navegador los mida. Es el mismo patron que arreglo el carrusel.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        // 'auto' y no 'smooth': el desplazamiento suave tarda unas cuatro
+        // decimas, y en ese rato el iframe de Stripe termina de cargar y le
+        // cambia la altura a la pagina. El navegador acababa el viaje en el
+        // punto que calculo al empezar, que para entonces ya no era el bueno.
+        // Al titulo y no a la primera seccion: asi el margen reservado solo
+        // tiene que despejar la barra fija, sin tener que adivinar ademas lo
+        // que mide el titulo. Si cambia su tamano, esto sigue funcionando.
+        document.querySelector('.page-title')
+          ?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      });
+    });
   }
 
   // ── El cobro ────────────────────────────────────────────────────────────

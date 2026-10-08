@@ -136,6 +136,13 @@
   border-top: 1px solid rgba(0, 0, 0, 0.15);
 }
 
+/* El hueco que debe quedar libre cuando el codigo lleva el titulo a la vista
+   al cambiar de paso: si no, la barra fija del enlace de vuelta lo taparia.
+   El numero vive aqui, junto a la barra que lo causa, y no en el TypeScript. */
+.page-title {
+  scroll-margin-top: 150px;
+}
+
 .seccion:last-of-type {
   border-bottom: 1px solid rgba(0, 0, 0, 0.15);
 }
@@ -187,7 +194,7 @@
   color: var(--font-color-black);
   text-decoration: underline;
   cursor: pointer;
-  opacity: 0.75;
+  opacity: 1;
 }
 
 @media (hover: hover) {
@@ -295,7 +302,10 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   text-decoration: underline;
-  opacity: 0.6;
+  /* A negro pleno, no atenuado: es la unica salida para corregir un dato ya
+     introducido, y tiene que encontrarse sin buscarlo. Subrayado y no boton:
+     un boton competiria con el que cobra, y acabamos de ganar esa jerarquia. */
+  opacity: 1;
 }
 
 @media (hover: hover) {
@@ -851,6 +861,11 @@
 
   .campos {
     grid-template-columns: 1fr;
+  }
+
+  /* La barra crece en movil, y el hueco del desplazamiento con ella. */
+  .page-title {
+    scroll-margin-top: 170px;
   }
 
   .back-link-wrapper {
