@@ -241,17 +241,19 @@
                        doscientos países, sin depender de nadie. -->
                   <div class="etiqueta">
                     <p class="etiqueta-titulo">
-                      <span>
-                        Shipping to
-                        <!-- Explica por qué mirar, en vez de mandar mirar. Decir
-                             que esto es lo que acaba impreso hace que se lea
-                             solo; un "revisa tus datos" en imperativo, justo
-                             antes de pagar, solo pone nervioso. -->
-                        <span class="etiqueta-pista">check it &mdash; this is what goes on the parcel</span>
-                      </span>
+                      <span class="etiqueta-titulo-texto">Shipping to</span>
                       <button type="button" class="etiqueta-editar"
                               (click)="irAPaso('envio')">Edit</button>
                     </p>
+
+                    <!-- Manda mirar Y explica por qué. La versión anterior solo
+                         explicaba --"this is what goes on the parcel"-- por no
+                         poner nervioso a nadie justo antes de cobrar, pero iba
+                         al final de la línea del título, en minúscula y al 51%
+                         de opacidad (las opacidades anidadas se multiplican).
+                         No se leía: en las pruebas paso inadvertida una ciudad
+                         que no correspondía al código postal. -->
+                    <p class="etiqueta-pista">Check this &mdash; it's what we'll print on the label</p>
 
                     <address class="etiqueta-cuerpo">
                       @for (linea of etiquetaEnvio(); track $index) {
