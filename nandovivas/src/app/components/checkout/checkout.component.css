@@ -163,11 +163,7 @@
 }
 
 .etiqueta-titulo {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 0 4px;
+  margin: 0 0 2px;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -184,9 +180,9 @@
 /* En minúsculas y sin espaciado de letras: se distingue del título de un
    vistazo y no compite con él. Mismo tono que las pistas del formulario. */
 .etiqueta-pista {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.5;
   opacity: 0.75;
 }
 
@@ -195,7 +191,8 @@
   background: none;
   padding: 0;
   font-family: inherit;
-  font-size: 11px;
+  /* Hereda el cuerpo de la frase: va dentro de ella, no al lado. */
+  font-size: inherit;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--font-color-black);

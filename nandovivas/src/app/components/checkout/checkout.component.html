@@ -240,20 +240,31 @@
                        reconoce sus propios errores. Y funciona en los
                        doscientos países, sin depender de nadie. -->
                   <div class="etiqueta">
-                    <p class="etiqueta-titulo">
-                      <span class="etiqueta-titulo-texto">Shipping to</span>
+                    <!-- El aviso va PRIMERO y hace de título. Antes el cliente
+                         pasaba por tres cambios de registro seguidos: leer un
+                         rótulo, cambiar el chip para entender un aviso, y
+                         cambiarlo otra vez para revisar. Ahora el aviso abre, y
+                         "Shipping to" baja a rotular la dirección, que es lo
+                         que de verdad rotula.
+
+                         El botón de editar va DENTRO de la frase, enlazado con
+                         un "or": suelto en la esquina quedaba colgado, como si
+                         no tuviera que ver con lo que se acaba de pedir.
+
+                         Y manda mirar explicando por qué. La versión anterior
+                         solo explicaba, por no poner nervioso a nadie justo
+                         antes de cobrar; es razonable, pero los hechos lo
+                         desmintieron: paso inadvertida una ciudad que no
+                         correspondía al código postal. -->
+                    <p class="etiqueta-pista">
+                      Check this, it's what we'll print on the label &mdash; or
                       <button type="button" class="etiqueta-editar"
                               (click)="irAPaso('envio')">Edit</button>
                     </p>
 
-                    <!-- Manda mirar Y explica por qué. La versión anterior solo
-                         explicaba --"this is what goes on the parcel"-- por no
-                         poner nervioso a nadie justo antes de cobrar, pero iba
-                         al final de la línea del título, en minúscula y al 51%
-                         de opacidad (las opacidades anidadas se multiplican).
-                         No se leía: en las pruebas paso inadvertida una ciudad
-                         que no correspondía al código postal. -->
-                    <p class="etiqueta-pista">Check this &mdash; it's what we'll print on the label</p>
+                    <p class="etiqueta-titulo">
+                      <span class="etiqueta-titulo-texto">Shipping to</span>
+                    </p>
 
                     <address class="etiqueta-cuerpo">
                       @for (linea of etiquetaEnvio(); track $index) {
