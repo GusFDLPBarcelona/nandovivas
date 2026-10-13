@@ -129,6 +129,25 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
     return this.maxStock() > 0 && !this.alreadyAtMax();
   });
 
+  /**
+   * Buy now NO comparte interruptor con Add to Cart, porque no son la misma
+   * intencion.
+   *
+   * «Add to Cart» significa «anade mas», y se apaga con razon cuando ya tienes
+   * todo el stock disponible. «Buy now» significa «llevame a pagar esto» — y eso
+   * sigue teniendo sentido justo cuando ya lo tienes todo en el carrito. Al
+   * compartir condicion, el cliente que mas cerca estaba de comprar se quedaba
+   * sin salida: ambos botones apagados y solo un enlace pequeno para avanzar.
+   */
+  buyNowEnabled = computed((): boolean => {
+    const p = this.product();
+    if (!p) return false;
+    if (this.retirado()) return false;
+    if (this.addToCartEnabled()) return true;
+    // No queda nada que anadir, pero ya lo tiene: el boton sigue sirviendo.
+    return this.cartQtyForSelection() > 0;
+  });
+
   canAddToCart = computed((): boolean => {
     const p = this.product();
     if (!p) return false;
@@ -354,7 +373,13 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
       this.showSizeError.set(true);
       return;
     }
-    if (!this.canAddToCart()) return;
+
+    // Si no cabe nada mas pero ya lo tiene en el carrito, la intencion no
+    // cambia: quiere pagar. Se le lleva al carrito sin anadir nada.
+    if (!this.canAddToCart()) {
+      if (this.cartQtyForSelection() > 0) this.router.navigate(['/cart']);
+      return;
+    }
 
     const col = p.hasColors ? p.colors?.find(c => c.name === this.selectedColor()) : undefined;
 
