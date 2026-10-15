@@ -80,11 +80,18 @@ export class CheckoutComponent implements OnInit {
    * recargar volvería a aparecer marcada — exactamente lo contrario de lo que
    * el cliente acaba de pedir.
    *
-   * Marcada por defecto: el comportamiento sin tocar nada es el que se decidió,
-   * que al volver siga estando la dirección. Quien esté en un ordenador
-   * prestado la desmarca y se lleva sus datos consigo.
+   * DESMARCADA por defecto, y esto no es una preferencia de diseño.
+   *
+   * Guardar el nombre, el correo, la dirección y el teléfono en el navegador
+   * del cliente exige su consentimiento, y el consentimiento tiene que ser una
+   * acción afirmativa suya: una casilla que ya viene marcada no lo es. Antes
+   * arrancaba en `true` y solo se apagaba si el cliente decía expresamente que
+   * no, que es exactamente al revés de como debe ser.
+   *
+   * Coste asumido: casi nadie la marcará, y la comodidad de no reescribir la
+   * dirección la disfrutará mucha menos gente. Es el precio correcto.
    */
-  recordarDatos = signal(true);
+  recordarDatos = signal(false);
   private readonly CLAVE_RECORDAR = 'nv_checkout_recordar';
 
   /**
@@ -746,13 +753,15 @@ export class CheckoutComponent implements OnInit {
 
   private recuperarBorrador(): void {
     try {
-      // La preferencia primero: si el cliente dijo que no en su visita anterior,
-      // no debería encontrarse nada recuperado ahora.
+      // La preferencia primero, y en positivo: solo se recupera nada si el
+      // cliente marcó la casilla expresamente en una visita anterior. Si no hay
+      // preferencia guardada, no la hubo: no se restaura nada.
       const recordar = localStorage.getItem(this.CLAVE_RECORDAR);
-      if (recordar === 'no') {
+      if (recordar !== 'si') {
         this.recordarDatos.set(false);
         return;
       }
+      this.recordarDatos.set(true);
 
       const guardado = localStorage.getItem(this.CLAVE_BORRADOR);
       if (!guardado) return;
