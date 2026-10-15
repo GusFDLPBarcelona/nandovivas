@@ -39,6 +39,13 @@ export const routes: Routes = [
         .then((m) => m.OrderConfirmationComponent),
   },
   {
+    // Una sola ruta para los cinco documentos legales: el `slug` decide cual se
+    // muestra, y el contenido vive en Firestore (ver legal.component.ts).
+    path: 'legal/:slug',
+    loadComponent: () =>
+      import('./components/legal/legal.component').then((m) => m.LegalComponent),
+  },
+  {
     path: 'work',
     loadComponent: () =>
       import('./components/work/work.component').then((m) => m.WorkComponent),

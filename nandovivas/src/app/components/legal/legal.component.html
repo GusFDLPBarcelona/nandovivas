@@ -1,0 +1,36 @@
+<div class="legal-page">
+
+  <!-- Misma barra de vuelta que el carrito, la ficha y la confirmación. Va
+       fuera del @if para que esté también mientras carga. -->
+  <div class="back-link-wrapper">
+    <a class="back-link" routerLink="/shop">
+      <span aria-hidden="true" class="back-arrow"></span>SHOP
+    </a>
+  </div>
+
+  @if (documento(); as d) {
+    <article class="legal">
+      <h1 class="legal-titulo">{{ d.titulo }}</h1>
+
+      <!-- El Markdown ya convertido. El conversor escapa el HTML de entrada y
+           Angular sanea además lo que se pinta aquí: dos barreras, no una. -->
+      <!-- El clic se escucha en el contenedor: lo que se pinta con innerHTML
+           no puede llevar enlaces de eventos de Angular. -->
+      <div class="legal-cuerpo" [innerHTML]="cuerpoHtml()" (click)="copiarSiEsCorreo($event)"></div>
+
+      @if (actualizado()) {
+        <p class="legal-fecha">Last updated: {{ actualizado() }}</p>
+      }
+    </article>
+  } @else if (cargando()) {
+    <div class="estado">
+      <p class="estado-texto">Loading…</p>
+    </div>
+  } @else {
+    <div class="estado">
+      <p class="estado-texto">We couldn't find that page.</p>
+      <a routerLink="/shop" class="estado-enlace">Back to shop</a>
+    </div>
+  }
+
+</div>
