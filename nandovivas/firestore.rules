@@ -1,0 +1,65 @@
+// Reglas de seguridad de Firestore — NandoVivas
+//
+// Antes vivían solo dentro de la consola de Firebase: sin historial, sin forma
+// de revisarlas y sin nada a lo que volver si alguien las rompía. Aquí sí.
+//
+// ── Cómo se leen ──
+//
+// En Firestore no existe el "denegar": solo existe `allow`, y el acceso se
+// concede si ALGUNA regla dice que sí. Lo que protege todo lo demás es el valor
+// por defecto, que es denegar. Por eso una colección que no aparezca en este
+// archivo está cerrada, y por eso un bloque `allow read: if false` no serviría
+// de nada: no quita permisos, simplemente no los da.
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Contenido público de la web ──
+    // Lo lee cualquiera porque es lo que la web enseña. Lo escribe Haupstadt,
+    // el panel de Nando, que entra con sesión iniciada.
+
+    match /gallery/{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    match /projects/{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    match /products/{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    match /settings/{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // ── Textos legales ──
+    // Públicos por definición: un aviso legal que no se puede leer no sirve de
+    // nada.
+    //
+    // Va en `{documentoId}` y no en `{document=**}` a propósito, al revés que
+    // las de arriba. El historial de versiones irá en una subcolección, y ahí
+    // hay que decidir a conciencia quién puede leerlo: con `{document=**}` se
+    // volvería público sin que nadie lo hubiera decidido.
+    match /legal/{documentoId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // ── `orders` no aparece, y es deliberado ──
+    //
+    // Lleva los datos personales de los clientes y no se toca NUNCA desde un
+    // navegador. El webhook de Stripe los escribe y la función de consulta los
+    // lee, las dos con el SDK de administrador, que no pasa por estas reglas.
+    //
+    // Dejarla fuera de este archivo es lo que la mantiene fuera del alcance del
+    // navegador. No añadir una regla para ella.
+  }
+}
