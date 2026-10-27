@@ -16,28 +16,58 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ── Quién manda ──
+    //
+    // Antes esto decía `request.auth != null`, que significa "cualquiera con la
+    // sesión iniciada" y NO "Nando". Firebase Authentication es una API
+    // pública: con el registro abierto, cualquiera podía crearse una cuenta sin
+    // pasar por ninguna pantalla de la web --que ni siquiera tiene formulario
+    // de registro-- y a partir de ahí reescribir los precios de la tienda.
+    //
+    // El registro de cuentas nuevas está cerrado en la consola, así que la
+    // puerta ya está echada. Esto es la segunda vuelta de llave, para el día
+    // que alguien lo reabra dentro de dos años sin recordar que esto dependía
+    // de ello.
+    //
+    // Se comprueba contra una colección y no contra una lista de UIDs escrita
+    // aquí a propósito: dar o quitar acceso es crear o borrar un documento,
+    // sin desplegar reglas ni tocar código.
+    function esAdmin() {
+      return request.auth != null &&
+             exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Cada administrador puede comprobar SU propio documento --el guard de
+    // Haupstadt lo necesita para decidir si deja pasar-- y nadie puede listar
+    // la colección entera ni añadirse a ella. Las altas se hacen desde la
+    // consola, a mano.
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
     // ── Contenido público de la web ──
     // Lo lee cualquiera porque es lo que la web enseña. Lo escribe Haupstadt,
-    // el panel de Nando, que entra con sesión iniciada.
+    // el panel de Nando.
 
     match /gallery/{document=**} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if esAdmin();
     }
 
     match /projects/{document=**} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if esAdmin();
     }
 
     match /products/{document=**} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if esAdmin();
     }
 
     match /settings/{document=**} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if esAdmin();
     }
 
     // ── Textos legales ──
@@ -50,7 +80,7 @@ service cloud.firestore {
     // volvería público sin que nadie lo hubiera decidido.
     match /legal/{documentoId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if esAdmin();
     }
 
     // ── `orders` no aparece, y es deliberado ──
