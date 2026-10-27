@@ -44,6 +44,12 @@ export const haupstadtRoutes: Routes = [
         loadComponent: () => import('./components/shipping-settings/shipping-settings.component').then(m => m.ShippingSettingsComponent)
       },
       {
+        // Los cinco textos legales. El contenido vive en Firestore, igual que
+        // el catálogo, para que Nando los mantenga sin pedir un despliegue.
+        path: 'legal',
+        loadComponent: () => import('./components/legal-admin/legal-admin.component').then(m => m.LegalAdminComponent)
+      },
+      {
         path: 'shop',
         loadComponent: () => import('./components/shop-list/shop-list.component').then(m => m.ShopListComponent)
       },

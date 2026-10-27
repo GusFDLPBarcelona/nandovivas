@@ -1,0 +1,214 @@
+<div class="page">
+
+  <div class="topbar">
+    <div class="topbar-title">Textos legales</div>
+    <!-- La miga es la salida del editor: no hace falta un botón aparte si lo
+         que ya está en pantalla puede hacer el trabajo. -->
+    <div class="topbar-breadcrumb">
+      <a class="miga" routerLink="/haupstadt">Inicio</a> ›
+      @if (editando(); as d) {
+        <button type="button" class="miga miga-boton" (click)="intentarSalir()">Textos legales</button>
+        › <span class="miga-actual">{{ d.titulo || d.id }}</span>
+      } @else {
+        Textos legales
+      }
+    </div>
+  </div>
+
+  @if (mensaje()) {
+    <p class="alerta alerta-ok">{{ mensaje() }}</p>
+  }
+  @if (error()) {
+    <p class="alerta alerta-error">{{ error() }}</p>
+  }
+
+  <!-- ══ Lista ══ -->
+  @if (!editando()) {
+
+    <p class="intro">
+      Las condiciones, la privacidad, las cookies, el aviso legal y las
+      devoluciones. Lo que se guarde aquí sale publicado en la web al momento,
+      sin esperar a nadie.
+    </p>
+
+    @if (cargando()) {
+      <p class="estado">Cargando…</p>
+    } @else if (documentos().length === 0) {
+      <p class="estado">
+        Todavía no hay ningún documento. Se crean desde la consola de Firebase,
+        en la colección <code>legal</code>.
+      </p>
+    } @else {
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th class="col-orden">Orden</th>
+            <th class="col-nombre">Documento</th>
+            <th class="col-estado">Estado</th>
+            <th class="col-fecha">Última edición</th>
+            <th class="col-acciones"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of documentos(); track d.id) {
+            <tr>
+              <td class="col-orden">{{ d.orden }}</td>
+              <td class="col-nombre">
+                {{ d.titulo || '(sin título)' }}
+                <span class="ruta">/legal/{{ d.id }}</span>
+              </td>
+              <td class="col-estado">
+                @if (d.activo) {
+                  <span class="pastilla pastilla-si">Publicado</span>
+                } @else {
+                  <span class="pastilla pastilla-no">Oculto</span>
+                }
+              </td>
+              <td class="col-fecha">{{ fecha(d.actualizado) }}</td>
+              <td class="col-acciones">
+                <button type="button" class="btn-editar" (click)="editar(d)">Editar</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+
+  <!-- ══ Editor ══ -->
+  @if (editando(); as d) {
+    <div class="editor">
+
+      <div class="editor-cabecera">
+        <h2 class="editor-titulo">{{ d.titulo || '(sin título)' }}</h2>
+        <span class="ruta">nandovivas.com/legal/{{ d.id }}</span>
+      </div>
+
+      <div class="campo">
+        <label [attr.for]="'titulo'">Título</label>
+        <input id="titulo" type="text" [(ngModel)]="d.titulo" (ngModelChange)="tocado()" />
+        <p class="pista">Es el titular grande de la página y el enlace del pie.</p>
+      </div>
+
+      <div class="fila">
+        <div class="campo campo-corto">
+          <label for="orden">Orden en el pie</label>
+          <input id="orden" type="number" min="1" [(ngModel)]="d.orden" (ngModelChange)="tocado()" />
+        </div>
+
+        <div class="campo campo-casilla">
+          <label>
+            <input type="checkbox" [(ngModel)]="d.activo" (ngModelChange)="tocado()" />
+            Publicado
+          </label>
+          <p class="pista">
+            Si se desmarca, la página deja de existir para quien la visite: ni
+            sale en el pie ni se abre escribiendo la dirección.
+          </p>
+        </div>
+      </div>
+
+      <div class="campo">
+        <div class="campo-cabecera">
+          <label for="cuerpo">Texto</label>
+          <button type="button" class="enlace" (click)="vistaPrevia.set(!vistaPrevia())">
+            {{ vistaPrevia() ? 'Volver a editar' : 'Ver cómo queda' }}
+          </button>
+        </div>
+
+        @if (!vistaPrevia()) {
+          <textarea id="cuerpo" rows="22" [(ngModel)]="d.cuerpo" (ngModelChange)="tocado()"></textarea>
+          <p class="pista">
+            <strong>## Título de sección</strong> · <strong>### Subtítulo</strong> ·
+            <strong>- punto de lista</strong> ·
+            <strong>**negrita**</strong> · <strong>*cursiva*</strong> ·
+            <strong>[texto](https://…)</strong>.
+            Un correo escrito tal cual se vuelve pulsable para copiarlo.
+            Las líneas en blanco separan párrafos.
+          </p>
+        } @else {
+          <!-- Se pinta con el MISMO conversor que la tienda: esto es
+               exactamente lo que verá un cliente, no una aproximación. -->
+          <div class="previa" [innerHTML]="previaHtml()"></div>
+        }
+      </div>
+
+      <div class="acciones">
+        <button type="button" class="btn-guardar"
+                [disabled]="guardando() || !hayCambios()"
+                (click)="guardar()">
+          {{ guardando() ? 'Guardando…' : 'Guardar' }}
+        </button>
+        <!-- «Volver a la lista» y no «Cancelar»: el mismo patrón que el editor
+             de Envíos. «Cancelar» suena a destruir, y quien acaba de guardar y
+             solo quiere salir no se atreve a pulsarlo. Si hay cambios sin
+             guardar, pregunta antes. -->
+        <button type="button" class="btn-volver" [disabled]="guardando()" (click)="intentarSalir()">
+          ← Volver a la lista
+        </button>
+        <button type="button" class="btn-historial" (click)="verHistorial()">
+          {{ historial() ? 'Ocultar versiones anteriores' : 'Ver versiones anteriores' }}
+        </button>
+      </div>
+
+      @if (confirmandoSalir()) {
+        <p class="alerta alerta-aviso">
+          Has cambiado el texto y no lo has guardado. Si sales ahora se pierde.
+          <button type="button" class="enlace" (click)="cancelar()">Salir sin guardar</button>
+          ·
+          <button type="button" class="enlace" (click)="seguirEditando()">Seguir editando</button>
+        </p>
+      }
+
+      <!-- ── Historial ── -->
+      @if (cargandoHistorial()) {
+        <p class="estado">Buscando versiones…</p>
+      }
+
+      @if (historial(); as versiones) {
+        <div class="historial">
+          <div class="historial-cabecera">
+            <h3>Versiones anteriores</h3>
+            <!-- «Cerrar» a secas no decía QUÉ cerraba: en esta pantalla hay un
+                 editor abierto, un documento abierto y un historial abierto. -->
+            <button type="button" class="enlace" (click)="cerrarHistorial()">Ocultar versiones</button>
+          </div>
+
+          @if (versiones.length === 0) {
+            <p class="estado">
+              Este documento no se ha editado nunca desde aquí, así que no hay
+              nada archivado todavía.
+            </p>
+          } @else {
+            <p class="pista">
+              Cada vez que se guarda un cambio de título o de texto, lo anterior
+              queda archivado con su fecha. Sirve para poder demostrar qué decía
+              el documento el día de una venta concreta.
+            </p>
+
+            @for (v of versiones; track v.id) {
+              <details class="version">
+                <!-- La flecha va escrita a mano: al poner `display: flex` en
+                     el summary, el navegador retira la suya y el bloque queda
+                     sin ninguna señal de que se pueda abrir. -->
+                <summary>
+                  <span class="version-izq">
+                    <span class="version-flecha" aria-hidden="true">▸</span>
+                    <strong>{{ v.titulo || '(sin título)' }}</strong>
+                  </span>
+                  <span class="version-der">
+                    <span class="version-fecha">archivada el {{ fecha(v.guardado) }}</span>
+                    <span class="version-accion" aria-hidden="true"></span>
+                  </span>
+                </summary>
+                <pre class="version-texto">{{ v.cuerpo }}</pre>
+              </details>
+            }
+          }
+        </div>
+      }
+
+    </div>
+  }
+
+</div>

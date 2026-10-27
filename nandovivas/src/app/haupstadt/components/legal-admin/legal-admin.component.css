@@ -1,0 +1,545 @@
+/* Textos legales — Haupstadt.
+   Mismo lenguaje que el resto del panel: fondo gris, tarjetas blancas, el rojo
+   #c00 como único acento y tipografía pequeña. Nada de aquí lo ve un cliente. */
+
+.page {
+  padding: 0 0 60px;
+}
+
+/* ── Barra superior, igual que en las demás secciones ── */
+.topbar {
+  background-color: #fff;
+  padding: 11px 24px;
+  border-bottom: 1px solid #e5e5e5;
+  margin-bottom: 16px;
+}
+
+.topbar-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.topbar-breadcrumb {
+  font-size: 12px;
+  color: #555;
+  margin-top: 2px;
+}
+
+.miga {
+  color: #c00;
+  text-decoration: none;
+}
+
+.miga:hover {
+  text-decoration: underline;
+}
+
+/* Un botón vestido de enlace: la acción es salir del editor, no navegar, así
+   que no puede ser un `routerLink` --hay que poder preguntar antes. */
+.miga-boton {
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.miga-actual {
+  color: #555;
+}
+
+.intro,
+.estado {
+  margin: 0 24px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #555;
+  max-width: 70ch;
+}
+
+.alerta {
+  margin: 0 24px 16px;
+  padding: 10px 14px;
+  font-size: 13px;
+  border-radius: 3px;
+}
+
+.alerta-ok {
+  background-color: #eef7ee;
+  border: 1px solid #cbe3cb;
+  color: #2b5e2b;
+}
+
+.alerta-error {
+  background-color: #fdeeee;
+  border: 1px solid #f0cccc;
+  color: #c00;
+}
+
+.alerta-aviso {
+  margin: 18px 0 0;
+  background-color: #fff8e6;
+  border: 1px solid #f0e0b0;
+  color: #7a5c00;
+}
+
+.alerta-aviso .enlace {
+  color: #7a5c00;
+}
+
+/* ── La lista ── */
+.tabla {
+  width: calc(100% - 48px);
+  margin: 0 24px;
+  background-color: #fff;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.tabla th {
+  text-align: left;
+  padding: 7px 14px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #555;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.tabla td {
+  padding: 8px 14px;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: middle;
+}
+
+.col-orden {
+  width: 70px;
+}
+
+.col-estado {
+  width: 130px;
+}
+
+/* En una linea: si la fecha se parte, la fila entera crece al doble. */
+.col-fecha {
+  width: 170px;
+  white-space: nowrap;
+  color: #555;
+}
+
+.col-acciones {
+  width: 100px;
+  text-align: right;
+}
+
+.col-nombre {
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+/* La ruta real debajo del nombre: evita tener que adivinar qué documento es
+   «Condiciones» cuando hay cinco que se parecen. */
+.ruta {
+  display: block;
+  font-weight: 400;
+  font-size: 11px;
+  color: #999;
+  font-family: ui-monospace, "Cascadia Code", "Courier New", monospace;
+  margin-top: 2px;
+}
+
+.pastilla {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 10px;
+}
+
+.pastilla-si {
+  background-color: #eef7ee;
+  color: #2b5e2b;
+}
+
+.pastilla-no {
+  background-color: #f0f0f0;
+  color: #777;
+}
+
+.btn-editar {
+  padding: 5px 12px;
+  font-size: 12px;
+  font-family: inherit;
+  color: #c00;
+  background: none;
+  border: 1px solid #c00;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.btn-editar:hover {
+  background-color: #c00;
+  color: #fff;
+}
+
+/* ── El editor ── */
+.editor {
+  background-color: #fff;
+  margin: 0 24px;
+  padding: 16px 20px;
+  border: 1px solid #e5e5e5;
+}
+
+.editor-cabecera {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.editor-titulo {
+  margin: 0;
+  font-size: 16px;
+  color: #1a1a1a;
+}
+
+.editor-cabecera .ruta {
+  margin-top: 2px;
+}
+
+.campo {
+  margin-bottom: 14px;
+}
+
+.campo-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.campo label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #555;
+}
+
+.campo input[type="text"],
+.campo input[type="number"],
+.campo textarea {
+  width: 100%;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #1a1a1a;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+
+/* El texto legal se escribe en Markdown, donde la alineación de los guiones y
+   las líneas en blanco significan algo. Una tipografía de ancho fijo deja ver
+   esa estructura; una proporcional la disimula. */
+.campo textarea {
+  font-family: ui-monospace, "Cascadia Code", "Courier New", monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.campo input:focus,
+.campo textarea:focus {
+  outline: none;
+  border-color: #c00;
+}
+
+.fila {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.campo-corto {
+  flex: 0 0 140px;
+}
+
+.campo-casilla {
+  flex: 1;
+  padding-top: 18px;
+}
+
+.campo-casilla label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-transform: none;
+  font-size: 13px;
+  color: #1a1a1a;
+  letter-spacing: 0;
+}
+
+.pista {
+  margin: 5px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #777;
+  max-width: 75ch;
+}
+
+/* ── La vista previa ──
+
+   OJO: todo lo que cuelga de `.previa` lleva `:host ::ng-deep` porque lo pinta
+   `[innerHTML]`. Angular solo pone el atributo del encapsulado a los elementos
+   de la PLANTILLA, y estos los crea el navegador en ejecucion: un selector
+   normal no los alcanzaria y la vista previa saldria sin un solo estilo
+   --mintiendo sobre como se ve el documento de verdad, que es justo lo que
+   esta pantalla existe para evitar. El `:host` de delante impide que estas
+   reglas se vuelvan globales y pisen el resto del panel.
+   Tiene el fondo de la tienda, no el del panel: si se pintara sobre blanco, el
+   gris de Nando no se vería y el contraste del texto tampoco sería el real. */
+.previa {
+  padding: 22px;
+  background-color: #c7c7c7;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #1a1a1a;
+  max-width: 62ch;
+}
+
+:host ::ng-deep .previa h2 {
+  margin: 20px 0 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+:host ::ng-deep .previa h3 {
+  margin: 18px 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+:host ::ng-deep .previa > :first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+:host ::ng-deep .previa p {
+  margin: 0 0 14px;
+}
+
+:host ::ng-deep .previa ul {
+  margin: 0 0 14px;
+  padding-left: 0;
+  list-style: none;
+}
+
+:host ::ng-deep .previa li {
+  margin-bottom: 5px;
+}
+
+:host ::ng-deep .previa .copiar {
+  font-weight: 700;
+}
+
+/* ── Acciones ── */
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.btn-guardar,
+.btn-volver {
+  padding: 9px 20px;
+  font-family: inherit;
+  font-size: 13px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.btn-guardar {
+  color: #fff;
+  background-color: #c00;
+  border: 1px solid #c00;
+}
+
+/* Apagado cuando no hay nada que guardar: gris de verdad, no el rojo a media
+   tinta. Si el botón sigue pareciendo rojo, invita a pulsarlo y no pasa nada. */
+.btn-guardar:disabled {
+  color: #999;
+  background-color: #ebebeb;
+  border-color: #ddd;
+  cursor: default;
+}
+
+.btn-volver {
+  color: #555;
+  background-color: #fff;
+  border: 1px solid #ccc;
+}
+
+.btn-volver:hover {
+  border-color: #999;
+}
+
+.enlace {
+  padding: 0;
+  font-family: inherit;
+  font-size: 12px;
+  color: #c00;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* Era un enlace de texto y nadie veia que ahi hubiera algo que pulsar.
+   Con borde se lee como lo que es: un boton. */
+.btn-historial {
+  margin-left: auto;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 12px;
+  color: #555;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.btn-historial:hover {
+  border-color: #c00;
+  color: #c00;
+}
+
+/* La flecha que el navegador deja de poner al hacer flex el summary.
+   En rojo y no en gris: el gris de un icono se lee como adorno apagado. */
+.version-flecha {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: #c00;
+  transition: transform 0.15s ease;
+}
+
+.version[open] .version-flecha {
+  transform: rotate(90deg);
+}
+
+/* ── Historial ── */
+.historial {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.historial-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.historial-cabecera h3 {
+  margin: 0;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #555;
+}
+
+.historial .estado,
+.historial .pista {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.version {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 7px 0;
+  font-size: 13px;
+}
+
+.version summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 8px;
+  margin: 0 -8px;
+  border-radius: 3px;
+}
+
+/* Que la fila entera responda al ratón: sin esto, el único indicio de que algo
+   pasa al pulsar es el cursor, y eso solo lo nota quien ya lo sabe. */
+.version summary:hover {
+  background-color: #f7f7f7;
+}
+
+/* La flecha pegada al título, no en la otra punta de la fila. Separadas por
+   doce centímetros de pantalla no se leen como una sola cosa. */
+.version-izq {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.version-der {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+/* El texto que no deja lugar a dudas. Cambia solo al abrirse, y va en el rojo
+   del panel porque el gris se leía como decoración. */
+.version-accion::after {
+  content: "ver texto";
+  font-size: 11.5px;
+  color: #c00;
+  text-decoration: underline;
+}
+
+.version[open] .version-accion::after {
+  content: "ocultar";
+}
+
+.version-fecha {
+  font-size: 11.5px;
+  color: #777;
+  white-space: nowrap;
+}
+
+.version-texto {
+  margin: 10px 0 0;
+  padding: 12px;
+  background-color: #fafafa;
+  border: 1px solid #f0f0f0;
+  font-family: ui-monospace, "Cascadia Code", "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #555;
+  /* El texto archivado se mira, no se edita: que respete los saltos de línea
+     originales y no se desborde a lo ancho. */
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 320px;
+  overflow-y: auto;
+}

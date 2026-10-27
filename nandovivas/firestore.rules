@@ -25,13 +25,14 @@ service cloud.firestore {
     // de registro-- y a partir de ahí reescribir los precios de la tienda.
     //
     // El registro de cuentas nuevas está cerrado en la consola, así que la
-    // puerta ya está echada. Esto es la segunda vuelta de llave, para el día
-    // que alguien lo reabra dentro de dos años sin recordar que esto dependía
-    // de ello.
+    // puerta cerrada y la llave echada. Esto es la segunda vuelta de llave,
+    // para el día que alguien lo reabra dentro de dos años sin recordar que
+    // esto dependía de ello.
     //
     // Se comprueba contra una colección y no contra una lista de UIDs escrita
     // aquí a propósito: dar o quitar acceso es crear o borrar un documento,
     // sin desplegar reglas ni tocar código.
+
     function esAdmin() {
       return request.auth != null &&
              exists(/databases/$(database)/documents/admins/$(request.auth.uid));
@@ -41,14 +42,14 @@ service cloud.firestore {
     // Haupstadt lo necesita para decidir si deja pasar-- y nadie puede listar
     // la colección entera ni añadirse a ella. Las altas se hacen desde la
     // consola, a mano.
+
     match /admins/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
     }
 
     // ── Contenido público de la web ──
-    // Lo lee cualquiera porque es lo que la web enseña. Lo escribe Haupstadt,
-    // el panel de Nando.
+    // Lo lee cualquiera porque es lo que la web enseña. Lo escribe Haupstadt.
 
     match /gallery/{document=**} {
       allow read: if true;
@@ -71,16 +72,26 @@ service cloud.firestore {
     }
 
     // ── Textos legales ──
-    // Públicos por definición: un aviso legal que no se puede leer no sirve de
-    // nada.
+    // Públicos por definición.
     //
     // Va en `{documentoId}` y no en `{document=**}` a propósito, al revés que
-    // las de arriba. El historial de versiones irá en una subcolección, y ahí
-    // hay que decidir a conciencia quién puede leerlo: con `{document=**}` se
-    // volvería público sin que nadie lo hubiera decidido.
+    // las de arriba: así el historial de versiones se gobierna aparte, abajo,
+    // y no se vuelve público sin que nadie lo haya decidido.
+
     match /legal/{documentoId} {
       allow read: if true;
       allow write: if esAdmin();
+    }
+
+    // El historial de cada texto. No es público --son versiones retiradas-- y
+    // es de SOLO AÑADIR: un archivo que se puede editar no sirve para demostrar
+    // qué decían las condiciones el día de una venta. Para borrar de verdad,
+    // la consola de Firebase, que no pasa por aquí.
+
+    match /legal/{documentoId}/versiones/{versionId} {
+      allow read: if esAdmin();
+      allow create: if esAdmin();
+      allow update, delete: if false;
     }
 
     // ── `orders` no aparece, y es deliberado ──
