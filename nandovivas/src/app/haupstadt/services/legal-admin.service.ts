@@ -23,6 +23,7 @@ export class LegalAdminService {
     return {
       id,
       titulo: datos?.titulo ?? '',
+      etiqueta: datos?.etiqueta ?? '',
       cuerpo: datos?.cuerpo ?? '',
       orden: typeof datos?.orden === 'number' ? datos.orden : 99,
       activo: datos?.activo !== false,
@@ -89,6 +90,11 @@ export class LegalAdminService {
 
       tx.set(ref, {
         titulo: documento.titulo,
+        // Va aqui aunque el editor todavia no lo muestre. `tx.set` SIN `merge`
+        // reemplaza el documento entero: sin esta linea, cualquier guardado
+        // desde el panel borraria la etiqueta puesta desde la consola, y en
+        // silencio.
+        etiqueta: documento.etiqueta ?? '',
         cuerpo: documento.cuerpo,
         orden: documento.orden,
         activo: documento.activo,

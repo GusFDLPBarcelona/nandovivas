@@ -301,6 +301,13 @@
    --mintiendo sobre como se ve el documento de verdad, que es justo lo que
    esta pantalla existe para evitar. El `:host` de delante impide que estas
    reglas se vuelvan globales y pisen el resto del panel.
+
+   Esas reglas ya NO viven aqui: estan en `shared/texto-legal.css`, que esta
+   pantalla y la pagina de la tienda comparten por `styleUrls`. Cuando habia
+   una copia en cada sitio se separaron solas, y la previa acabo enseñando un
+   interlineado y unos margenes que el visitante nunca veia. Aqui queda solo
+   el marco.
+
    Tiene el fondo de la tienda, no el del panel: si se pintara sobre blanco, el
    gris de Nando no se vería y el contraste del texto tampoco sería el real. */
 .previa {
@@ -308,50 +315,8 @@
   background-color: #c7c7c7;
   border: 1px solid #ccc;
   border-radius: 3px;
-  font-size: 14px;
-  line-height: 1.65;
   color: #1a1a1a;
   max-width: 62ch;
-}
-
-:host ::ng-deep .previa h2 {
-  margin: 20px 0 10px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(0, 0, 0, 0.15);
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-:host ::ng-deep .previa h3 {
-  margin: 18px 0 6px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-:host ::ng-deep .previa > :first-child {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: none;
-}
-
-:host ::ng-deep .previa p {
-  margin: 0 0 14px;
-}
-
-:host ::ng-deep .previa ul {
-  margin: 0 0 14px;
-  padding-left: 0;
-  list-style: none;
-}
-
-:host ::ng-deep .previa li {
-  margin-bottom: 5px;
-}
-
-:host ::ng-deep .previa .copiar {
-  font-weight: 700;
 }
 
 /* ── Acciones ── */

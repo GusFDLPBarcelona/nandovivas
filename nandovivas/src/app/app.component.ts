@@ -41,12 +41,15 @@ export class AppComponent {
   //     scrollea por dentro con la barra oculta. Es una pieza que costo
   //     resolver (ver memoria, seccion 26) y un pie debajo le anade un scroll
   //     de pagina a algo disenado para no tenerlo.
+  //   - Las paginas legales. Tienen arriba su propia fila de navegacion con
+  //     los mismos cinco enlaces, y ademas subraya en cual estas. El pie
+  //     repetiria esa lista al final de la pagina, peor y a 106px de aire del
+  //     ultimo renglon.
   private readonly RUTAS_CON_PIE = [
     '/shop',
     '/cart',
     '/checkout',
     '/order',
-    '/legal',
   ];
 
   showFooter = computed(() => {

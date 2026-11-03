@@ -149,6 +149,17 @@
           <a routerLink="/shop" [queryParams]="backQueryParams()" class="continue-shopping">
             Continue Shopping
           </a>
+          <!-- La pregunta que tiene quien esta a punto de pulsar «Add to
+               Cart»: cuanto cuesta el envio y si puede devolverlo.
+
+               Va DENTRO de esta fila y no en un bloque propio porque la
+               columna de informacion mide exactamente el alto de la ventana y
+               oculta su barra de scroll: una linea mas y «View cart»
+               desaparece sin dejar ninguna senal. Aqui no cuesta un pixel.
+
+               Desde esa pagina se alcanzan los otros cuatro con su fila de
+               navegacion. -->
+          <a routerLink="/legal/returns" class="view-cart-link">Returns</a>
         </div>
       </div>
 

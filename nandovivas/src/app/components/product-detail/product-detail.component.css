@@ -467,7 +467,12 @@
      encoge sola y el padding se adapta en pantallas bajas. */
   display: flex;
   flex-direction: row;
-  gap: 20px;
+  /* Con tres enlaces la fila ocupa unos 310px. Cabe en cualquier telefono
+     normal, pero por debajo de ~340px de ancho se saldria por el lado. Que
+     envuelva cuesta una linea de alto en ese caso extremo; salirse cuesta un
+     enlace que no se puede ni leer ni pulsar. */
+  flex-wrap: wrap;
+  gap: 8px 20px;
 }
 
 .view-cart-link {

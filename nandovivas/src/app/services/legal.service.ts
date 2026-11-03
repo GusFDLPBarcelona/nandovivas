@@ -25,6 +25,7 @@ export class LegalService {
     return {
       id,
       titulo: datos?.titulo ?? '',
+      etiqueta: datos?.etiqueta ?? '',
       cuerpo: datos?.cuerpo ?? '',
       orden: datos?.orden ?? 99,
       activo: datos?.activo !== false,

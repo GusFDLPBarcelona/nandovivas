@@ -24,7 +24,7 @@ import { renderizarMarkdown } from '../../../shared/markdown';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './legal-admin.component.html',
-  styleUrls: ['./legal-admin.component.css'],
+  styleUrls: ['./legal-admin.component.css', '../../../shared/texto-legal.css'],
 })
 export class LegalAdminComponent implements OnInit {
   private legalAdmin = inject(LegalAdminService);

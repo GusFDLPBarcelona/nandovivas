@@ -12,6 +12,14 @@ export interface DocumentoLegal {
   id: string;
   /** El título que se ve en la página y en el enlace del pie. */
   titulo: string;
+  /**
+   * Etiqueta corta para la fila de navegación de las páginas legales.
+   *
+   * Los cinco títulos completos suman unos 80 caracteres en mayúsculas y no
+   * caben en una línea ni en escritorio. Aquí van las versiones cortas
+   * --RETURNS, TERMS, PRIVACY…--. Es opcional: vacía, se usa el título.
+   */
+  etiqueta: string;
   /** El contenido, en Markdown. Ver `shared/markdown.ts` para qué se admite. */
   cuerpo: string;
   /** Posición en la línea de enlaces del pie. */

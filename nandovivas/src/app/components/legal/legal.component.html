@@ -8,10 +8,55 @@
        salida de la hoja es su propia ✕. -->
   @if (!enHoja()) {
     <div class="back-link-wrapper">
-      <a class="back-link" routerLink="/shop">
-        <span aria-hidden="true" class="back-arrow"></span>SHOP
-      </a>
+      <!-- BACK y no SHOP: devuelve a donde estabas. Quien entra desde una
+           ficha de producto a mirar el plazo de devolucion no quiere acabar
+           en el listado con el producto perdido. -->
+      <button type="button" class="back-link" (click)="volver()">
+        <span aria-hidden="true" class="back-arrow"></span>BACK
+      </button>
     </div>
+  }
+
+  <!-- Saltar de un documento a otro sin pasar por la tienda. Misma mecanica
+       que los filtros de Work: fila horizontal en pantalla grande, plegable
+       en movil, y el actual subrayado. Las dos variantes se pintan siempre y
+       las reparte el CSS: asi no hace falta escuchar el redimensionado.
+
+       Navega de verdad entre URLs, no son pestanas: cada documento tiene que
+       seguir teniendo direccion propia para que el checkout pueda enlazarlo,
+       para que Stripe lo acepte y para poder citarlo. -->
+  @if (!enHoja() && documentos().length > 1) {
+    <nav class="legal-nav" aria-label="Legal documents">
+      <div class="legal-nav-fila">
+        @for (d of documentos(); track d.id) {
+          <a
+            class="legal-nav-enlace"
+            [class.activo]="d.id === documento()?.id"
+            [routerLink]="['/legal', d.id]"
+            ><span class="legal-nav-etiqueta">{{ d.etiqueta || d.titulo }}</span></a
+          >
+        }
+      </div>
+
+      <details class="legal-nav-plegable" #plegable>
+        <summary class="legal-nav-resumen">
+          {{ documento()?.etiqueta || documento()?.titulo || 'Legal' }}
+          <span aria-hidden="true" class="legal-nav-flecha">▼</span>
+        </summary>
+        <div class="legal-nav-opciones">
+          @for (d of documentos(); track d.id) {
+            @if (d.id !== documento()?.id) {
+              <a
+                class="legal-nav-enlace"
+                [routerLink]="['/legal', d.id]"
+                (click)="plegable.open = false"
+                ><span class="legal-nav-etiqueta">{{ d.etiqueta || d.titulo }}</span></a
+              >
+            }
+          }
+        </div>
+      </details>
+    </nav>
   }
 
   @if (documento(); as d) {
@@ -22,7 +67,7 @@
            Angular sanea además lo que se pinta aquí: dos barreras, no una. -->
       <!-- El clic se escucha en el contenedor: lo que se pinta con innerHTML
            no puede llevar enlaces de eventos de Angular. -->
-      <div class="legal-cuerpo" [innerHTML]="cuerpoHtml()" (click)="copiarSiEsCorreo($event)"></div>
+      <div class="legal-cuerpo texto-legal" [innerHTML]="cuerpoHtml()" (click)="copiarSiEsCorreo($event)"></div>
 
       @if (actualizado()) {
         <p class="legal-fecha">Last updated: {{ actualizado() }}</p>

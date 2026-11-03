@@ -1,5 +1,7 @@
 import { Component, DestroyRef, OnInit, inject, input, signal, computed } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title, Meta } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
@@ -26,10 +28,11 @@ import { ToastService } from '../../services/toast.service';
   standalone: true,
   imports: [RouterLink, CommonModule],
   templateUrl: './legal.component.html',
-  styleUrls: ['./legal.component.css'],
+  styleUrls: ['./legal.component.css', '../../shared/texto-legal.css'],
 })
 export class LegalComponent implements OnInit {
   private route        = inject(ActivatedRoute);
+  private router       = inject(Router);
   private legalService = inject(LegalService);
   private titleService = inject(Title);
   private metaService  = inject(Meta);
@@ -61,6 +64,21 @@ export class LegalComponent implements OnInit {
    * pagando.
    */
   enHoja = input(false);
+
+  /**
+   * Los cinco documentos activos, para la fila de navegacion de arriba.
+   *
+   * La fila existe porque antes solo se podia saltar de un documento a otro
+   * volviendo a la tienda y bajando al pie. Y hace algo que el pie no hacia:
+   * decir en cual estas.
+   *
+   * Por eso el pie ya NO se pinta en estas paginas --seria la misma lista dos
+   * veces, y la de abajo peor.
+   */
+  documentos = toSignal(
+    inject(LegalService).listar().pipe(catchError(() => of([] as DocumentoLegal[]))),
+    { initialValue: [] as DocumentoLegal[] },
+  );
 
   documento = signal<DocumentoLegal | null>(null);
   cargando  = signal(true);
@@ -169,6 +187,24 @@ export class LegalComponent implements OnInit {
     } catch {
       return false;
     }
+  }
+
+  /**
+   * Vuelve de donde viniera el usuario, no a un sitio fijo.
+   *
+   * Antes el unico modo de salir era un enlace a la tienda. Quien llegaba
+   * desde una ficha de producto solo queria consultar el plazo de devolucion
+   * y acababa en el listado, con el producto perdido.
+   *
+   * El respaldo es para quien llega con la URL pegada en una pestana nueva:
+   * ahi no hay historial al que volver, y la tienda es el mejor destino.
+   */
+  volver(): void {
+    if (window.history.length > 1) {
+      window.history.back();
+      return;
+    }
+    this.router.navigate(['/shop']);
   }
 
   private cargar(id: string): void {
