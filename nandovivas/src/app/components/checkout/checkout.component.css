@@ -90,24 +90,7 @@
 /* ── Dos columnas ── */
 .layout {
   display: grid;
-  /* `minmax(0, 1fr)` y no `1fr`, por lo mismo que ya estaba corregido mas
-     abajo para pantallas pequenas: `1fr` significa `minmax(auto, 1fr)`, y ese
-     minimo `auto` impide que la columna encoja por debajo del ancho minimo de
-     su contenido.
-
-     El efecto se veia cambiando de paso. En `Ship to` el minimo lo marca el
-     desplegable de paises --un <select> mide por su opcion mas larga-- junto
-     a la rejilla de campos a dos columnas, y superaba los 672px que le tocan:
-     la columna crecia, el bloque se pasaba de los 1100px y arrastraba al
-     resumen hacia la derecha. En `Contact` y `Payment` no pasaba, asi que al
-     cambiar de paso las dos columnas parecian acercarse y alejarse.
-
-     El `gap` nunca cambio: son 48px clavados. Lo que se movia era la columna.
-
-     El `min-width: 0` de los hijos es la otra mitad: una pista de rejilla
-     puede medir lo que toca y aun asi el elemento de dentro negarse a
-     encoger. */
-  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-columns: 1fr 380px;
   gap: 48px;
   align-items: start;
   max-width: 1100px;
@@ -116,11 +99,6 @@
      zoom del navegador. A diferencia de transform: scale, no desenfoca y
      respeta clics, foco y desplegables. */
   zoom: var(--escala);
-}
-
-.datos,
-.columna-resumen {
-  min-width: 0;
 }
 
 .seccion-titulo {
