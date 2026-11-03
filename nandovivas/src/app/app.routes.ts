@@ -10,11 +10,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./components/wellcome/wellcome.component').then((m) => m.WellcomeComponent),
   },
-  {
-    path: 'contact',
-    loadComponent: () =>
-      import('./components/footer/footer.component').then((m) => m.FooterComponent),
-  },
+  // Contact NO es una pagina: es una hoja de Material que abre la navbar y que
+  // se pinta por encima de cualquier pantalla (ver navbar.component.ts). Aqui
+  // habia una ruta `contact` que cargaba el esqueleto que genera el CLI, asi
+  // que /contact mostraba «footer works!» en produccion. Sin ruta, cae en el
+  // comodin de abajo y va a la home.
   {
     path: 'shop',
     loadComponent: () =>

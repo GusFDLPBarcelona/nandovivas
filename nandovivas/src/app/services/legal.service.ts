@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import {
-  Firestore, collection, collectionData, doc, docData, query, where, orderBy,
+  Firestore, collection, collectionData, doc, docData,
 } from '@angular/fire/firestore';
 import { Observable, map } from 'rxjs';
 import { DocumentoLegal } from '../interfaces/legal';
@@ -41,11 +41,32 @@ export class LegalService {
    *
    * Es una escucha viva: si Nando publica un cambio, los enlaces del pie se
    * actualizan solos sin que nadie recargue.
+   *
+   * **Se filtra y se ordena en memoria, no en la consulta**, igual que hace el
+   * servicio del panel. Aqui habia un `where('activo','==',true)` con un
+   * `orderBy('orden')`, y daba cero resultados por dos motivos a la vez:
+   *
+   *   1. Combinar un filtro de igualdad con un `orderBy` sobre OTRO campo
+   *      exige un indice compuesto en Firestore. No existia, porque esta
+   *      consulta no se habia ejecutado nunca: el pie es su primer consumidor.
+   *   2. `where('activo','==',true)` solo casa con booleanos de verdad,
+   *      mientras que `aDocumento()` acepta como activo todo lo que no sea
+   *      `false`. Un `activo` escrito a mano como texto en la consola hacia
+   *      que la pagina suelta funcionara y la lista saliera vacia.
+   *
+   * Son cinco documentos: ordenarlos en el navegador no cuesta nada, y a
+   * cambio no hay ningun indice que desplegar ni dos criterios de "activo"
+   * que puedan discrepar. Ademas un `orderBy` deja fuera los documentos sin
+   * ese campo, y aqui el que le falta uno es justo el que hay que ver.
    */
   listar(): Observable<DocumentoLegal[]> {
-    const q = query(this.coleccion, where('activo', '==', true), orderBy('orden'));
-    return collectionData(q, { idField: 'id' }).pipe(
-      map((docs: any[]) => docs.map((d) => this.aDocumento(d.id, d))),
+    return collectionData(this.coleccion, { idField: 'id' }).pipe(
+      map((docs: any[]) =>
+        docs
+          .map((d) => this.aDocumento(d.id, d))
+          .filter((d) => d.activo)
+          .sort((a, b) => a.orden - b.orden || a.id.localeCompare(b.id)),
+      ),
     );
   }
 

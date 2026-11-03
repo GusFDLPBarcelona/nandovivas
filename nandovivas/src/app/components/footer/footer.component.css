@@ -1,0 +1,67 @@
+/* Pie con los enlaces legales.
+
+   No lleva fondo propio a propósito. Cada página pinta el suyo, así que un
+   color fijo aquí dibujaría una franja de otro tono al final del contenido.
+   Hereda el gris del `body`, que es el del sitio entero. */
+
+.pie {
+  padding: 26px 15px 34px;
+  font-family: var(--font-family);
+}
+
+.pie-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 6px 22px;
+}
+
+.pie-enlace {
+  position: relative;
+  padding-bottom: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--font-color-black);
+  /* Cada etiqueta se parte entera o no se parte: con `flex-wrap` arriba, los
+     enlaces saltan de línea completos en vez de romperse por la mitad. */
+  white-space: nowrap;
+}
+
+/* El mismo subrayado que crece desde la izquierda que llevan los enlaces de
+   volver del resto del sitio. La coherencia aquí sale gratis. */
+.pie-enlace::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--font-color-black);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s ease;
+}
+
+@media (hover: hover) {
+  .pie-enlace:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* ── Móvil ──
+   Cinco etiquetas no caben en una línea en ningún teléfono, así que se las deja
+   envolver y se les da aire vertical suficiente para que cada una siga siendo
+   un objetivo táctil holgado. */
+@media (max-width: 767px) {
+  .pie {
+    padding: 22px 16px 30px;
+  }
+
+  .pie-enlaces {
+    gap: 12px 18px;
+  }
+}
