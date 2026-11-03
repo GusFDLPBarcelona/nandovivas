@@ -1,4 +1,8 @@
 import { Component, OnInit, HostListener, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, map, of } from 'rxjs';
+import { LegalService } from '../../services/legal.service';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ToastService } from '../../services/toast.service';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
@@ -16,13 +20,32 @@ import { lastValueFrom } from 'rxjs';
 	CommonModule,
 	MatButtonModule,
 	ReactiveFormsModule,
+	RouterLink,
   ],
 })
 export class ContactComponent implements OnInit {
   private toast = inject(ToastService);
   private http = inject(HttpClient);
   showEmailForm = false;
-  showCookiesPolicy = false;
+
+  /**
+   * Adonde lleva el enlace LEGAL de la cabecera.
+   *
+   * Al primer documento activo por `orden`, no a uno fijo: si Nando reordena
+   * o desactiva alguno desde el panel, el enlace sigue llevando a algun sitio
+   * en vez de a una pagina muerta. Desde ahi se alcanza el resto.
+   *
+   * Importa mas de lo que parece: el pie con los enlaces legales solo sale en
+   * la zona de tienda, asi que en el portfolio y en la home ESTE es el unico
+   * camino a la privacidad y al aviso legal.
+   */
+  primerLegal = toSignal(
+	inject(LegalService).listar().pipe(
+	  map((docs) => docs[0]?.id ?? null),
+	  catchError(() => of(null)),
+	),
+	{ initialValue: null as string | null },
+  );
   emailForm!: FormGroup;
   state: 'form' | 'success' | 'error' = 'form';
   isMobile = window.innerWidth <= 767;
@@ -59,9 +82,8 @@ export class ContactComponent implements OnInit {
 
 closeContact(): void {
   // Si hay un overlay abierto, lo cerramos pero no cerramos el bottom sheet
-  if (this.showEmailForm || this.showCookiesPolicy) {
+  if (this.showEmailForm) {
     this.showEmailForm = false;
-    this.showCookiesPolicy = false;
     this.state = 'form';
     this.emailForm.reset();
     this.emailForm.markAsPristine();
@@ -71,27 +93,30 @@ closeContact(): void {
   }
 }
 
+  /**
+   * Cierra la hoja al irse a un texto legal.
+   *
+   * No lo hace Material solo. Su `closeOnNavigation` escucha el `popstate`
+   * del navegador --atras y adelante--, no una navegacion con `routerLink`,
+   * asi que sin esto la hoja se queda abierta encima de la pagina legal
+   * recien cargada: tapa justo lo que el usuario acaba de pedir, y lo que
+   * ensena --el correo, la bio, los clientes-- no tiene que ver con donde
+   * esta.
+   */
+  irALegal(): void {
+	this.bottomSheet.dismiss();
+  }
+
   // ===== MÉTODOS DE NAVEGACIÓN SIMPLIFICADOS =====
   openEmailModal(): void {
 	// Cambio directo sin animaciones
 	this.showEmailForm = true;
-	this.showCookiesPolicy = false;
   }
 
   closeEmailForm(): void {
 	this.showEmailForm = false;
 	this.emailForm.reset();
 	this.emailForm.markAsPristine();
-  }
-
-  openCookiesPolicy(): void {
-	// Cambio directo sin animaciones
-	this.showCookiesPolicy = true;
-	this.showEmailForm = false;
-  }
-
-  closeCookiesPolicy(): void {
-	this.showCookiesPolicy = false;
   }
 
   // ===== FORMULARIO =====

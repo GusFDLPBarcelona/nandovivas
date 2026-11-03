@@ -10,9 +10,6 @@
 .contact-bio,
 .contact-clients,
 .clients-footer,
-.cookies-policy-container *,
-.cookies-policy-column-1 *,
-.cookies-policy-column-2 *,
 .btn-cancel,
 .btn-send {
   font-family: "Inter", sans-serif !important;
@@ -210,91 +207,6 @@ img {
   left: 0 !important;
   right: 0 !important;
   bottom: 0;
-} /* Cookies policy - 2 columnas como bio y clients */
-.cookies-policy-container {
-  grid-column: 1 / 3;
-  grid-row: 2;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  padding-top: 18px;
-  max-width: 100%;
-  overflow: hidden;
-  /* Sin tope en vh: la fila de la rejilla (`grid-template-rows: auto 1fr`) ya
-     le da su altura, y el `calc(45vh - 60px)` que habia antes la recortaba a
-     poco mas de la mitad de lo disponible. El `min-height: 0` es lo que
-     permite que un elemento de rejilla encoja hasta el tamano de su fila en
-     vez de crecer con su contenido. Asi el texto cabe entero en pantallas
-     altas y se adapta solo en las bajas. */
-  min-height: 0;
-}
-/* Reduccion asimetrica: el aire se recorta mucho y las letras poco. Es un
-   texto legal que hay que leer, y por debajo de ~10px empieza a costar; el
-   espacio entre parrafos, en cambio, no le cuesta nada a nadie. */
-.cookies-policy-column-1,
-.cookies-policy-column-2 {
-  font-size: 10.5px;
-  line-height: 1.25;
-  overflow-y: auto;
-  padding-right: 5px;
-} /* Solo párrafos para cookies policy - Control total del espaciado */
-.cookies-policy-column-1 p,
-.cookies-policy-column-2 p {
-  margin: 0 0 3px 0;
-  padding: 0;
-  color: var(--font-color-black);
-  line-height: 1.25;
-} /* Estilos para simular títulos */
-.cookies-title {
-  font-size: 13px !important;
-  font-weight: var(--font-weight-bold) !important;
-  margin: 0 0 3px 0 !important;
-}
-.cookies-subtitle {
-  font-size: 11.5px !important;
-  font-weight: var(--font-weight-medium) !important;
-  margin: 0 0 3px 0 !important;
-}
-
-/* ── Barra de desplazamiento: invisible salvo al pasar por encima ──
-   El carril mantiene SIEMPRE su ancho y lo que aparece es solo el pulgar. Si
-   lo que apareciera fuera la barra entera, la columna cambiaria de ancho 3px
-   al entrar el raton y el texto daria un salto. */
-.cookies-policy-column-1,
-.cookies-policy-column-2 {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent; /* Firefox: invisible */
-}
-
-.cookies-policy-column-1::-webkit-scrollbar,
-.cookies-policy-column-2::-webkit-scrollbar {
-  width: 1.5px;
-}
-
-/* Sin las flechitas de los extremos. */
-.cookies-policy-column-1::-webkit-scrollbar-button,
-.cookies-policy-column-2::-webkit-scrollbar-button {
-  display: none;
-}
-
-.cookies-policy-column-1::-webkit-scrollbar-thumb,
-.cookies-policy-column-2::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius: 999px; /* puntas redondeadas */
-}
-
-/* Solo con raton: en una pantalla tactil no existe el "pasar por encima", y
-   alli estas columnas ni siquiera se desplazan (ver la media query de movil). */
-@media (hover: hover) {
-  .cookies-policy-column-1:hover,
-  .cookies-policy-column-2:hover {
-    scrollbar-color: #bbb transparent;
-  }
-
-  .cookies-policy-column-1:hover::-webkit-scrollbar-thumb,
-  .cookies-policy-column-2:hover::-webkit-scrollbar-thumb {
-    background: #bbb;
-  }
 }
 
 @media (max-width: 767px) {
@@ -433,35 +345,6 @@ img {
     padding: 8px;
     font-size: 13px;
     resize: none;
-  }
-
-  /* Cookies: columnas con altura natural, sin scroll */
-  .cookies-policy-container {
-    order: 1;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding-top: 0;
-    overflow: visible;
-  }
-  .cookies-policy-column-1,
-  .cookies-policy-column-2 {
-    flex-shrink: 0;
-    font-size: 11px;
-    line-height: 1.35;
-    overflow: visible;
-  }
-  .cookies-policy-column-1 p,
-  .cookies-policy-column-2 p {
-    margin: 0 0 4px 0;
-    line-height: 1.35;
-  }
-  .cookies-subtitle {
-    margin: 0 0 4px 0 !important;
-  }
-  .cookies-title {
-    margin: 0 0 4px 0 !important;
   }
 
   /* GIF: siempre al fondo, nunca se mueve */

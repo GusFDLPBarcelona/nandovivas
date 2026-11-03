@@ -9,7 +9,7 @@
     <!-- HEADER/LINKS — se oculta en móvil cuando hay overlay -->
     <div
       class="contact-header"
-      [class.hide-when-overlay]="isMobile && (showEmailForm || showCookiesPolicy)"
+      [class.hide-when-overlay]="isMobile && showEmailForm"
     >
       <a
         class="contact-email link-hover-effect"
@@ -29,15 +29,22 @@
         target="_blank"
         >BEHANCE</a
       >
-      <a
-        class="link-hover-effect"
-        [class.active]="showCookiesPolicy"
-        (click)="openCookiesPolicy()"
-        >COOKIES POLICY</a
-      >
+      <!-- LEGAL en vez de COOKIES POLICY, y navega en vez de abrir un panel
+           aqui dentro. El texto de cookies vivia duplicado a mano en esta
+           plantilla y en Firestore, y la copia que nadie miraba acabo
+           afirmando algo falso sobre el consentimiento.
+
+           Lleva al primer documento activo por `orden`, no a uno fijo: si
+           Nando reordena o desactiva alguno, el enlace sigue llevando a algun
+           sitio. Desde esa pagina se alcanza el resto.
+
+           Al navegar, Material cierra la hoja solo (`closeOnNavigation`). -->
+      @if (primerLegal(); as primero) {
+        <a class="link-hover-effect" [routerLink]="['/legal', primero]" (click)="irALegal()">LEGAL</a>
+      }
     </div>
 
-    @if (!showEmailForm && !showCookiesPolicy) {
+    @if (!showEmailForm) {
       <div class="contact-bio">
         <p>
           I'm a graphic designer, illustrator and design instructor based in Barcelona, working
@@ -107,46 +114,6 @@
       </div>
     }
 
-    @if (showCookiesPolicy) {
-      <div class="cookies-policy-container">
-        <!-- Esta politica describe lo que la web guarda DE VERDAD. La version
-             anterior era anterior a la tienda: hablaba de cookies de sesion y
-             de seguridad genericas, y no mencionaba ni el carrito, ni el
-             borrador del checkout --que guarda nombre, email, direccion y
-             telefono-- ni las cookies de Stripe. Si se anade algo que guarde
-             datos en el navegador, hay que actualizar esto tambien.
-
-             OJO: este texto es una COPIA del documento `cookies` de Firestore,
-             que es el que sirve /legal/cookies. Dicen lo mismo y hay que
-             cambiar los dos a la vez. Ya fallo una vez: aqui seguia escrito
-             que la casilla de recordar datos venia marcada por defecto cuando
-             en el codigo ya venia desmarcada. -->
-        <div class="cookies-policy-column-1">
-          <p class="cookies-subtitle">This site keeps a few things in your browser so the shop works. Nothing else.</p>
-          <p class="cookies-subtitle"><strong>What I store</strong></p>
-          <p>Small pieces of data your browser saves for me &mdash; cookies and what's called local storage. I use them to remember your basket and your details, and for nothing else.</p>
-          <p class="cookies-subtitle"><strong>Your basket</strong></p>
-          <p>Kept in your browser so it survives closing the tab. It stays on your device until you place an order.</p>
-          <p class="cookies-subtitle"><strong>Your checkout details</strong></p>
-          <p>Only if you ask for it. The box <strong>&laquo;Remember my details on this device&raquo;</strong> at checkout comes <strong>unticked</strong>: nothing of yours is saved unless you tick it yourself.</p>
-          <p>If you do tick it, your name, email, address and phone are saved in your browser so you don't have to type them again on your next order. Untick it and they are deleted straight away.</p>
-          <p class="cookies-subtitle"><strong>Payments</strong></p>
-          <p>Stripe, who handles the card payment, sets its own cookies to detect fraud. Your card number never reaches me.</p>
-        </div>
-        <div class="cookies-policy-column-2">
-          <p class="cookies-subtitle"><strong>What I don't do</strong></p>
-          <p>No analytics. No advertising. No social media pixels. Nothing that follows you to other websites. I don't know who you are until you buy something.</p>
-          <p class="cookies-subtitle"><strong>How to control it</strong></p>
-          <p>You can delete everything this site has stored whenever you want, and set your browser to block it. The shop still works &mdash; you'll just have to fill your basket and your details again.</p>
-          <p class="cookies-subtitle"><strong>Settings</strong></p>
-          <p>Most browsers let you see and remove what a site has stored:</p>
-          <p><strong>Chrome:</strong> Settings > Privacy and security > Cookies</p>
-          <p><strong>Firefox:</strong> Options > Privacy & Security</p>
-          <p><strong>Safari:</strong> Preferences > Privacy</p>
-          <p><strong>Edge:</strong> Settings > Cookies and site permissions</p>
-        </div>
-      </div>
-    }
 
   </div><!-- /content-area -->
 
