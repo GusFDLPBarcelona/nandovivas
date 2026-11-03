@@ -299,6 +299,24 @@
                   <p class="aviso-continuar" role="alert">{{ aviso }}</p>
                 }
 
+                <!-- Las condiciones, donde está el dinero. Solo en el paso de
+                     pago: en los anteriores el botón no cobra nada.
+
+                     Los dos enlaces abren en pestaña nueva A PROPÓSITO. El
+                     borrador del formulario solo se guarda si el cliente marcó
+                     la casilla de recordar datos, y viene desmarcada: navegando
+                     en la misma pestaña, quien se va a leer las condiciones
+                     vuelve y se encuentra el formulario vacío. Le habríamos
+                     costado la compra por invitarle a informarse. -->
+                @if (s.id === 'pago') {
+                  <p class="aviso-legal">
+                    By placing your order you agree to the
+                    <button type="button" class="enlace-legal" (click)="abrirLegal('terms')">Terms of Sale</button>
+                    and
+                    <button type="button" class="enlace-legal" (click)="abrirLegal('privacy')">Privacy Policy</button>.
+                  </p>
+                }
+
                 <!-- No se deshabilita por datos incompletos: un botón apagado
                      sin decir por qué frustra, y al pulsarlo se revelan los
                      errores. La excepción es mientras se está cobrando, donde

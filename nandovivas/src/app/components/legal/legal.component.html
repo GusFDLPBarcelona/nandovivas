@@ -1,12 +1,18 @@
-<div class="legal-page">
+<div class="legal-page" [class.en-hoja]="enHoja()">
 
   <!-- Misma barra de vuelta que el carrito, la ficha y la confirmación. Va
-       fuera del @if para que esté también mientras carga. -->
-  <div class="back-link-wrapper">
-    <a class="back-link" routerLink="/shop">
-      <span aria-hidden="true" class="back-arrow"></span>SHOP
-    </a>
-  </div>
+       fuera del @if para que esté también mientras carga.
+
+       Dentro de una hoja no se pinta: quien abre las condiciones desde el
+       checkout no quiere ir a la tienda, quiere cerrar y seguir pagando. La
+       salida de la hoja es su propia ✕. -->
+  @if (!enHoja()) {
+    <div class="back-link-wrapper">
+      <a class="back-link" routerLink="/shop">
+        <span aria-hidden="true" class="back-arrow"></span>SHOP
+      </a>
+    </div>
+  }
 
   @if (documento(); as d) {
     <article class="legal">

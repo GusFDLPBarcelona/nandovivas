@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, input, signal, computed } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title, Meta } from '@angular/platform-browser';
@@ -36,6 +36,32 @@ export class LegalComponent implements OnInit {
   private destroyRef   = inject(DestroyRef);
   private toastService = inject(ToastService);
 
+  /**
+   * El documento a mostrar, cuando NO se usa como pagina.
+   *
+   * Sin esto el componente solo sabia leer la URL, y el checkout necesita
+   * ensenar las condiciones SIN navegar: quien esta rellenando su direccion no
+   * puede perder la pagina por ir a informarse. Pasando el `slug` a mano, el
+   * mismo componente sirve dentro de una hoja de Material.
+   *
+   * Se reutiliza en vez de escribir un componente nuevo A PROPOSITO. Una copia
+   * obligaria a repetir la plantilla, los 130px de estilos del cuerpo y la
+   * logica de copiar correos, y las copias divergen: ya paso con el texto de
+   * cookies, que vivia a la vez en Firestore y en la plantilla de Contact, y
+   * la copia que nadie miraba acabo afirmando algo falso sobre el
+   * consentimiento.
+   */
+  slug = input<string | undefined>(undefined);
+
+  /**
+   * Modo hoja: sin barra de vuelta y sin el hueco que esa barra reserva.
+   *
+   * Dentro de una hoja la barra fija de `SHOP` no solo sobra: miente. Quien
+   * llega desde el checkout no quiere ir a la tienda, quiere cerrar y seguir
+   * pagando.
+   */
+  enHoja = input(false);
+
   documento = signal<DocumentoLegal | null>(null);
   cargando  = signal(true);
 
@@ -55,6 +81,14 @@ export class LegalComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    // Con un `slug` recibido no hay URL que escuchar: el documento lo decide
+    // quien abre la hoja, y no cambia mientras esta abierta.
+    const recibido = this.slug();
+    if (recibido) {
+      this.cargar(recibido);
+      return;
+    }
+
     // `paramMap` y no `snapshot`: desde el pie se puede saltar de una política a
     // otra sin salir del componente, y con una foto del arranque el contenido no
     // cambiaría al pulsar el segundo enlace.
@@ -145,7 +179,10 @@ export class LegalComponent implements OnInit {
         next: (doc) => {
           this.documento.set(doc);
           this.cargando.set(false);
-          if (doc) {
+          // El titulo de la pestana y el `robots` solo se tocan cuando esto
+          // es una pagina. Dentro de una hoja, cambiar el titulo renombraria
+          // la pestana del checkout por debajo del usuario.
+          if (doc && !this.enHoja()) {
             this.titleService.setTitle(`${doc.titulo} — Nando Vivas`);
             // Estas páginas no aportan nada en una búsqueda y pueden competir
             // con las que sí: se publican, pero no se indexan.

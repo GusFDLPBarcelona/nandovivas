@@ -3,6 +3,8 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { LegalSheetComponent } from '../legal-sheet/legal-sheet.component';
 import { Title } from '@angular/platform-browser';
 import { debounceTime, map, take } from 'rxjs';
 import { CartService } from '../../services/cart.service';
@@ -34,7 +36,7 @@ type Paso = 'contacto' | 'envio' | 'pago';
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatBottomSheetModule],
   templateUrl: './checkout.component.html',
   styleUrls: ['./checkout.component.css'],
 })
@@ -45,6 +47,7 @@ export class CheckoutComponent implements OnInit {
   private titleService = inject(Title);
   private destroyRef = inject(DestroyRef);
   private fb = inject(FormBuilder);
+  private bottomSheet = inject(MatBottomSheet);
 
   readonly paises = paisesOrdenados('en');
 
@@ -945,5 +948,26 @@ export class CheckoutComponent implements OnInit {
    */
   claveItem(item: CartItem): string {
     return `${item.productId}|${item.size ?? ''}|${item.color ?? ''}`;
+  }
+
+  /**
+   * Abre un documento legal por encima del checkout, sin navegar.
+   *
+   * Navegar aqui cuesta la compra. En la misma pestana, quien no marco
+   * «recordar mis datos» vuelve al formulario vacio. En una pestana nueva los
+   * datos sobreviven, pero el usuario no sabe que tiene dos pestanas: lee,
+   * busca como volver, pulsa el unico enlace que ve --«SHOP»-- y acaba en la
+   * tienda con el pedido abandonado donde ya no mira.
+   *
+   * Asi lee, cierra, y sigue donde estaba.
+   */
+  abrirLegal(slug: string): void {
+    this.bottomSheet.open(LegalSheetComponent, {
+      data: { slug },
+      panelClass: 'hoja-legal-panel',
+      // Sin esto Material anuncia la hoja como «Dialog» a un lector de
+      // pantalla, que no dice nada de lo que hay dentro.
+      ariaLabel: 'Legal document',
+    });
   }
 }

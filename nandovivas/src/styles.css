@@ -178,3 +178,34 @@ html {
 .mat-body-large * {
   font-family: "Inter", sans-serif !important;
 }
+/* ── Hoja de los textos legales ──
+
+   Estas reglas no pueden vivir en `legal-sheet.component.css`: el contenedor
+   de una hoja lo crea el CDK fuera del componente, y el encapsulado de
+   Angular no lo alcanza.
+
+   OJO con un detalle que cuesta un rato descubrir: `panelClass` NO se pone en
+   `.mat-bottom-sheet-container`, se pone en el panel del overlay que lo
+   envuelve. Por eso hay que bajar un nivel con el selector descendente; una
+   regla sobre `.hoja-legal-panel` a secas pinta un elemento que no se ve.
+
+   Lo que trae Material de serie y aqui no vale:
+
+     padding: 8px 16px   -> un marco blanco alrededor del texto
+     overflow: auto      -> una SEGUNDA barra de scroll, porque el contenido
+                            ya scrollea por dentro (.hoja-contenido)
+     box-shadow          -> tres sombras apiladas que en el borde de arriba se
+                            leen como una franja oscura. Este sitio no tiene
+                            ni una sombra; la hoja se separa de lo que hay
+                            debajo con el oscurecido del fondo, que basta
+     border-top-*-radius -> esquinas redondeadas, y en este sitio no hay una
+     background          -> blanco, y todo el texto legal esta calculado sobre
+                            el gris: el `#525252` de la pista «click to copy»
+                            da 4,7:1 ahi y cambia de contraste sobre blanco */
+.hoja-legal-panel .mat-bottom-sheet-container {
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-color: var(--background-color) !important;
+}

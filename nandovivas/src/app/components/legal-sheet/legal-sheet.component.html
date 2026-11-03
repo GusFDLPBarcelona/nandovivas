@@ -1,0 +1,16 @@
+<div class="hoja-legal">
+
+  <!-- La ✕ va fuera de la zona que scrollea: en un texto de tres pantallas, un
+       botón de cerrar que se va hacia arriba deja al usuario sin salida
+       visible justo cuando más lejos está del principio. -->
+  <div class="hoja-barra">
+    <button type="button" class="hoja-cerrar" (click)="cerrar()" aria-label="Close">
+      ✕
+    </button>
+  </div>
+
+  <div class="hoja-contenido">
+    <app-legal [slug]="slug" [enHoja]="true" />
+  </div>
+
+</div>

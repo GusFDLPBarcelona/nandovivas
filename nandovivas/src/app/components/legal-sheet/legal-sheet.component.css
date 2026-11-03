@@ -1,0 +1,116 @@
+/* La hoja de un texto legal.
+
+   El fondo y el relleno del contenedor no se pueden poner aquí: ese elemento
+   lo crea Material fuera del componente, así que el encapsulado de Angular no
+   lo alcanza. Van en `styles.css` bajo `.hoja-legal-panel`, que es la clase
+   que se le pasa al abrirla. */
+
+.hoja-legal {
+  display: flex;
+  flex-direction: column;
+  /* La hoja nunca tapa la pantalla entera: dejar ver un trozo de lo que hay
+     debajo es lo que recuerda que el checkout sigue ahí esperando. */
+  max-height: 80vh;
+  font-family: var(--font-family);
+}
+
+.hoja-barra {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 16px 0;
+}
+
+.hoja-cerrar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--font-color-black);
+}
+
+/* Solo scrollea el contenido, no la hoja entera: así la ✕ se queda fija. */
+.hoja-contenido {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0 20px 28px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── La barra de scroll, la misma que las columnas de cookies de Contact ──
+
+   Fina, invisible en reposo y con las puntas redondeadas. Se copia de alli y
+   no se inventa otra: es el único sitio del sitio donde hay una barra a la
+   vista, y dos estilos distintos para lo mismo serian dos.
+
+   El ancho se reserva SIEMPRE aunque el color sea transparente. Si apareciera
+   entera al pasar el raton, el contenido se estrecharia de golpe y el texto
+   daria un salto justo cuando lo estas leyendo. */
+.hoja-contenido {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent; /* Firefox: invisible en reposo */
+}
+
+.hoja-contenido::-webkit-scrollbar {
+  width: 1.5px;
+}
+
+/* Sin las flechitas de los extremos. */
+.hoja-contenido::-webkit-scrollbar-button {
+  display: none;
+}
+
+.hoja-contenido::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+
+/* Solo con raton. En una pantalla tactil no existe pasar por encima, y la
+   barra se queda invisible: alli el dedo ya dice donde esta uno. */
+@media (hover: hover) {
+  .hoja-contenido:hover {
+    scrollbar-color: #bbb transparent;
+  }
+
+  .hoja-contenido:hover::-webkit-scrollbar-thumb {
+    background: #bbb;
+  }
+}
+
+/* ── Móvil ──
+   Tres ajustes, y ninguno es cosmético:
+
+   - Más alto disponible (88vh): en un teléfono el texto es mucho más largo en
+     renglones, y 80vh obligaba a scrollear de más dentro de una ventana ya
+     pequeña. Sigue sin taparlo todo, que es lo que importa.
+   - La ✕ pasa de 36 a 44 píxeles. Es el mínimo que se pulsa con el pulgar sin
+     fallar, y aquí es la ÚNICA salida de la hoja.
+   - El relleno de abajo respeta `safe-area-inset-bottom`, igual que Contact:
+     en un iPhone, la barra de gestos se come la última línea del texto. */
+@media (max-width: 767px) {
+  .hoja-legal {
+    max-height: 88vh;
+  }
+
+  .hoja-barra {
+    padding: 8px 10px 0;
+  }
+
+  .hoja-cerrar {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+  }
+
+  .hoja-contenido {
+    padding: 0 16px max(24px, env(safe-area-inset-bottom));
+  }
+}

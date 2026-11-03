@@ -772,6 +772,36 @@
 }
 
 /* ── Botón principal ── */
+/* La frase de aceptación, justo encima del botón de pagar. Discreta pero
+   legible: `#525252` sobre el gris del sitio da 4,7:1 de contraste, mientras
+   que el gris secundario de las variables se queda en 2,5:1 y a 12px no se lee.
+   Los enlaces van en negro y subrayados para que se vean como enlaces. */
+.aviso-legal {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #525252;
+}
+
+/* Son `<button>` y no `<a>` porque no llevan a ninguna parte: abren la hoja
+   encima. Un enlace que no navega miente al usuario y al lector de pantalla,
+   y ademas ofrece «abrir en pestana nueva» en el menu del boton derecho, que
+   es justo lo que queremos evitar aqui.
+
+   El `type="button"` NO es opcional: esto vive dentro del `<form>` del
+   checkout, y un boton sin tipo por defecto ENVIA el formulario. Sin eso,
+   leer las condiciones intentaria pagar. */
+.enlace-legal {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--font-color-black);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
 .btn-pagar {
   width: 100%;
   margin-top: 13px;
