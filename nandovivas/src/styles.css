@@ -178,6 +178,28 @@ html {
 .mat-body-large * {
   font-family: "Inter", sans-serif !important;
 }
+/* ── El salto de pagina al abrir una hoja ──
+
+   Al abrir cualquier capa del CDK, este le pone `position: fixed` al <html>
+   y lo desplaza con `top: -{scrollY}px` en linea, para que la pagina de
+   debajo se quede visualmente donde estaba.
+
+   Ese truco necesita que el <html> conserve el alto del DOCUMENTO. Aqui tiene
+   `height: 100%`, asi que al volverse `fixed` se queda del alto exacto de la
+   ventana: el desplazamiento negativo ya no apunta a donde estabas y la
+   pagina salta hacia arriba al abrir Contact o un texto legal.
+
+   Se corrige solo mientras hay una capa abierta, no en el `html, body` de
+   siempre: `.cdk-global-scrollblock` unicamente existe en ese momento, asi
+   que fuera de ahi no cambia nada.
+
+   La otra mitad del problema --que `overflow-x: hidden` convierte al body en
+   contenedor de scroll y mata `position: sticky`-- sigue pendiente, y se
+   arregla con `overflow-x: clip`. Son dos cosas distintas en la misma zona. */
+html.cdk-global-scrollblock {
+  height: auto !important;
+}
+
 /* ── Hoja de los textos legales ──
 
    Estas reglas no pueden vivir en `legal-sheet.component.css`: el contenedor
@@ -208,4 +230,14 @@ html {
   border-radius: 0 !important;
   box-shadow: none !important;
   background-color: var(--background-color) !important;
+  /* Un panel centrado, no una banda a todo lo ancho.
+
+     Material pone `min-width: 100vw`, y en una pantalla de 1400px eso deja un
+     documento de 62 caracteres perdido en medio de un campo vacio enorme. El
+     texto ya se centra solo dentro; esto recorta el fondo que sobraba.
+
+     `min()` resuelve el movil sin media query: por debajo de 760px de ancho
+     de ventana vale `100vw`, que es exactamente lo que queremos alli. */
+  min-width: 0 !important;
+  width: min(760px, 100vw) !important;
 }
