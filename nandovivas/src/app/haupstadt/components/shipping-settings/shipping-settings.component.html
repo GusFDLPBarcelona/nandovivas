@@ -2,13 +2,13 @@
 
   <div class="topbar">
     <div>
-      <div class="topbar-title">Envíos</div>
+      <div class="topbar-title">Shipping</div>
       <div class="topbar-breadcrumb">
         Inicio ›
         @if (editando() === null) {
-          <span>Envíos</span>
+          <span>Shipping</span>
         } @else {
-          <a class="miga" (click)="volverALista()">Envíos</a> › <span>{{ zonaActual()?.nombre || 'Nueva zona' }}</span>
+          <a class="miga" (click)="volverALista()">Shipping</a> › <span>{{ zonaActual()?.nombre || 'Nueva zona' }}</span>
         }
       </div>
     </div>

@@ -140,7 +140,7 @@
           {{ guardando() ? 'Guardando…' : 'Guardar' }}
         </button>
         <!-- «Volver a la lista» y no «Cancelar»: el mismo patrón que el editor
-             de Envíos. «Cancelar» suena a destruir, y quien acaba de guardar y
+             de Shipping. «Cancelar» suena a destruir, y quien acaba de guardar y
              solo quiere salir no se atreve a pulsarlo. Si hay cambios sin
              guardar, pregunta antes. -->
         <button type="button" class="btn-volver" [disabled]="guardando()" (click)="intentarSalir()">
