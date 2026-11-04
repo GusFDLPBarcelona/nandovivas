@@ -29,19 +29,27 @@ export class ContactComponent implements OnInit {
   showEmailForm = false;
 
   /**
-   * Adonde lleva el enlace LEGAL de la cabecera.
+   * Adonde lleva el enlace PRIVACY & COOKIES de la cabecera.
    *
-   * Al primer documento activo por `orden`, no a uno fijo: si Nando reordena
-   * o desactiva alguno desde el panel, el enlace sigue llevando a algun sitio
-   * en vez de a una pagina muerta. Desde ahi se alcanza el resto.
+   * A `cookies`, no al primero por orden. Quien pulsa esto esta mirando el
+   * trabajo de Nando, no comprando: aterrizar en «Shipping & Returns»
+   * --que es el primero-- desconcierta, y ademas unas condiciones de venta no
+   * le afectan. Las cookies si: se aplican por el mero hecho de navegar.
+   *
+   * Desde cualquier documento, la fila de navegacion de esa pagina ofrece los
+   * otros cuatro, asi que no se pierde acceso a nada.
+   *
+   * El respaldo al primero por orden es para el dia que Nando desactive
+   * `cookies` desde el panel: sin el, el enlace llevaria a una pagina que
+   * dice «no encontramos eso».
    *
    * Importa mas de lo que parece: el pie con los enlaces legales solo sale en
    * la zona de tienda, asi que en el portfolio y en la home ESTE es el unico
    * camino a la privacidad y al aviso legal.
    */
-  primerLegal = toSignal(
+  enlaceLegal = toSignal(
 	inject(LegalService).listar().pipe(
-	  map((docs) => docs[0]?.id ?? null),
+	  map((docs) => docs.find((d) => d.id === 'cookies')?.id ?? docs[0]?.id ?? null),
 	  catchError(() => of(null)),
 	),
 	{ initialValue: null as string | null },

@@ -34,13 +34,14 @@
            plantilla y en Firestore, y la copia que nadie miraba acabo
            afirmando algo falso sobre el consentimiento.
 
-           Lleva al primer documento activo por `orden`, no a uno fijo: si
-           Nando reordena o desactiva alguno, el enlace sigue llevando a algun
-           sitio. Desde esa pagina se alcanza el resto.
+           Lleva a `cookies`: quien pulsa esto esta mirando el trabajo de
+           Nando, no comprando, y las cookies son lo unico que se le aplica
+           por el mero hecho de navegar. Desde esa pagina, la fila de
+           navegacion ofrece los otros cuatro.
 
            Al navegar, Material cierra la hoja solo (`closeOnNavigation`). -->
-      @if (primerLegal(); as primero) {
-        <a class="link-hover-effect" [routerLink]="['/legal', primero]" (click)="irALegal()">LEGAL</a>
+      @if (enlaceLegal(); as destino) {
+        <a class="link-hover-effect" [routerLink]="['/legal', destino]" (click)="irALegal()">PRIVACY &amp; COOKIES</a>
       }
     </div>
 
