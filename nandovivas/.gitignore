@@ -52,3 +52,8 @@ Thumbs.db
 # La clave SECRETA de Stripe no está aquí ni en ningún archivo del proyecto:
 # vive en el gestor de secretos de Google y solo la ve el código del servidor.
 .firebase/
+
+# La huella de la build. La escribe `scripts/version.js` en cada compilación,
+# así que commitearla solo añadiría ruido: cambia la fecha en cada build.
+# Lo que importa de ella está publicado, no versionado.
+public/version.json
