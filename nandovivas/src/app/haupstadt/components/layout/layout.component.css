@@ -3,6 +3,11 @@
 }
 
 .admin-shell {
+  /* Lo necesita también la barra de guardado de Shipping, que va fija y tiene
+     que empezar donde acaba la barra lateral. Declarado aquí para que el ancho
+     se escriba en un solo sitio. */
+  --sidebar-ancho: 220px;
+
   display: flex;
   min-height: 100vh;
   background: #c7c7c7;
@@ -11,7 +16,7 @@
 
 /* ── SIDEBAR ── */
 .sidebar {
-  width: 220px;
+  width: var(--sidebar-ancho);
   background: #1a1a2e;
   display: flex;
   flex-direction: column;
@@ -156,4 +161,79 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/* ══ Aviso al salir con cambios sin guardar ═════════════════════════════════
+   El único diálogo del panel, y con motivo: la navegación está detenida
+   esperando respuesta. Las demás confirmaciones son botones que cambian de
+   texto, porque ahí no hay nada parado. */
+.salida-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;              /* por encima de la barra de guardado, que va en 50 */
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.salida-aviso {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  padding: 26px 28px 22px;
+  max-width: 420px;
+  font-family: 'Inter', sans-serif;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+}
+
+.salida-aviso p {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #1a1a1a;
+}
+
+.salida-botones {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* La jerarquía va al revés de lo habitual: lo que se ofrece es QUEDARSE.
+   Salir pierde trabajo, así que va en rojo y sin relleno — lo encuentra quien
+   lo busca, no quien pulsa de corrido. */
+.salida-botones button {
+  height: 30px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  transition: background .2s, border-color .2s, color .2s, opacity .15s;
+}
+
+.salida-botones .btn-quedarse {
+  background-color: #1a1a1a;
+  border-color: #1a1a1a;
+  color: #fff;
+}
+
+.salida-botones .btn-quedarse:hover {
+  opacity: .88;
+}
+
+.salida-botones .btn-salir {
+  color: #c00;
+  border-color: rgba(204, 0, 0, 0.3);
+}
+
+.salida-botones .btn-salir:hover {
+  background: #c00;
+  border-color: #c00;
+  color: #fff;
 }

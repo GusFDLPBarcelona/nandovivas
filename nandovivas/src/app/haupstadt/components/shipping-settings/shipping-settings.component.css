@@ -1,6 +1,9 @@
 .page {
   padding: 24px;
   max-width: 1040px;
+  /* Hueco para la barra fija. Se reserva siempre, también cuando la barra no
+     está: reservarlo solo al aparecer haría saltar el final de la página. */
+  padding-bottom: 72px;
 }
 
 .topbar {
@@ -466,13 +469,29 @@
   max-width: 78ch;
 }
 
+/* ── Barra de guardado, fija al pie ──
+   En fila y no en columna: así mide 45px en vez de los 80 que ocupaba apilada.
+   Empieza donde acaba la barra lateral (`--sidebar-ancho`, declarado en el
+   layout) para no taparle «Cerrar sesión». Por debajo del aviso de salida,
+   que está en 100. */
 .guardar-barra {
+  position: fixed;
+  left: var(--sidebar-ancho, 220px);
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+
+  padding: 8px 24px;
+  background: #fff;
+  border-top: 1px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.1);
 }
 
 /* Todos los botones de la barra comparten altura: el ancho lo decide el texto,
@@ -482,6 +501,10 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.guardar-barra .guardar-acciones button {
+  height: 28px;
 }
 
 .guardar-acciones button {
@@ -547,7 +570,6 @@
 
 .pendiente {
   font-size: 12px;
-  opacity: 0.6;
 }
 
 .mensaje {

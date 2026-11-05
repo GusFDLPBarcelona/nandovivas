@@ -1,4 +1,5 @@
-import { Component, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { PantallaConCambios } from '../../guards/cambios-sin-guardar.guard';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -22,7 +23,23 @@ interface ColorEntry {
   templateUrl: './shop-form.component.html',
   styleUrl: './shop-form.component.css'
 })
-export class ShopFormComponent implements OnInit {
+export class ShopFormComponent implements OnInit, PantallaConCambios {
+  // ── Cambios sin guardar ───────────────────────────────────────────────────
+
+  /** Reactive Forms ya lleva la cuenta: `dirty` se enciende al primer cambio
+   *  del usuario y lo apaga `markAsPristine()` al guardar. */
+  hayCambios(): boolean {
+    return this.form.dirty;
+  }
+
+  /** Cerrar la pestaña o recargar no pasa por el router; solo lo frena esto. */
+  @HostListener('window:beforeunload', ['$event'])
+  avisarAlCerrar(evento: BeforeUnloadEvent): void {
+    if (!this.hayCambios()) return;
+    evento.preventDefault();
+    evento.returnValue = '';
+  }
+
   private fb             = inject(FormBuilder);
   private route          = inject(ActivatedRoute);
   private router         = inject(Router);
@@ -271,6 +288,7 @@ export class ShopFormComponent implements OnInit {
   async confirmDelete() {
     if (!this.editId) return;
     await this.productsService.deleteProduct(this.editId);
+    this.form.markAsPristine();   // ya no hay producto que guardar
     this.router.navigate(['/haupstadt/shop']);
   }
 
@@ -349,9 +367,13 @@ export class ShopFormComponent implements OnInit {
 
       if (this.isEditMode && this.editId) {
         await this.productsService.updateProduct(this.editId, data);
+        // Sin esto el formulario sigue «sucio» y el guardia avisaría de
+        // cambios sin guardar justo DESPUÉS de haber guardado bien.
+        this.form.markAsPristine();
         this.router.navigate(['/haupstadt/shop']);
       } else {
         const newId = await this.productsService.createProduct(data);
+        this.form.markAsPristine();
         this.router.navigate(['/haupstadt/shop', newId]);
       }
     } catch (err: any) {

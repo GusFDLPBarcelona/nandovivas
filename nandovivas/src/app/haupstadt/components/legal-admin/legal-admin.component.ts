@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LegalAdminService } from '../../services/legal-admin.service';
 import { DocumentoLegal, VersionLegal } from '../../../interfaces/legal';
 import { renderizarMarkdown } from '../../../shared/markdown';
+import { PantallaConCambios } from '../../guards/cambios-sin-guardar.guard';
 
 /**
  * Los textos legales.
@@ -26,7 +27,7 @@ import { renderizarMarkdown } from '../../../shared/markdown';
   templateUrl: './legal-admin.component.html',
   styleUrls: ['./legal-admin.component.css', '../../../shared/texto-legal.css'],
 })
-export class LegalAdminComponent implements OnInit {
+export class LegalAdminComponent implements OnInit, PantallaConCambios {
   private legalAdmin = inject(LegalAdminService);
   private destroyRef = inject(DestroyRef);
 
@@ -44,7 +45,26 @@ export class LegalAdminComponent implements OnInit {
 
   /** Mismo patrón que las tarifas de envío: el botón de guardar solo se
    *  enciende si de verdad hay algo distinto que guardar. */
-  hayCambios = computed(() => JSON.stringify(this.editando()) !== this.guardado());
+  hayCambios = computed(() =>
+    // Sin documento abierto no hay nada que perder. Sin esta primera
+    // condición `JSON.stringify(null)` daría `"null"`, que no es igual a la
+    // cadena vacía de `guardado`, y el guardia preguntaría al salir de Legal
+    // aunque no se hubiera abierto ningún texto.
+    this.editando() !== null && JSON.stringify(this.editando()) !== this.guardado(),
+  );
+
+  /** La llama el guardia de la ruta al elegir salir perdiendo lo escrito. */
+  descartarCambios(): void {
+    this.cancelar();
+  }
+
+  /** Cerrar la pestaña o recargar no pasa por el router; solo lo frena esto. */
+  @HostListener('window:beforeunload', ['$event'])
+  avisarAlCerrar(evento: BeforeUnloadEvent): void {
+    if (!this.hayCambios()) return;
+    evento.preventDefault();
+    evento.returnValue = '';
+  }
 
   vistaPrevia = signal(false);
   /** Se ha pedido salir del editor teniendo cambios sin guardar. */

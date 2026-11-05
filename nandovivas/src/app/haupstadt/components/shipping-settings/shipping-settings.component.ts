@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -6,6 +6,7 @@ import { take } from 'rxjs';
 import { ShippingService, TARIFAS_INICIALES } from '../../../services/shipping.service';
 import { ServicioEnvio, ZonaEnvio } from '../../../interfaces/shipping';
 import { CONTINENTES, nombrePais } from '../../../shared/countries';
+import { PantallaConCambios } from '../../guards/cambios-sin-guardar.guard';
 
 /**
  * Tarifas de envío.
@@ -22,7 +23,7 @@ import { CONTINENTES, nombrePais } from '../../../shared/countries';
   templateUrl: './shipping-settings.component.html',
   styleUrls: ['./shipping-settings.component.css'],
 })
-export class ShippingSettingsComponent implements OnInit {
+export class ShippingSettingsComponent implements OnInit, PantallaConCambios {
   private shippingService = inject(ShippingService);
 
   readonly continentes = CONTINENTES;
@@ -51,6 +52,7 @@ export class ShippingSettingsComponent implements OnInit {
   confirmandoZona     = signal<string | null>(null);
   confirmandoServicio = signal<string | null>(null);
   confirmandoCancelar = signal(false);
+
 
   hayCambios = computed(() => JSON.stringify(this.zonas()) !== this.guardado());
 
@@ -272,6 +274,30 @@ export class ShippingSettingsComponent implements OnInit {
     return avisos;
   });
 
+  // ── Salir con cambios sin guardar ───────────────────────────────────────
+
+  /**
+   * La llama el guardia de la ruta cuando el usuario elige salir perdiendo lo
+   * escrito. Reutiliza el botón «Cancelar», que ya restaura la copia de lo
+   * último guardado.
+   */
+  descartarCambios(): void {
+    this.cancelarCambios();
+  }
+
+  /**
+   * Cerrar la pestaña, recargar o teclear otra dirección NO pasa por el
+   * router, así que el guardia no se entera. Solo el navegador puede frenar
+   * eso, y a cambio pone su propio texto: desde 2016 no se puede personalizar
+   * —se usaba para engañar—, así que aquí solo se decide si sale o no.
+   */
+  @HostListener('window:beforeunload', ['$event'])
+  avisarAlCerrar(evento: BeforeUnloadEvent): void {
+    if (!this.hayCambios()) return;
+    evento.preventDefault();
+    evento.returnValue = '';   // lo que aún piden los navegadores antiguos
+  }
+
   // ── Guardar y cancelar ──────────────────────────────────────────────────
   pedirCancelar(): void {
     this.confirmandoCancelar.set(!this.confirmandoCancelar());
@@ -298,9 +324,9 @@ export class ShippingSettingsComponent implements OnInit {
       await this.shippingService.saveSettings({ zonas });
       this.guardado.set(JSON.stringify(zonas));
       this.sinGuardar.set(false);
-      this.mensaje.set('Tarifas guardadas.');
+      this.mensaje.set('Cambios guardados.');
     } catch {
-      this.mensaje.set('No se pudieron guardar las tarifas.');
+      this.mensaje.set('No se pudieron guardar los cambios.');
     } finally {
       this.guardando.set(false);
       this.limpiarConfirmaciones();

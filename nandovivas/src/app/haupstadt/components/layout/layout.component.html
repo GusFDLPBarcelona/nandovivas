@@ -49,3 +49,30 @@
   </div>
 
 </div>
+
+<!-- ══ Aviso al salir con cambios sin guardar ════════════════════════════════
+     Uno solo para todo el panel: lo dispara el guardia de la ruta a través de
+     `ConfirmarSalidaService`, desde cualquier pantalla.
+
+     Va fijo y no en línea como las demás confirmaciones del panel: la
+     navegación está detenida esperando respuesta. Un aviso en línea al final
+     de una página larga no se vería — pasó el 4 de noviembre con «Hay cambios
+     sin guardar», que estaba en pantalla y nadie vio.                       -->
+@if (salida.preguntando()) {
+  <div class="salida-fondo">
+    <div class="salida-aviso" role="alertdialog" aria-labelledby="salida-texto">
+      <p id="salida-texto">
+        Hay cambios sin guardar.<br />
+        Si sales ahora se pierden.
+      </p>
+      <div class="salida-botones">
+        <button type="button" class="btn-quedarse" (click)="salida.contestar(false)">
+          Seguir editando
+        </button>
+        <button type="button" class="btn-salir" (click)="salida.contestar(true)">
+          Salir sin guardar
+        </button>
+      </div>
+    </div>
+  </div>
+}

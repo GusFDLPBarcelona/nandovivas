@@ -1,4 +1,5 @@
-import { Component, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { PantallaConCambios } from '../../guards/cambios-sin-guardar.guard';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { take } from 'rxjs';
@@ -16,7 +17,23 @@ const CATEGORIES = ['Editorial', 'Branding', 'Typography', 'Packaging', 'Illustr
   templateUrl: './work-form.component.html',
   styleUrl: './work-form.component.css'
 })
-export class WorkFormComponent implements OnInit {
+export class WorkFormComponent implements OnInit, PantallaConCambios {
+  // ── Cambios sin guardar ───────────────────────────────────────────────────
+
+  /** Reactive Forms ya lleva la cuenta: `dirty` se enciende al primer cambio
+   *  del usuario y lo apaga `markAsPristine()` al guardar. */
+  hayCambios(): boolean {
+    return this.form.dirty;
+  }
+
+  /** Cerrar la pestaña o recargar no pasa por el router; solo lo frena esto. */
+  @HostListener('window:beforeunload', ['$event'])
+  avisarAlCerrar(evento: BeforeUnloadEvent): void {
+    if (!this.hayCambios()) return;
+    evento.preventDefault();
+    evento.returnValue = '';
+  }
+
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -336,6 +353,9 @@ export class WorkFormComponent implements OnInit {
         await this.galleryService.addGalleryItem(galleryData as any);
       }
 
+      // Sin esto el formulario sigue «sucio» y el guardia avisaría de
+      // cambios sin guardar justo DESPUÉS de haber guardado bien.
+      this.form.markAsPristine();
       this.router.navigate(['/haupstadt/work']);
     } catch (err: any) {
       console.error('Error al guardar:', err?.code, err?.message, err);

@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, HostListener, inject, OnInit, signal } from '@angular/core';
+import { PantallaConCambios } from '../../guards/cambios-sin-guardar.guard';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { take } from 'rxjs';
@@ -12,7 +13,23 @@ import { StorageService } from '../../services/storage.service';
   templateUrl: './welcome-form.component.html',
   styleUrl: './welcome-form.component.css'
 })
-export class WelcomeFormComponent implements OnInit {
+export class WelcomeFormComponent implements OnInit, PantallaConCambios {
+  // ── Cambios sin guardar ───────────────────────────────────────────────────
+
+  /** Reactive Forms ya lleva la cuenta: `dirty` se enciende al primer cambio
+   *  del usuario y lo apaga `markAsPristine()` al guardar. */
+  hayCambios(): boolean {
+    return this.form.dirty;
+  }
+
+  /** Cerrar la pestaña o recargar no pasa por el router; solo lo frena esto. */
+  @HostListener('window:beforeunload', ['$event'])
+  avisarAlCerrar(evento: BeforeUnloadEvent): void {
+    if (!this.hayCambios()) return;
+    evento.preventDefault();
+    evento.returnValue = '';
+  }
+
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -66,6 +83,9 @@ export class WelcomeFormComponent implements OnInit {
     const file = input.files?.[0];
     if (!file) return;
     this.selectedFile = file;
+    // La foto no forma parte del FormGroup, así que `dirty` no se enteraría
+    // de que hay algo pendiente: elegir imagen y salir no avisaría de nada.
+    this.form.markAsDirty();
     // Muestra preview local del archivo sin necesidad de subirlo aún
     const reader = new FileReader();
     reader.onload = () => this.previewUrl.set(reader.result as string);
@@ -106,6 +126,9 @@ export class WelcomeFormComponent implements OnInit {
         await this.galleryService.addGalleryItem(data as any);
       }
 
+      // Sin esto el formulario sigue «sucio» y el guardia avisaría de
+      // cambios sin guardar justo DESPUÉS de haber guardado bien.
+      this.form.markAsPristine();
       this.router.navigate(['/haupstadt/carousel']);
     } catch (err: any) {
       console.error('Error al guardar:', err?.code, err?.message, err);

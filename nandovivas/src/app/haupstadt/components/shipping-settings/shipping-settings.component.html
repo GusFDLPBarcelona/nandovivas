@@ -257,11 +257,17 @@
         </ul>
       }
 
+      <!-- Fija al pie de la pantalla, y solo cuando hay algo que atender.
+           Sin cambios ni mensaje no tiene nada que ofrecer: «Guardar cambios»
+           estaría apagado y «Cancelar» no saldría. Va fija porque el 4 de
+           noviembre «Hay cambios sin guardar» SÍ estaba en pantalla, al final
+           de una página que baja doscientos países, y no se vio. -->
+      @if (hayCambios() || mensaje()) {
       <div class="guardar-barra">
         <div class="guardar-acciones">
           <button class="btn-guardar" (click)="guardar()"
                   [disabled]="guardando() || !hayCambios() || problemas().length > 0">
-            {{ guardando() ? 'Guardando…' : 'Guardar tarifas' }}
+            {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}
           </button>
 
           @if (hayCambios()) {
@@ -274,17 +280,16 @@
           }
         </div>
 
-        @if (hayCambios() || mensaje()) {
-          <p class="guardar-estado">
-            @if (hayCambios()) {
-              <span class="pendiente">Hay cambios sin guardar.</span>
-            }
-            @if (mensaje()) {
-              <span class="mensaje">{{ mensaje() }}</span>
-            }
-          </p>
-        }
+        <p class="guardar-estado">
+          @if (hayCambios()) {
+            <span class="pendiente">Hay cambios sin guardar.</span>
+          }
+          @if (mensaje()) {
+            <span class="mensaje">{{ mensaje() }}</span>
+          }
+        </p>
       </div>
+      }
     }
   </div>
 </div>
