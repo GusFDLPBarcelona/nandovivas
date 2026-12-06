@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Storage, ref, uploadBytes, getDownloadURL } from '@angular/fire/storage';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class StorageService {
   private storage = inject(Storage);
 

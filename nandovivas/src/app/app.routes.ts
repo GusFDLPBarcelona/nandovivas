@@ -1,7 +1,5 @@
 import { Routes } from '@angular/router';
 import { ProjectResolver } from './resolvers/project.resolver';
-import { ProjectDetailComponent } from './components/project-detail/project-detail.component';
-import { ProductDetailComponent } from './components/product-detail/product-detail.component';
 import { ProductResolver } from './resolvers/product.resolver';
 
 export const routes: Routes = [
@@ -52,12 +50,14 @@ export const routes: Routes = [
   },
   {
     path: 'project-detail/:slug',
-    component: ProjectDetailComponent,
+    loadComponent: () =>
+      import('./components/project-detail/project-detail.component').then((m) => m.ProjectDetailComponent),
     resolve: { project: ProjectResolver }
   },
   {
     path: 'product-detail/:slug',
-    component: ProductDetailComponent,
+    loadComponent: () =>
+      import('./components/product-detail/product-detail.component').then((m) => m.ProductDetailComponent),
     resolve: { product: ProductResolver }
   },
   {

@@ -2,7 +2,6 @@ import { Component, inject, OnInit, HostBinding, HostListener, ElementRef } from
 import { Router } from '@angular/router';
 import { RouterModule } from '@angular/router';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
-import { ContactComponent } from '../contact/contact.component';
 import { CommonModule } from '@angular/common';
 import { NavbarService } from '../../services/navbar.service';
 import { CartService } from '../../services/cart.service';
@@ -55,7 +54,9 @@ export class NavbarComponent implements OnInit {
     this.navigateAndCloseMenu();
   }
 
-  openContactSheet(): void {
+  // La hoja se descarga la primera vez que se abre, no con la carga inicial.
+  async openContactSheet(): Promise<void> {
+    const { ContactComponent } = await import('../contact/contact.component');
     this.bottomSheet.open(ContactComponent);
   }
 }
