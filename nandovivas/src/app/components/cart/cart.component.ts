@@ -47,7 +47,6 @@ export class CartComponent {
   executeClear(): void  { this.cartService.clear(); this.confirmingClear.set(false); }
 
   checkout(): void {
-    // Pasarela de pago pendiente — mientras tanto, aviso de "en construcción"
     this.router.navigate(['/checkout']);
   }
 }

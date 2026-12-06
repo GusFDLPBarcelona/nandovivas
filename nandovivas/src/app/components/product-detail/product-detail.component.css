@@ -462,8 +462,8 @@
 
 .cart-links {
   /* Sin margin-top: auto — los links van justo debajo de los botones, no al fondo.
-     OJO: quitar esta propiedad rompió la columna de imagen en agosto (ver memoria
-     seccion 26). Ahora es seguro porque .images-col ya no puede desbordar:
+     OJO: quitar esta propiedad rompió la columna de imagen en agosto
+     de 2026. Ahora es seguro porque .images-col ya no puede desbordar:
      encoge sola y el padding se adapta en pantallas bajas. */
   display: flex;
   flex-direction: row;

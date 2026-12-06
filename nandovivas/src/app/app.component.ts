@@ -39,7 +39,7 @@ export class AppComponent {
   //   - La ficha de producto. Su `.product-layout` mide exactamente el alto de
   //     la ventana (`100vh` menos los paddings) y la columna de informacion
   //     scrollea por dentro con la barra oculta. Es una pieza que costo
-  //     resolver (ver memoria, seccion 26) y un pie debajo le anade un scroll
+  //     resolver, y un pie debajo le anade un scroll
   //     de pagina a algo disenado para no tenerlo.
   //   - Las paginas legales. Tienen arriba su propia fila de navegacion con
   //     los mismos cinco enlaces, y ademas subraya en cual estas. El pie

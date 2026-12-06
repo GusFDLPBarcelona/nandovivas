@@ -8,10 +8,6 @@
 
   <h1 class="page-title">Checkout</h1>
 
-  <!-- ETAPA C: acuse provisional. La página de pedido confirmado, con su
-       propia dirección, es la pieza siguiente — y hace falta de verdad porque
-       las tarjetas que piden 3D Secure vuelven del banco a una dirección, no a
-       un estado guardado en memoria. -->
   @if (!cartService.itemCount()) {
     <p class="vacio">
       Your cart is empty. <a routerLink="/shop">Continue shopping</a>.
@@ -26,9 +22,7 @@
            así el formulario mantiene siempre la misma altura, sin saltos. -->
       <section class="datos">
 
-        <!-- ETAPA 2: cada sección guarda su propio contenido y solo se ve el de
-             la activa. El bloque del envío sigue en la columna derecha; se
-             traslada aquí en el paso siguiente. -->
+        <!-- Cada sección guarda su propio contenido y solo se ve el de la activa. -->
         @for (s of SECCIONES; track s.id) {
           <div class="seccion" [class.activa]="paso() === s.id">
             <button type="button" class="seccion-cabecera"
