@@ -1,6 +1,6 @@
-/* ===== Owl Carousel (mantenemos tal cual) ===== */
-@import "ngx-owl-carousel-o/lib/styles/scss/owl.carousel";
-@import "ngx-owl-carousel-o/lib/styles/scss/owl.theme.default";
+/* Los estilos de Owl Carousel se cargan desde angular.json, en su version CSS ya
+ * compilada. Importados aqui en SCSS, el compilador de los tests no sabia leerlos.
+ */
 @import "./variables.css";
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
 
