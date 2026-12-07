@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Firestore, doc, docData, setDoc } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
 import { ShippingSettings, ZonaEnvio } from '../interfaces/shipping';
+import { resolverZona } from '../shared/zonas-envio';
 
 /**
  * Tarifas de envío guardadas en `settings/shipping`.
@@ -78,25 +79,8 @@ export class ShippingService {
     return setDoc(this.ref, { zonas: data.zonas });
   }
 
-  /**
-   * Elige la zona que corresponde a un destino. Replica la lógica del servidor
-   * para poder mostrar el precio en pantalla; el importe que se cobra lo
-   * calcula siempre la función, no esto.
-   */
+  /** Ver shared/zonas-envio.ts. Se ofrece también aquí para el checkout. */
   resolverZona(zonas: ZonaEnvio[], pais: string, codigoPostal = ''): ZonaEnvio | null {
-    const paisNormalizado = (pais || '').toUpperCase();
-    const cp = (codigoPostal || '').replace(/\s/g, '');
-
-    const conPrefijo = zonas.filter(z => z.cpPrefijos?.length);
-    const sinPrefijo = zonas.filter(z => !z.cpPrefijos?.length);
-
-    for (const zona of conPrefijo) {
-      if (!zona.paises.includes(paisNormalizado)) continue;
-      if (zona.cpPrefijos!.some(p => cp.startsWith(p))) return zona;
-    }
-    for (const zona of sinPrefijo) {
-      if (zona.paises.includes(paisNormalizado)) return zona;
-    }
-    return sinPrefijo.find(z => z.paises.includes('*')) ?? null;
+    return resolverZona(zonas, pais, codigoPostal);
   }
 }
