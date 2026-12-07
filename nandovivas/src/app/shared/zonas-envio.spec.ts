@@ -1,4 +1,4 @@
-import { resolverZona } from './zonas-envio';
+import { conflictosEntreZonas, resolverZona } from './zonas-envio';
 import { ZonaEnvio } from '../interfaces/shipping';
 import { TARIFAS_INICIALES } from '../services/shipping.service';
 
@@ -89,5 +89,31 @@ describe('resolverZona', () => {
 
       expect(resolverZona(zonas, 'AR')?.id).toBe('mundo');
     });
+  });
+});
+
+describe('conflictosEntreZonas', () => {
+  it('no encuentra nada en las tarifas de arranque', () => {
+    expect(conflictosEntreZonas(TARIFAS_INICIALES.zonas)).toEqual([]);
+  });
+
+  it('avisa si el comodín está en dos zonas, y dice cuáles', () => {
+    const avisos = conflictosEntreZonas([zona('España', ['ES', '*']), zona('Resto del mundo', ['*'])]);
+
+    expect(avisos.length).toBe(1);
+    expect(avisos[0]).toContain('España, Resto del mundo');
+  });
+
+  it('avisa si un país está en dos zonas, con su nombre', () => {
+    const avisos = conflictosEntreZonas(
+      [zona('Europa Zona 1', ['RO', 'FR']), zona('Europa Zona 2', ['RO'])],
+      codigo => (codigo === 'RO' ? 'Rumanía' : codigo),
+    );
+
+    expect(avisos).toEqual(['Rumanía está en dos zonas: Europa Zona 1, Europa Zona 2. Quítalo de una.']);
+  });
+
+  it('deja que una zona con prefijos comparta país: Canarias y España', () => {
+    expect(conflictosEntreZonas([zona('España', ['ES']), zona('Canarias', ['ES'], ['35', '38'])])).toEqual([]);
   });
 });

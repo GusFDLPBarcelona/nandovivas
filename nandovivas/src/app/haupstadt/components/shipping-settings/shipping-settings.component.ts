@@ -6,6 +6,7 @@ import { take } from 'rxjs';
 import { ShippingService, TARIFAS_INICIALES } from '../../../services/shipping.service';
 import { ServicioEnvio, ZonaEnvio } from '../../../interfaces/shipping';
 import { CONTINENTES, nombrePais } from '../../../shared/countries';
+import { conflictosEntreZonas } from '../../../shared/zonas-envio';
 import { PantallaConCambios } from '../../guards/cambios-sin-guardar.guard';
 
 /**
@@ -271,6 +272,8 @@ export class ShippingSettingsComponent implements OnInit, PantallaConCambios {
         if (!(Number(servicio.precio) >= 0)) avisos.push(`Precio no válido en «${nombre}».`);
       }
     }
+    // Zonas que se pisan: el comodín en dos, o un país repetido.
+    avisos.push(...conflictosEntreZonas(zonas, c => nombrePais(c)));
     return avisos;
   });
 
