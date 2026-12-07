@@ -36,6 +36,10 @@ function limpiarBloque(html: string): string {
       if (!ETIQUETAS_PERMITIDAS.includes(n)) return '';
       return etiqueta.startsWith('</') ? `</${n}>` : `<${n}>`;
     })
+    // Lo que queda con forma de etiqueta sin serlo —una sin cerrar al final,
+    // un `<` suelto— se escribe como texto. Sin esto, `<img src=x onerror=…`
+    // pasaba entero y el navegador lo cerraba con el </p> de despues.
+    .replace(/<(?!\/?(?:b|strong|i|em|u)>|br>)/gi, '&lt;')
     // Saltos pegados al principio o al final del bloque: los decide el CSS
     .replace(/^(?:\s|<br>)+/i, '')
     .replace(/(?:\s|<br>)+$/i, '')
