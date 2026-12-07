@@ -3,6 +3,16 @@ import { defineSecret } from "firebase-functions/params";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import Stripe from "stripe";
+import {
+  ItemPedido,
+  ZonaEnvio,
+  agruparItems,
+  calcularEnvio,
+  precioEnCentimos,
+  resolverZona,
+  stockDisponible,
+  texto,
+} from "./reglas";
 
 /**
  * Cobro con Stripe — creación del intento de pago.
@@ -36,12 +46,6 @@ function db(): FirebaseFirestore.Firestore {
   return firestore;
 }
 
-interface ItemPedido {
-  productId: string;
-  size?: string;
-  color?: string;
-  quantity: number;
-}
 
 /** Datos de quien compra y adónde va el paquete. */
 interface DatosEnvio {
@@ -55,71 +59,6 @@ interface DatosEnvio {
   pais: string;
 }
 
-interface ServicioEnvio {
-  id: string;
-  nombre: string;
-  precio: number; // en euros, tal como lo escribe Nando en el admin
-  plazo?: string;
-}
-
-interface ZonaEnvio {
-  id: string;
-  nombre: string;
-  paises: string[]; // códigos ISO ("ES", "FR"...) o ["*"] para el resto del mundo
-  cpPrefijos?: string[]; // opcional: separa Canarias, Baleares, Ceuta y Melilla, que también son "ES"
-  gratisDesde?: number | null; // importe de pedido a partir del cual el envío no se cobra
-  servicios: ServicioEnvio[];
-}
-
-/**
- * Unidades disponibles de la combinación exacta pedida. Refleja la misma lógica
- * que la ficha de producto, pero aquí es la que manda: el cliente no puede
- * falsearla.
- */
-function stockDisponible(producto: any, size?: string, color?: string): number {
-  if (producto.outOfStock === true) return 0;
-  if (!producto.hasColors && !producto.hasSizes) return producto.stock ?? 0;
-  if (producto.hasSizes && !producto.hasColors) {
-    return (producto.sizes ?? []).find((s: any) => s.label === size)?.stock ?? 0;
-  }
-  if (producto.hasColors && !producto.hasSizes) {
-    return (producto.colors ?? []).find((c: any) => c.name === color)?.stock ?? 0;
-  }
-  const col = (producto.colors ?? []).find((c: any) => c.name === color);
-  return (col?.sizes ?? []).find((s: any) => s.label === size)?.stock ?? 0;
-}
-
-/**
- * Elige la zona de envío que corresponde al destino. Las zonas con prefijos de
- * código postal se comprueban primero, por ser las más específicas.
- */
-function resolverZona(zonas: ZonaEnvio[], pais: string, codigoPostal: string): ZonaEnvio | null {
-  const paisNormalizado = (pais || "").toUpperCase();
-  const cp = (codigoPostal || "").replace(/\s/g, "");
-
-  const conPrefijo = zonas.filter((z) => z.cpPrefijos?.length);
-  const sinPrefijo = zonas.filter((z) => !z.cpPrefijos?.length);
-
-  for (const zona of conPrefijo) {
-    if (!zona.paises.includes(paisNormalizado)) continue;
-    if (zona.cpPrefijos!.some((p) => cp.startsWith(p))) return zona;
-  }
-  for (const zona of sinPrefijo) {
-    if (zona.paises.includes(paisNormalizado)) return zona;
-  }
-  return sinPrefijo.find((z) => z.paises.includes("*")) ?? null;
-}
-
-/**
- * Normaliza un texto que llega del navegador: lo convierte a cadena, le quita
- * los espacios de los extremos y lo recorta.
- *
- * El recorte no es manía: esta función es pública, y sin un límite cualquiera
- * podría mandar un "nombre" de diez megas y llenarnos la base de datos.
- */
-function texto(valor: unknown, maximo: number): string {
-  return String(valor ?? "").trim().slice(0, maximo);
-}
 
 /**
  * Número de pedido legible, del estilo NV-1001.
@@ -284,32 +223,12 @@ export const createPaymentIntent = onRequest(
         centimos: number;
       }[] = [];
 
-      // Dos líneas con el mismo producto, talla y color son la MISMA combinación
-      // y hay que sumarlas antes de mirar el stock.
-      //
-      // Comprobándolas por separado, un carrito con la pieza repetida pasaría
-      // dos veces el mismo control — "¿queda una? sí", dicho dos veces — y una
-      // pieza única acabaría vendida a dos personas. El carrito del navegador ya
-      // las agrupa, pero esta función es pública y no puede apoyarse en eso.
-      const agrupados = new Map<string, ItemPedido>();
-      for (const item of items) {
-        const cantidad = Math.floor(Number(item.quantity) || 0);
-        if (cantidad < 1) {
-          res.status(400).json({ error: "Invalid quantity." });
-          return;
-        }
-        const clave = `${item.productId}|${item.size ?? ""}|${item.color ?? ""}`;
-        const previo = agrupados.get(clave);
-        if (previo) {
-          previo.quantity += cantidad;
-        } else {
-          agrupados.set(clave, {
-            productId: String(item.productId),
-            size: item.size,
-            color: item.color,
-            quantity: cantidad,
-          });
-        }
+      // Dos líneas con la misma combinación se suman antes de mirar el stock:
+      // ver agruparItems en reglas.ts.
+      const agrupados = agruparItems(items);
+      if (!agrupados) {
+        res.status(400).json({ error: "Invalid quantity." });
+        return;
       }
 
       // Tope de cortesía: ningún carrito real tiene cincuenta combinaciones
@@ -339,8 +258,8 @@ export const createPaymentIntent = onRequest(
           return;
         }
 
-        const precioCentimos = Math.round(Number(producto.price) * 100);
-        if (!Number.isFinite(precioCentimos) || precioCentimos <= 0) {
+        const precioCentimos = precioEnCentimos(producto.price);
+        if (precioCentimos === null) {
           res.status(500).json({ error: "There's a problem with the price of " + producto.name + ". Please contact us." });
           return;
         }
@@ -389,14 +308,9 @@ export const createPaymentIntent = onRequest(
         return;
       }
 
-      // Envío gratis a partir de cierto importe, si la zona lo tiene configurado.
-      // Se compara contra el subtotal de productos, nunca contra el total: si no,
-      // el propio coste del envío ayudaría a alcanzar el umbral.
-      const gratisDesdeCentimos =
-        zona.gratisDesde != null ? Math.round(Number(zona.gratisDesde) * 100) : null;
-      const envioGratis = gratisDesdeCentimos !== null && subtotalCentimos >= gratisDesdeCentimos;
-
-      const envioCentimos = envioGratis ? 0 : Math.round(Number(servicio.precio) * 100);
+      // Envío gratis a partir de cierto importe, si la zona lo tiene: ver
+      // calcularEnvio en reglas.ts.
+      const { centimos: envioCentimos, gratis: envioGratis } = calcularEnvio(subtotalCentimos, zona, servicio);
       const totalCentimos = subtotalCentimos + envioCentimos;
 
       // ── El pedido, antes que el cobro ───────────────────────────────────
