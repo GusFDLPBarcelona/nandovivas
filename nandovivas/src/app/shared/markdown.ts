@@ -65,10 +65,21 @@ function enLinea(texto: string): string {
     // correo se lee luego del propio texto del elemento. Si algun dia el
     // saneador se llevara la clase por delante, el correo seguiria viendose
     // como texto normal: se pierde la comodidad, no la informacion.
-    .replace(
-      /([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g,
-      '<span class="copiar">$1</span>',
-    );
+    //
+    // Solo fuera de los enlaces. Dentro del href, el <span> romperia la
+    // direccion; y como texto de un enlace, pulsarlo ya lleva a otro sitio.
+    // Se trocea por los <a> que acaban de crearse y se convierte el correo
+    // solo en los trozos de en medio.
+    .split(/(<a [^>]*>.*?<\/a>)/)
+    .map((trozo) =>
+      trozo.startsWith('<a ')
+        ? trozo
+        : trozo.replace(
+            /([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g,
+            '<span class="copiar">$1</span>',
+          ),
+    )
+    .join('');
 }
 
 export function renderizarMarkdown(fuente: string): string {
