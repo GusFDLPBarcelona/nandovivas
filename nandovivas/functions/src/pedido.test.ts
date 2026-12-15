@@ -18,12 +18,13 @@ const guardado = {
   emailEnviado: false,
   avisoEnviado: true,
   nota: "llamar antes de enviar",
+  etiquetaImpresa: fecha("2026-12-02T10:00:00.000Z"),
 };
 
 describe("pedidoParaCliente", () => {
   it("no deja salir nada interno", () => {
     const salida = JSON.stringify(pedidoParaCliente("id1", guardado));
-    for (const interno of ["pi_123", "stockDescontado", "nota interna", "emailEnviado", "avisoEnviado", "llamar antes", "abc"]) {
+    for (const interno of ["pi_123", "stockDescontado", "nota interna", "emailEnviado", "avisoEnviado", "llamar antes", "etiquetaImpresa", "abc"]) {
       assert.ok(!salida.includes(interno), `se ha escapado ${interno}`);
     }
   });
@@ -58,7 +59,12 @@ describe("leerCambio", () => {
   const bueno = { id: "AbC123", seguimiento: " PQ 123 \n", nota: " frágil ", enviar: true };
 
   it("limpia los espacios sobrantes", () => {
-    assert.deepEqual(leerCambio(bueno), { id: "AbC123", seguimiento: "PQ 123", nota: "frágil", enviar: true });
+    assert.deepEqual(leerCambio(bueno), { id: "AbC123", seguimiento: "PQ 123", nota: "frágil", etiqueta: false, enviar: true });
+  });
+
+  it("lo que no viene no aparece, para no borrarlo sin querer", () => {
+    assert.deepEqual(leerCambio({ id: "a", etiqueta: true }), { id: "a", etiqueta: true, enviar: false });
+    assert.deepEqual(leerCambio({ id: "a", nota: "" }), { id: "a", nota: "", etiqueta: false, enviar: false });
   });
 
   it("solo marca como enviado si se pide con un true de verdad", () => {
@@ -71,6 +77,7 @@ describe("leerCambio", () => {
     for (const malo of [
       undefined,
       {},
+      { id: "a" },
       { ...bueno, id: "otra/ruta" },
       { ...bueno, id: "" },
       { ...bueno, seguimiento: 5 },

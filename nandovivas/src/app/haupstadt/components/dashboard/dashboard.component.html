@@ -14,6 +14,27 @@
 
       <div class="stat-card">
         <div class="stat-card-header">
+          <span class="stat-card-title">Pedidos</span>
+          <span class="stat-card-icon">◰</span>
+        </div>
+        @if (recuento(); as r) {
+          <div class="stat-card-number">{{ r.nuevos }}</div>
+          <div class="stat-card-label">
+            {{ r.nuevos === 1 ? 'nuevo' : 'nuevos' }}<br>
+            {{ r.preparacion }} en preparación ·
+            {{ r.enviados }} {{ r.enviados === 1 ? 'enviado' : 'enviados' }}
+          </div>
+        } @else {
+          <div class="stat-card-number">–</div>
+          <div class="stat-card-label">
+            {{ pedidosError() ? 'No se han podido cargar. Entra en Pedidos para reintentarlo.' : 'Cargando…' }}
+          </div>
+        }
+        <a class="stat-card-action" routerLink="/haupstadt/pedidos">Gestionar</a>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-header">
           <span class="stat-card-title">Carousel</span>
           <span class="stat-card-icon">◧</span>
         </div>

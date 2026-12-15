@@ -9,7 +9,9 @@ export class EtiquetaService {
   private injector = inject(EnvironmentInjector);
   private actual: ComponentRef<EtiquetaEnvioComponent> | null = null;
 
-  async imprimir(pedido: PedidoPanel): Promise<void> {
+  /** Dice si llegó a abrirse la impresión. Que luego se cancele no se puede
+   *  saber: el navegador no lo cuenta. */
+  async imprimir(pedido: PedidoPanel): Promise<boolean> {
     this.quitar();
 
     const hueco = document.body.appendChild(document.createElement('app-etiqueta-envio'));
@@ -27,10 +29,11 @@ export class EtiquetaService {
     await document.fonts.ready;
 
     // Pulsaron otro pedido mientras cargaba: manda el último.
-    if (this.actual !== ref) return;
+    if (this.actual !== ref) return false;
 
     window.addEventListener('afterprint', () => this.quitar(ref), { once: true });
     window.print();
+    return true;
   }
 
   private quitar(ref = this.actual) {

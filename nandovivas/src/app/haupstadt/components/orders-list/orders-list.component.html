@@ -48,7 +48,12 @@
         <span class="fecha">{{ fecha(p.pagado) }}</span>
         <span class="total">{{ euros(p.totales.totalCentimos) }}</span>
         <!-- En los enviados ya lo dice el botón, con la fecha. -->
-        <span class="estado">{{ p.estado === 'enviado' ? '' : 'Por enviar' }}</span>
+        <span class="estado" [class.estado-nuevo]="faseDe(p) === 'nuevo'">
+          @switch (faseDe(p)) {
+            @case ('nuevo') { Nuevo }
+            @case ('preparacion') { En preparación }
+          }
+        </span>
         <span class="flecha" aria-hidden="true">▾</span>
       </button>
       <!-- Fuera del botón de la fila: un botón no puede llevar otro dentro. -->

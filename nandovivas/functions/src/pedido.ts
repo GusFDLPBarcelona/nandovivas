@@ -65,6 +65,8 @@ export function pedidoParaPanel(id: string, pedido: any) {
     emailEnviado: typeof pedido.emailEnviado === "boolean" ? pedido.emailEnviado : null,
     /** Lo mismo, con el aviso de que el paquete ha salido. */
     avisoEnviado: typeof pedido.avisoEnviado === "boolean" ? pedido.avisoEnviado : null,
+    /** Cuándo se imprimió la etiqueta por primera vez. */
+    etiquetaImpresa: aIso(pedido.etiquetaImpresa),
     /** Apunte de Nando. El cliente no la ve nunca. */
     nota: pedido.nota ?? "",
     /** Para abrir el cobro en Stripe. */
@@ -74,25 +76,33 @@ export function pedidoParaPanel(id: string, pedido: any) {
 
 export interface CambioPedido {
   id: string;
-  seguimiento: string;
-  nota: string;
-  /** Además de guardar, marcarlo como enviado y avisar al cliente. */
+  /** Estos dos solo vienen si cambian: lo que no viene, no se toca. */
+  seguimiento?: string;
+  nota?: string;
+  /** Se ha impreso la etiqueta: el pedido pasa a estar en preparación. */
+  etiqueta: boolean;
+  /** Marcarlo como enviado y avisar al cliente. */
   enviar: boolean;
 }
 
 /** Lee lo que manda el panel. `null` si no tiene la forma esperada. */
 export function leerCambio(cuerpo: any): CambioPedido | null {
-  const { id, seguimiento, nota, enviar } = cuerpo ?? {};
+  const { id, seguimiento, nota, etiqueta, enviar } = cuerpo ?? {};
   // Sin barras: con una, Firestore leería otra ruta en vez de un pedido.
   if (typeof id !== "string" || !/^[\w-]{1,64}$/.test(id)) return null;
-  if (typeof seguimiento !== "string" || seguimiento.length > 100) return null;
-  if (typeof nota !== "string" || nota.length > 2000) return null;
-  return {
-    id,
-    seguimiento: seguimiento.replace(/\s+/g, " ").trim(),
-    nota: nota.trim(),
-    enviar: enviar === true,
-  };
+
+  const cambio: CambioPedido = { id, etiqueta: etiqueta === true, enviar: enviar === true };
+  if (seguimiento !== undefined) {
+    if (typeof seguimiento !== "string" || seguimiento.length > 100) return null;
+    cambio.seguimiento = seguimiento.replace(/\s+/g, " ").trim();
+  }
+  if (nota !== undefined) {
+    if (typeof nota !== "string" || nota.length > 2000) return null;
+    cambio.nota = nota.trim();
+  }
+
+  const vacio = cambio.seguimiento === undefined && cambio.nota === undefined;
+  return vacio && !cambio.etiqueta && !cambio.enviar ? null : cambio;
 }
 
 /** Saca el token de la cabecera `Authorization: Bearer …`. */

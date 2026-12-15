@@ -75,7 +75,7 @@
 .resumen {
   width: 100%;
   display: grid;
-  grid-template-columns: 80px minmax(0, 1fr) 90px 90px 80px 160px 16px;
+  grid-template-columns: 80px minmax(0, 1fr) 90px 90px 105px 160px 16px;
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
@@ -119,6 +119,10 @@
 .estado {
   font-weight: 600;
   white-space: nowrap;
+  color: #1a202c;
+}
+
+.estado-nuevo {
   color: #7b341e;
 }
 
@@ -353,7 +357,7 @@ address span {
 /* ── PANTALLAS ESTRECHAS ──
    Sin columnas: lo que no cabe baja de línea. La barra lateral del panel ocupa
    220px también en el móvil, así que aquí puede quedar muy poco ancho. */
-@media (max-width: 1000px) {
+@media (max-width: 1030px) {
   .topbar,
   .content {
     padding-left: 14px;

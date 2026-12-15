@@ -94,8 +94,8 @@ const usuarioCorreo = defineSecret("GMAIL_USER");
 const claveCorreo = defineSecret("GMAIL_APP_PASSWORD");
 
 /**
- * Guarda el seguimiento y la nota de un pedido y, si se pide, lo marca como
- * enviado y avisa al cliente por correo.
+ * Cambia un pedido: guarda el seguimiento o la nota, anota que se imprimió la
+ * etiqueta, o lo marca como enviado y avisa al cliente por correo.
  */
 export const updateOrder = onRequest(
   { region: "europe-west1", invoker: "public", secrets: [usuarioCorreo, claveCorreo] },
@@ -139,8 +139,10 @@ export const updateOrder = onRequest(
           return { codigo: 409, error: "Ese pedido ya estaba marcado como enviado. Pulsa «Actualizar»." };
         }
         tx.update(ref, {
-          seguimiento: cambio.seguimiento || null,
-          nota: cambio.nota,
+          ...(cambio.seguimiento !== undefined ? { seguimiento: cambio.seguimiento || null } : {}),
+          ...(cambio.nota !== undefined ? { nota: cambio.nota } : {}),
+          // Cuenta la primera: reimprimir no cambia cuándo se empezó.
+          ...(cambio.etiqueta ? { etiquetaImpresa: pedido.etiquetaImpresa ?? FieldValue.serverTimestamp() } : {}),
           ...(cambio.enviar ? { estado: "enviado", enviado: FieldValue.serverTimestamp() } : {}),
         });
         return null;

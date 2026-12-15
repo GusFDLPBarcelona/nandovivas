@@ -3,6 +3,26 @@ import { Auth } from '@angular/fire/auth';
 import { environment } from '../../../environments/environment';
 import { PedidoPanel } from '../../interfaces/order';
 
+/** Lo que no se incluye, el servidor no lo toca. */
+export interface CambioPedido {
+  id: string;
+  seguimiento?: string;
+  nota?: string;
+  /** Se ha impreso la etiqueta. */
+  etiqueta?: true;
+  /** Marcarlo como enviado: el servidor avisa al cliente por correo. */
+  enviar?: true;
+}
+
+/**
+ * En qué punto está un pedido cobrado. «En preparación» lo marca imprimir la
+ * etiqueta, y no un botón aparte: un botón que no hace falta se olvida.
+ */
+export function faseDe(p: PedidoPanel): 'nuevo' | 'preparacion' | 'enviado' {
+  if (p.estado === 'enviado') return 'enviado';
+  return p.etiquetaImpresa ? 'preparacion' : 'nuevo';
+}
+
 /**
  * Los pedidos, para el panel.
  *
@@ -19,9 +39,8 @@ export class OrdersAdminService {
     return datos.pedidos ?? [];
   }
 
-  /** Guarda el seguimiento y la nota. Con `enviar`, además lo marca como
-   *  enviado y el servidor avisa al cliente por correo. */
-  async guardar(cambio: { id: string; seguimiento: string; nota: string; enviar: boolean }): Promise<PedidoPanel> {
+  /** Devuelve el pedido tal como ha quedado en el servidor. */
+  async guardar(cambio: CambioPedido): Promise<PedidoPanel> {
     const datos = await this.pedir(environment.updateOrderUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

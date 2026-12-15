@@ -4,7 +4,7 @@ import { PantallaConCambios } from '../../guards/cambios-sin-guardar.guard';
 import { LineaPedido, PedidoPanel } from '../../../interfaces/order';
 import { nombrePais } from '../../../shared/countries';
 import { EtiquetaService } from '../../services/etiqueta.service';
-import { OrdersAdminService } from '../../services/orders-admin.service';
+import { OrdersAdminService, faseDe } from '../../services/orders-admin.service';
 
 /** Lo que Nando escribe en un pedido, mientras no lo guarda. */
 interface Borrador {
@@ -43,6 +43,8 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
   /** El cursor está en el número de seguimiento. */
   enfocado = signal(false);
   errorGuardar = signal('');
+
+  readonly faseDe = faseDe;
 
   /** Por enviar, el más antiguo arriba: es el cliente que más lleva esperando. */
   porEnviar = computed(() => this.pedidos().filter(p => p.estado !== 'enviado').reverse());
@@ -126,10 +128,9 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
     this.errorGuardar.set('');
     const enviar = que === 'envio';
     const escrito = this.borrador(p);
-    const anterior: Borrador = { seguimiento: p.seguimiento ?? '', nota: p.nota ?? '' };
-    const cambio = enviar ? escrito : { ...anterior, [que]: escrito[que] };
     try {
-      const nuevo = await this.ordersService.guardar({ id: p.id, ...cambio, enviar });
+      const nuevo = await this.ordersService.guardar(
+        enviar ? { id: p.id, ...escrito, enviar } : { id: p.id, [que]: escrito[que] });
       this.pedidos.update(lista => lista.map(x => (x.id === p.id ? nuevo : x)));
       this.borradores.update(({ [p.id]: _, ...resto }) => {
         if (enviar) return resto;
@@ -173,8 +174,17 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
     ].filter(Boolean);
   }
 
-  imprimirEtiqueta(p: PedidoPanel) {
-    this.etiqueta.imprimir(p);
+  /** Imprimir la etiqueta es lo que pasa un pedido nuevo a «En preparación». */
+  async imprimirEtiqueta(p: PedidoPanel) {
+    const impresa = await this.etiqueta.imprimir(p);
+    if (!impresa || faseDe(p) !== 'nuevo') return;
+    this.errorGuardar.set('');
+    try {
+      const nuevo = await this.ordersService.guardar({ id: p.id, etiqueta: true });
+      this.pedidos.update(lista => lista.map(x => (x.id === p.id ? nuevo : x)));
+    } catch {
+      this.errorGuardar.set('La etiqueta se puede usar, pero el pedido sigue como nuevo: no se ha podido guardar el cambio.');
+    }
   }
 
   async copiarDireccion(p: PedidoPanel) {

@@ -26,6 +26,7 @@ describe('OrdersListComponent', () => {
     seguimiento: null,
     emailEnviado: true,
     avisoEnviado: null,
+    etiquetaImpresa: null,
     nota: '',
     pagoId: 'pi_123',
     ...extra,
@@ -66,6 +67,23 @@ describe('OrdersListComponent', () => {
     fixture.detectChanges();
 
     expect(textos('address span')).toEqual(['Laura Ejemplo', 'Carrer de Mostra 45', '46001 València', 'España']);
+  });
+
+  it('imprimir la etiqueta pasa el pedido de nuevo a en preparación, una sola vez', async () => {
+    spyOn(TestBed.inject(EtiquetaService), 'imprimir').and.resolveTo(true);
+    listar.and.resolveTo([pedido('NV-1')]);
+    guardar.and.resolveTo(pedido('NV-1', { etiquetaImpresa: '2026-12-02T10:00:00.000Z' }));
+    await montar();
+    expect(textos('.estado')).toEqual(['Nuevo']);
+    fixture.nativeElement.querySelector('.resumen').click();
+    fixture.detectChanges();
+
+    await pulsar('Imprimir etiqueta');
+    expect(guardar).toHaveBeenCalledOnceWith({ id: 'NV-1', etiqueta: true });
+    expect(textos('.estado')).toEqual(['En preparación']);
+
+    await pulsar('Imprimir etiqueta');
+    expect(guardar).toHaveBeenCalledTimes(1);
   });
 
   it('imprime la etiqueta del pedido y la quita al terminar', async () => {
@@ -147,7 +165,7 @@ describe('OrdersListComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(guardar).toHaveBeenCalledOnceWith({ id: 'NV-1', seguimiento: 'PQ1', nota: 'vieja', enviar: false });
+    expect(guardar).toHaveBeenCalledOnceWith({ id: 'NV-1', seguimiento: 'PQ1' });
     expect(fixture.nativeElement.querySelector('textarea').value).toBe('nueva');
     expect(fixture.componentInstance.hayCambios()).toBeTrue();
   });
