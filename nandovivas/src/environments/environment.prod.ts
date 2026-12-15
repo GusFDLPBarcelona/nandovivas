@@ -19,5 +19,6 @@ export const environment = {
   // Lectura del pedido ya cobrado, para la pagina de confirmacion.
   getOrderUrl: "https://europe-west1-nando-vivas.cloudfunctions.net/getOrder",
   // Todos los pedidos, para el panel. Solo contesta a administradores.
-  listOrdersUrl: "https://europe-west1-nando-vivas.cloudfunctions.net/listOrders"
+  listOrdersUrl: "https://europe-west1-nando-vivas.cloudfunctions.net/listOrders",
+  updateOrderUrl: "https://europe-west1-nando-vivas.cloudfunctions.net/updateOrder"
 };

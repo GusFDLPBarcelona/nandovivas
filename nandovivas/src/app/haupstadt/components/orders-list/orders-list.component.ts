@@ -1,8 +1,16 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { PantallaConCambios } from '../../guards/cambios-sin-guardar.guard';
 import { LineaPedido, PedidoPanel } from '../../../interfaces/order';
 import { nombrePais } from '../../../shared/countries';
+import { EtiquetaService } from '../../services/etiqueta.service';
 import { OrdersAdminService } from '../../services/orders-admin.service';
+
+/** Lo que Nando escribe en un pedido, mientras no lo guarda. */
+interface Borrador {
+  seguimiento: string;
+  nota: string;
+}
 
 @Component({
   selector: 'app-orders-list',
@@ -11,8 +19,9 @@ import { OrdersAdminService } from '../../services/orders-admin.service';
   templateUrl: './orders-list.component.html',
   styleUrl: './orders-list.component.css'
 })
-export class OrdersListComponent implements OnInit {
+export class OrdersListComponent implements OnInit, PantallaConCambios {
   private ordersService = inject(OrdersAdminService);
+  private etiqueta = inject(EtiquetaService);
 
   pedidos = signal<PedidoPanel[]>([]);
   cargando = signal(true);
@@ -22,6 +31,18 @@ export class OrdersListComponent implements OnInit {
   abiertoId = signal<string | null>(null);
   /** El pedido cuya dirección se acaba de copiar. */
   copiadoId = signal<string | null>(null);
+
+  /** Solo los pedidos tocados. Sobreviven a plegar el pedido y a «Actualizar». */
+  borradores = signal<Record<string, Borrador>>({});
+  /** El pedido que pide confirmación antes de marcarlo como enviado. */
+  confirmandoId = signal<string | null>(null);
+  guardandoId = signal<string | null>(null);
+  /** Lo último guardado, pedido y campo, para decir «Guardado ✓» en su sitio. */
+  guardado = signal('');
+  notaAbierta = signal(false);
+  /** El cursor está en el número de seguimiento. */
+  enfocado = signal(false);
+  errorGuardar = signal('');
 
   /** Por enviar, el más antiguo arriba: es el cliente que más lleva esperando. */
   porEnviar = computed(() => this.pedidos().filter(p => p.estado !== 'enviado').reverse());
@@ -46,6 +67,83 @@ export class OrdersListComponent implements OnInit {
   alternar(id: string) {
     this.abiertoId.update(actual => (actual === id ? null : id));
     this.copiadoId.set(null);
+    this.confirmandoId.set(null);
+    this.guardado.set('');
+    this.notaAbierta.set(false);
+    this.enfocado.set(false);
+    this.errorGuardar.set('');
+  }
+
+  borrador(p: PedidoPanel): Borrador {
+    return this.borradores()[p.id] ?? { seguimiento: p.seguimiento ?? '', nota: p.nota ?? '' };
+  }
+
+  escribir(p: PedidoPanel, campo: keyof Borrador, evento: Event) {
+    const valor = (evento.target as HTMLInputElement | HTMLTextAreaElement).value;
+    this.borradores.update(b => ({ ...b, [p.id]: { ...this.borrador(p), [campo]: valor } }));
+    this.guardado.set('');
+  }
+
+  cambiado(p: PedidoPanel, campo: keyof Borrador): boolean {
+    return this.borrador(p)[campo] !== (p[campo] ?? '');
+  }
+
+  hayCambios(): boolean {
+    return this.pedidos().some(p => this.cambiado(p, 'seguimiento') || this.cambiado(p, 'nota'));
+  }
+
+  descartarCambios() {
+    this.borradores.set({});
+  }
+
+  /** Cerrar la pestaña o recargar no pasa por el router; solo lo frena esto. */
+  @HostListener('window:beforeunload', ['$event'])
+  avisarAlCerrar(evento: BeforeUnloadEvent) {
+    if (!this.hayCambios()) return;
+    evento.preventDefault();
+    evento.returnValue = '';
+  }
+
+  /** Lo que se ve en el botón de la nota: que exista no puede pasar inadvertido. */
+  textoNota(p: PedidoPanel): string {
+    if (this.notaAbierta()) return 'Cerrar nota';
+    if (this.cambiado(p, 'nota')) return 'Nota sin guardar';
+    return p.nota ? 'Ver nota' : 'Añadir nota';
+  }
+
+  /** Abre el pedido, porque la pregunta y el seguimiento están dentro. */
+  pedirConfirmacion(p: PedidoPanel) {
+    if (this.abiertoId() !== p.id) this.alternar(p.id);
+    this.errorGuardar.set('');
+    this.confirmandoId.set(p.id);
+  }
+
+  /** Cada «Guardar» guarda lo suyo. Marcar como enviado guarda las dos cosas. */
+  async guardar(p: PedidoPanel, que: keyof Borrador | 'envio') {
+    if (this.guardandoId()) return;
+    this.guardandoId.set(p.id);
+    this.guardado.set('');
+    this.errorGuardar.set('');
+    const enviar = que === 'envio';
+    const escrito = this.borrador(p);
+    const anterior: Borrador = { seguimiento: p.seguimiento ?? '', nota: p.nota ?? '' };
+    const cambio = enviar ? escrito : { ...anterior, [que]: escrito[que] };
+    try {
+      const nuevo = await this.ordersService.guardar({ id: p.id, ...cambio, enviar });
+      this.pedidos.update(lista => lista.map(x => (x.id === p.id ? nuevo : x)));
+      this.borradores.update(({ [p.id]: _, ...resto }) => {
+        if (enviar) return resto;
+        // Lo que se guardó ya viene del servidor; lo otro sigue a medias.
+        const pendiente: Borrador = { ...escrito, [que]: nuevo[que] ?? '' };
+        return { ...resto, [p.id]: pendiente };
+      });
+      this.guardado.set(p.id + que);
+    } catch (e) {
+      this.errorGuardar.set(e instanceof Error ? e.message : 'No se ha podido guardar el pedido.');
+    } finally {
+      this.guardandoId.set(null);
+      this.confirmandoId.set(null);
+    }
   }
 
   /** Sin `DatePipe`: usarlo aquí metía 14 kB en la carga inicial de la tienda. */
@@ -73,6 +171,10 @@ export class OrdersListComponent implements OnInit {
       `${d.codigoPostal} ${d.ciudad}`.trim(),
       nombrePais(d.pais),
     ].filter(Boolean);
+  }
+
+  imprimirEtiqueta(p: PedidoPanel) {
+    this.etiqueta.imprimir(p);
   }
 
   async copiarDireccion(p: PedidoPanel) {

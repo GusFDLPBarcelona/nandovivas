@@ -4,6 +4,7 @@ import { provideStorage, getStorage } from '@angular/fire/storage';
 import { authGuard } from './guards/auth.guard';
 import { AuthService } from './services/auth.service';
 import { StorageService } from './services/storage.service';
+import { EtiquetaService } from './services/etiqueta.service';
 import { OrdersAdminService } from './services/orders-admin.service';
 // Las pantallas que acumulan cambios hasta pulsar «Guardar» llevan
 // `canDeactivate`. Sin él, salir de una de ellas tira lo escrito sin decir
@@ -24,6 +25,7 @@ export const haupstadtRoutes: Routes = [
       provideStorage(() => getStorage()),
       AuthService,
       StorageService,
+      EtiquetaService,
       OrdersAdminService,
     ],
     children: [
@@ -42,7 +44,8 @@ export const haupstadtRoutes: Routes = [
           },
           {
             path: 'pedidos',
-            loadComponent: () => import('./components/orders-list/orders-list.component').then(m => m.OrdersListComponent)
+            loadComponent: () => import('./components/orders-list/orders-list.component').then(m => m.OrdersListComponent),
+            canDeactivate: [cambiosSinGuardarGuard]
           },
           {
             path: 'carousel',

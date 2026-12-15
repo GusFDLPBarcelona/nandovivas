@@ -1,0 +1,28 @@
+<div class="izq">
+  <img src="assets/vivas_logo.svg" alt="Vivas">
+  <div class="pequeno">
+    <span class="rotulo">Remite</span>
+    {{ remitente.nombre }}<br>
+    {{ remitente.calle }}<br>
+    {{ remitente.ciudad }}<br>
+    {{ remitente.email }}<br><br>
+    Pedido <strong>{{ pedido().numero }}</strong>
+  </div>
+</div>
+
+<div class="der">
+  <div>
+    <span class="rotulo">Destinatario</span>
+    <div class="grande">{{ pedido().cliente.nombre }}</div>
+    <div class="calle">{{ pedido().direccion.linea1 }}</div>
+    @if (pedido().direccion.linea2) {
+      <div class="calle">{{ pedido().direccion.linea2 }}</div>
+    }
+    <div class="grande">{{ pedido().direccion.codigoPostal }} {{ pedido().direccion.ciudad }}</div>
+    <div class="calle">{{ nombrePais(pedido().direccion.pais) }}</div>
+    @if (pedido().cliente.telefono) {
+      <div class="pequeno telefono">Tel. {{ pedido().cliente.telefono }}</div>
+    }
+  </div>
+  <div class="sello">Hueco para la pegatina<br>de Correos</div>
+</div>

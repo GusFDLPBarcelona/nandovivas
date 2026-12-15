@@ -75,7 +75,7 @@
 .resumen {
   width: 100%;
   display: grid;
-  grid-template-columns: 80px minmax(0, 1fr) 90px 90px 90px 16px;
+  grid-template-columns: 80px minmax(0, 1fr) 90px 90px 80px 160px 16px;
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
@@ -86,6 +86,10 @@
   color: #1a202c;
   text-align: left;
   cursor: pointer;
+}
+
+.resumen .flecha {
+  grid-column: -2;
 }
 
 .resumen:hover {
@@ -112,22 +116,31 @@
   color: #4a5568;
 }
 
-.badge {
-  justify-self: start;
-  font-size: 10px;
+.estado {
   font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: .4px;
   white-space: nowrap;
-  background: #feebc8;
   color: #7b341e;
 }
 
-.badge-enviado {
-  background: #c6f6d5;
-  color: #22543d;
+/* Encima del hueco que la fila deja antes de la flecha. */
+.cabecera {
+  position: relative;
+}
+
+.envio-accion {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 44px;
+  width: 160px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.envio-accion button {
+  pointer-events: auto;
+  white-space: nowrap;
 }
 
 .flecha {
@@ -217,7 +230,75 @@ address span {
   line-height: 1.6;
 }
 
+/* ── CONFIRMAR EL ENVÍO ── */
+.confirmar {
+  border-left: 3px solid #1a1a1a;
+  padding: 2px 0 2px 14px;
+  margin-bottom: 18px;
+}
+
+.confirmar p {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+/* ── SEGUIMIENTO Y NOTA ── */
+/* El ancho lo ponen los dos botones; el campo se adapta a ellos sin estirarlos. */
+.seguimiento {
+  width: max-content;
+  max-width: 100%;
+}
+
+.seguimiento input {
+  width: 0;
+  min-width: 100%;
+  margin-bottom: 8px;
+}
+
+/* Alto fijo: que aparezca «Guardar» no mueve lo de debajo. */
+.seguimiento-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  font-size: 12px;
+}
+
+.seguimiento-titulo label {
+  font-weight: 600;
+}
+
+.seguimiento input,
+.nota textarea {
+  box-sizing: border-box;
+  display: block;
+  padding: 8px 10px;
+  border: 1px solid #b0b0b0;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  line-height: normal;
+  letter-spacing: normal;
+  color: #1a202c;
+}
+
+.nota {
+  margin-top: 8px;
+}
+
+.nota textarea {
+  width: 100%;
+  margin: 8px 0;
+  resize: vertical;
+}
+
 /* ── BOTONES ── */
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .btn-sm {
   display: inline-block;
   padding: 6px 12px;
@@ -234,6 +315,30 @@ address span {
   transition: background .2s, border-color .2s;
 }
 
+.btn-mini {
+  padding: 3px 8px;
+}
+
+/* Parece un botón para ocupar su sitio, pero ya no hay nada que pulsar. */
+.btn-enviado {
+  background: none;
+  border-color: #22543d;
+  color: #22543d;
+  cursor: default;
+  white-space: nowrap;
+}
+
+/* Para que «Copiada ✓», más corto, no encoja la columna. */
+.btn-copiar {
+  min-width: 124px;
+}
+
+.btn-fuerte {
+  background: #1a1a1a;
+  border-color: #1a1a1a;
+  color: #fff;
+}
+
 .btn-sm:hover:not(:disabled) {
   background: #555;
   border-color: #555;
@@ -248,7 +353,7 @@ address span {
 /* ── PANTALLAS ESTRECHAS ──
    Sin columnas: lo que no cabe baja de línea. La barra lateral del panel ocupa
    220px también en el móvil, así que aquí puede quedar muy poco ancho. */
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
   .topbar,
   .content {
     padding-left: 14px;
@@ -270,7 +375,7 @@ address span {
   }
 
   .fecha,
-  .badge {
+  .estado {
     order: 2;
   }
 
@@ -278,6 +383,12 @@ address span {
     position: absolute;
     top: 14px;
     right: 14px;
+  }
+
+  .envio-accion {
+    position: static;
+    width: auto;
+    padding: 0 16px 14px;
   }
 
   .articulos li {

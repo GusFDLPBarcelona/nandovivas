@@ -40,17 +40,27 @@
 
 <ng-template #pedido let-p>
   <article class="pedido" [class.abierto]="abiertoId() === p.id">
-    <button type="button" class="resumen" (click)="alternar(p.id)"
-            [attr.aria-expanded]="abiertoId() === p.id">
-      <span class="numero">{{ p.numero }}</span>
-      <span class="nombre">{{ p.cliente.nombre }}</span>
-      <span class="fecha">{{ fecha(p.pagado) }}</span>
-      <span class="total">{{ euros(p.totales.totalCentimos) }}</span>
-      <span class="badge" [class.badge-enviado]="p.estado === 'enviado'">
-        {{ p.estado === 'enviado' ? 'Enviado' : 'Por enviar' }}
+    <div class="cabecera">
+      <button type="button" class="resumen" (click)="alternar(p.id)"
+              [attr.aria-expanded]="abiertoId() === p.id">
+        <span class="numero">{{ p.numero }}</span>
+        <span class="nombre">{{ p.cliente.nombre }}</span>
+        <span class="fecha">{{ fecha(p.pagado) }}</span>
+        <span class="total">{{ euros(p.totales.totalCentimos) }}</span>
+        <!-- En los enviados ya lo dice el botón, con la fecha. -->
+        <span class="estado">{{ p.estado === 'enviado' ? '' : 'Por enviar' }}</span>
+        <span class="flecha" aria-hidden="true">▾</span>
+      </button>
+      <!-- Fuera del botón de la fila: un botón no puede llevar otro dentro. -->
+      <span class="envio-accion">
+        @if (p.estado === 'enviado') {
+          <span class="btn-sm btn-enviado">Enviado {{ fecha(p.enviado) }}</span>
+        } @else {
+          <button type="button" class="btn-sm" (click)="pedirConfirmacion(p)"
+                  [disabled]="confirmandoId() === p.id || !!guardandoId()">Marcar como enviado</button>
+        }
       </span>
-      <span class="flecha" aria-hidden="true">▾</span>
-    </button>
+    </div>
 
     @if (abiertoId() === p.id) {
       <div class="detalle">
@@ -58,6 +68,38 @@
           <p class="aviso-error">
             El correo de confirmación no salió. Conviene escribirle a {{ p.cliente.email }}.
           </p>
+        }
+
+        @if (p.avisoEnviado === false) {
+          <p class="aviso-error">
+            Está marcado como enviado, pero el aviso no salió. Conviene escribirle a {{ p.cliente.email }}.
+          </p>
+        }
+
+        @if (errorGuardar()) {
+          <p class="aviso-error" role="alert">{{ errorGuardar() }}</p>
+        }
+
+        @if (confirmandoId() === p.id) {
+          <div class="confirmar">
+            @if (borrador(p).seguimiento.trim()) {
+              <p>Se avisará por correo a {{ p.cliente.email }} con el número de seguimiento.</p>
+            } @else {
+              <p>
+                <strong>No has puesto el número de seguimiento. ¿Marcarlo como enviado de todas formas?</strong><br>
+                Se avisará por correo a {{ p.cliente.email }} sin ese número.
+              </p>
+            }
+            <div class="acciones">
+              <button type="button" class="btn-sm btn-fuerte" [disabled]="!!guardandoId()"
+                      (click)="guardar(p, 'envio')">
+                {{ guardandoId() === p.id ? 'Enviando…'
+                   : borrador(p).seguimiento.trim() ? 'Sí, avisar al cliente' : 'Sí, sin seguimiento' }}
+              </button>
+              <button type="button" class="btn-sm" [disabled]="!!guardandoId()"
+                      (click)="confirmandoId.set(null)">Cancelar</button>
+            </div>
+          </div>
         }
 
         <div class="columnas">
@@ -89,9 +131,27 @@
             <address>
               @for (linea of direccion(p); track $index) { <span>{{ linea }}</span> }
             </address>
-            <button type="button" class="btn-sm" (click)="copiarDireccion(p)">
-              {{ copiadoId() === p.id ? 'Copiada ✓' : 'Copiar dirección' }}
-            </button>
+            <div class="seguimiento">
+              <div class="seguimiento-titulo">
+                <label [for]="'seguimiento-' + p.id">Nº de seguimiento</label>
+                @if (guardado() === p.id + 'seguimiento') {
+                  <span class="guardado" role="status">Guardado ✓</span>
+                } @else if (enfocado() || cambiado(p, 'seguimiento')) {
+                  <button type="button" class="btn-sm btn-mini" (click)="guardar(p, 'seguimiento')"
+                          [disabled]="!cambiado(p, 'seguimiento') || !!guardandoId()">Guardar</button>
+                }
+              </div>
+              <input type="text" maxlength="100" autocomplete="off" [id]="'seguimiento-' + p.id"
+                     [value]="borrador(p).seguimiento" [disabled]="!!guardandoId()"
+                     (focus)="enfocado.set(true)" (blur)="enfocado.set(false)"
+                     (input)="escribir(p, 'seguimiento', $event)">
+              <div class="acciones">
+                <button type="button" class="btn-sm" (click)="imprimirEtiqueta(p)">Imprimir etiqueta</button>
+                <button type="button" class="btn-sm btn-copiar" (click)="copiarDireccion(p)">
+                  {{ copiadoId() === p.id ? 'Copiada ✓' : 'Copiar dirección' }}
+                </button>
+              </div>
+            </div>
           </div>
 
           <div>
@@ -102,14 +162,26 @@
                 <a [href]="'tel:' + p.cliente.telefono">{{ p.cliente.telefono }}</a>
               }
             </p>
-            @if (p.seguimiento) {
-              <h3>Seguimiento</h3>
-              <p class="contacto">{{ p.seguimiento }}</p>
-            }
             @if (p.pagoId) {
               <a class="btn-sm" target="_blank" rel="noopener"
                  [href]="'https://dashboard.stripe.com/payments/' + p.pagoId">Ver el cobro en Stripe</a>
             }
+            <div class="nota">
+              <button type="button" class="btn-sm" (click)="notaAbierta.set(!notaAbierta())"
+                      [attr.aria-expanded]="notaAbierta()">
+                {{ textoNota(p) }}
+              </button>
+              @if (notaAbierta()) {
+                <textarea rows="3" maxlength="2000" aria-label="Nota, solo la ves tú"
+                          placeholder="Solo la ves tú"
+                          [value]="borrador(p).nota" [disabled]="!!guardandoId()"
+                          (input)="escribir(p, 'nota', $event)"></textarea>
+                <button type="button" class="btn-sm" (click)="guardar(p, 'nota')"
+                        [disabled]="!cambiado(p, 'nota') || !!guardandoId()">
+                  {{ guardado() === p.id + 'nota' ? 'Guardado ✓' : 'Guardar' }}
+                </button>
+              }
+            </div>
           </div>
         </div>
       </div>

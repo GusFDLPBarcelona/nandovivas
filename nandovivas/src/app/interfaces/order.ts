@@ -37,6 +37,10 @@ export interface Pedido {
 export interface PedidoPanel extends Pedido {
   /** ¿Salió el correo de confirmación? `null` si no consta. */
   emailEnviado: boolean | null;
+  /** ¿Salió el aviso de que el paquete va de camino? `null` si no consta. */
+  avisoEnviado: boolean | null;
+  /** Apunte de Nando. El cliente no la ve. */
+  nota: string;
   /** Identificador del cobro en Stripe. */
   pagoId: string | null;
 }
