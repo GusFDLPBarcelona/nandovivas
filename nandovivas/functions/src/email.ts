@@ -235,8 +235,97 @@ export function construirCorreo(orderId: string, pedido: any): {
   return { asunto: `Order ${numero} confirmed — Nando Vivas`, texto, html };
 }
 
+/** El aviso de que el paquete ha salido. Corto: el recibo ya lo tiene. */
+export function construirAvisoEnvio(orderId: string, pedido: any): {
+  asunto: string;
+  texto: string;
+  html: string;
+} {
+  const numero = String(pedido.numero ?? "");
+  const nombre = String(pedido.cliente?.nombre ?? "");
+  const seguimiento = String(pedido.seguimiento ?? "");
+  const dir = pedido.direccion ?? {};
+  const calle = [dir.linea1, dir.linea2].filter(Boolean).join(", ");
+  const ciudad = [dir.codigoPostal, dir.ciudad].filter(Boolean).join(" ");
+  const enlace = `${SITIO}/order/${orderId}`;
+
+  const texto = [
+    `Good news, ${nombre}`,
+    "",
+    `Your order ${numero} is on its way.`,
+    ...(seguimiento ? ["", `Tracking number: ${seguimiento}`] : []),
+    "",
+    "SHIPPING TO",
+    nombre,
+    calle,
+    ciudad,
+    String(dir.pais ?? ""),
+    "",
+    "Any questions? Just reply to this email.",
+    "",
+    `Your order: ${enlace}`,
+    "",
+    "nandovivas.com",
+  ].join("\n");
+
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order ${escapar(numero)} — Nando Vivas</title>
+</head>
+<body style="margin:0;padding:0;background-color:${GRIS_FONDO};" bgcolor="${GRIS_FONDO}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+       style="background-color:${GRIS_FONDO};" bgcolor="${GRIS_FONDO}">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0"
+             style="width:560px;max-width:100%;">
+        <tr><td style="padding-bottom:4px;">
+          <h1 style="margin:0;font:700 20px/1.3 ${TIPO};color:${NEGRO};">Good news, ${escapar(nombre)}</h1>
+        </td></tr>
+        <tr><td style="padding-bottom:16px;">
+          <p style="margin:0;font:400 14px/1.5 ${TIPO};color:${NEGRO};">
+            Your order <strong style="font-weight:700;">${escapar(numero)}</strong> is on its way.
+          </p>
+        </td></tr>
+        <tr><td style="border:1px solid rgba(26,26,26,.22);padding:12px 18px;">
+          ${seguimiento ? `${rotulo("Tracking number")}
+          <p style="margin:0 0 16px;font:700 16px/1.4 ${TIPO};color:${NEGRO};">${escapar(seguimiento)}</p>` : ""}
+          ${rotulo("Shipping to")}
+          <p style="margin:0;font:400 14px/1.4 ${TIPO};color:${NEGRO};">
+            ${[nombre, calle, ciudad, dir.pais].filter(Boolean).map(escapar).join("<br>")}
+          </p>
+        </td></tr>
+        <tr><td style="padding-top:16px;">
+          <p style="margin:0;font:400 14px/1.5 ${TIPO};color:${NEGRO};">
+            Any questions? Just reply to this email.<br>
+            <a href="${enlace}" style="color:${NEGRO};">See your order</a>
+          </p>
+        </td></tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>`;
+
+  return { asunto: `Order ${numero} is on its way — Nando Vivas`, texto, html };
+}
+
+/** Manda el aviso de envío y dice si salió. Nunca lanza. */
+export async function enviarAvisoEnvio(
+  usuario: string,
+  clave: string,
+  orderId: string,
+  pedido: any,
+): Promise<boolean> {
+  return mandar(usuario, clave, pedido?.cliente?.email, orderId, () => construirAvisoEnvio(orderId, pedido));
+}
+
 /**
- * Manda el correo y dice si salió.
+ * Manda la confirmación y dice si salió.
  *
  * **Nunca lanza.** Quien la llama es el webhook de Stripe, y si allí saltara una
  * excepción responderíamos un error; Stripe reintentaría el aviso y el cliente
@@ -250,14 +339,23 @@ export async function enviarConfirmacion(
   orderId: string,
   pedido: any,
 ): Promise<boolean> {
+  return mandar(usuario, clave, destino, orderId, () => construirCorreo(orderId, pedido));
+}
+
+async function mandar(
+  usuario: string,
+  clave: string,
+  destino: string | undefined,
+  orderId: string,
+  construir: () => { asunto: string; texto: string; html: string },
+): Promise<boolean> {
   if (!destino) {
-    console.error("Pedido sin email de cliente, no se envia confirmacion:", orderId);
+    console.error("Pedido sin email de cliente, no se envia el correo:", orderId);
     return false;
   }
 
-  const { asunto, texto, html } = construirCorreo(orderId, pedido);
-
   try {
+    const { asunto, texto, html } = construir();
     const transporte = nodemailer.createTransport({
       service: "gmail",
       auth: { user: usuario, pass: clave },
@@ -271,7 +369,7 @@ export async function enviarConfirmacion(
     });
     return true;
   } catch (error) {
-    console.error("No se pudo enviar la confirmacion de", orderId, error);
+    console.error("No se pudo enviar el correo de", orderId, error);
     return false;
   }
 }

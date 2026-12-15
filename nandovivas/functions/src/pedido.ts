@@ -63,8 +63,35 @@ export function pedidoParaPanel(id: string, pedido: any) {
     ...pedidoParaCliente(id, pedido),
     // `null` es «no consta»: los pedidos anteriores a esta marca no la tienen.
     emailEnviado: typeof pedido.emailEnviado === "boolean" ? pedido.emailEnviado : null,
+    /** Lo mismo, con el aviso de que el paquete ha salido. */
+    avisoEnviado: typeof pedido.avisoEnviado === "boolean" ? pedido.avisoEnviado : null,
+    /** Apunte de Nando. El cliente no la ve nunca. */
+    nota: pedido.nota ?? "",
     /** Para abrir el cobro en Stripe. */
     pagoId: pedido.stripe?.paymentIntentId ?? null,
+  };
+}
+
+export interface CambioPedido {
+  id: string;
+  seguimiento: string;
+  nota: string;
+  /** Además de guardar, marcarlo como enviado y avisar al cliente. */
+  enviar: boolean;
+}
+
+/** Lee lo que manda el panel. `null` si no tiene la forma esperada. */
+export function leerCambio(cuerpo: any): CambioPedido | null {
+  const { id, seguimiento, nota, enviar } = cuerpo ?? {};
+  // Sin barras: con una, Firestore leería otra ruta en vez de un pedido.
+  if (typeof id !== "string" || !/^[\w-]{1,64}$/.test(id)) return null;
+  if (typeof seguimiento !== "string" || seguimiento.length > 100) return null;
+  if (typeof nota !== "string" || nota.length > 2000) return null;
+  return {
+    id,
+    seguimiento: seguimiento.replace(/\s+/g, " ").trim(),
+    nota: nota.trim(),
+    enviar: enviar === true,
   };
 }
 

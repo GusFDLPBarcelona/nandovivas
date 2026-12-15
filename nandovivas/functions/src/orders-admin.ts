@@ -1,8 +1,10 @@
 import { onRequest } from "firebase-functions/v2/https";
+import { defineSecret } from "firebase-functions/params";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { getFirestore } from "firebase-admin/firestore";
-import { pedidoParaPanel, tokenDeCabecera } from "./pedido";
+import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { enviarAvisoEnvio } from "./email";
+import { leerCambio, pedidoParaPanel, tokenDeCabecera } from "./pedido";
 
 /**
  * Los pedidos, para el panel.
@@ -84,6 +86,83 @@ export const listOrders = onRequest(
     } catch (error) {
       console.error("No se pudieron leer los pedidos", error);
       res.status(500).json({ error: "No se han podido cargar los pedidos." });
+    }
+  },
+);
+
+const usuarioCorreo = defineSecret("GMAIL_USER");
+const claveCorreo = defineSecret("GMAIL_APP_PASSWORD");
+
+/**
+ * Guarda el seguimiento y la nota de un pedido y, si se pide, lo marca como
+ * enviado y avisa al cliente por correo.
+ */
+export const updateOrder = onRequest(
+  { region: "europe-west1", invoker: "public", secrets: [usuarioCorreo, claveCorreo] },
+  async (req, res) => {
+    res.set("Access-Control-Allow-Origin", "*");
+    res.set("Access-Control-Allow-Methods", "POST, OPTIONS");
+    res.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
+    res.set("Cache-Control", "no-store");
+
+    if (req.method === "OPTIONS") {
+      res.status(204).send("");
+      return;
+    }
+    if (req.method !== "POST") {
+      res.status(405).send("Method Not Allowed");
+      return;
+    }
+
+    try {
+      const permiso = await comprobarAdmin(req.headers.authorization);
+      if (permiso !== 200) {
+        res.status(permiso).json({ error: "No tienes permiso para cambiar los pedidos." });
+        return;
+      }
+
+      const cambio = leerCambio(req.body);
+      if (!cambio) {
+        res.status(400).json({ error: "Los datos del pedido no son válidos." });
+        return;
+      }
+
+      const ref = db().collection("orders").doc(cambio.id);
+
+      // En una transacción por el doble clic: si llegan dos peticiones de envío
+      // a la vez, solo la primera lo marca y solo sale un correo.
+      const problema = await db().runTransaction(async (tx) => {
+        const pedido = (await tx.get(ref)).data();
+        if (!pedido) return { codigo: 404, error: "Ese pedido no existe." };
+        if (!pedido.pagado) return { codigo: 409, error: "Ese pedido no está pagado." };
+        if (cambio.enviar && pedido.estado === "enviado") {
+          return { codigo: 409, error: "Ese pedido ya estaba marcado como enviado. Pulsa «Actualizar»." };
+        }
+        tx.update(ref, {
+          seguimiento: cambio.seguimiento || null,
+          nota: cambio.nota,
+          ...(cambio.enviar ? { estado: "enviado", enviado: FieldValue.serverTimestamp() } : {}),
+        });
+        return null;
+      });
+      if (problema) {
+        res.status(problema.codigo).json({ error: problema.error });
+        return;
+      }
+
+      if (cambio.enviar) {
+        const pedido = (await ref.get()).data();
+        const avisado = await enviarAvisoEnvio(usuarioCorreo.value(), claveCorreo.value(), cambio.id, pedido);
+        // Si falla la anotación no se corta nada: el pedido ya está marcado.
+        await ref.update({ avisoEnviado: avisado })
+          .catch((e) => console.error("No se pudo anotar avisoEnviado", cambio.id, e));
+      }
+
+      const guardado = await ref.get();
+      res.json({ pedido: pedidoParaPanel(guardado.id, guardado.data()) });
+    } catch (error) {
+      console.error("No se pudo guardar el pedido", error);
+      res.status(500).json({ error: "No se ha podido guardar. Pulsa «Actualizar» para ver cómo ha quedado." });
     }
   },
 );

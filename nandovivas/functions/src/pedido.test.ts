@@ -2,7 +2,7 @@
 
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { pedidoParaCliente, pedidoParaPanel, tokenDeCabecera } from "./pedido";
+import { leerCambio, pedidoParaCliente, pedidoParaPanel, tokenDeCabecera } from "./pedido";
 
 const fecha = (iso: string) => ({ toDate: () => new Date(iso) });
 
@@ -16,12 +16,14 @@ const guardado = {
   stockDescontado: true,
   incidencia: "nota interna",
   emailEnviado: false,
+  avisoEnviado: true,
+  nota: "llamar antes de enviar",
 };
 
 describe("pedidoParaCliente", () => {
   it("no deja salir nada interno", () => {
     const salida = JSON.stringify(pedidoParaCliente("id1", guardado));
-    for (const interno of ["pi_123", "stockDescontado", "nota interna", "emailEnviado", "abc"]) {
+    for (const interno of ["pi_123", "stockDescontado", "nota interna", "emailEnviado", "avisoEnviado", "llamar antes", "abc"]) {
       assert.ok(!salida.includes(interno), `se ha escapado ${interno}`);
     }
   });
@@ -49,6 +51,34 @@ describe("pedidoParaPanel", () => {
 
   it("distingue «no salió» de «no consta»", () => {
     assert.equal(pedidoParaPanel("id1", {}).emailEnviado, null);
+  });
+});
+
+describe("leerCambio", () => {
+  const bueno = { id: "AbC123", seguimiento: " PQ 123 \n", nota: " frágil ", enviar: true };
+
+  it("limpia los espacios sobrantes", () => {
+    assert.deepEqual(leerCambio(bueno), { id: "AbC123", seguimiento: "PQ 123", nota: "frágil", enviar: true });
+  });
+
+  it("solo marca como enviado si se pide con un true de verdad", () => {
+    for (const enviar of [undefined, "true", 1, null]) {
+      assert.equal(leerCambio({ ...bueno, enviar })?.enviar, false);
+    }
+  });
+
+  it("rechaza lo que no tiene la forma esperada", () => {
+    for (const malo of [
+      undefined,
+      {},
+      { ...bueno, id: "otra/ruta" },
+      { ...bueno, id: "" },
+      { ...bueno, seguimiento: 5 },
+      { ...bueno, seguimiento: "x".repeat(101) },
+      { ...bueno, nota: "x".repeat(2001) },
+    ]) {
+      assert.equal(leerCambio(malo), null, JSON.stringify(malo)?.slice(0, 60));
+    }
   });
 });
 

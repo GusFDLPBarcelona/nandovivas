@@ -79,4 +79,4 @@ export { stripeWebhook } from "./webhook";
 export { getOrder } from "./order";
 
 // Los pedidos para el panel, solo para administradores (ver orders-admin.ts).
-export { listOrders } from "./orders-admin";
+export { listOrders, updateOrder } from "./orders-admin";
