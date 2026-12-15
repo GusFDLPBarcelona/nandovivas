@@ -234,16 +234,42 @@ address span {
   line-height: 1.6;
 }
 
-/* ── CONFIRMAR EL ENVÍO ── */
-.confirmar {
-  border-left: 3px solid #1a1a1a;
-  padding: 2px 0 2px 14px;
-  margin-bottom: 18px;
+/* ── ALERTA ANTES DE ENVIAR ──
+   Mismo aspecto que la de «cambios sin guardar» del panel. */
+.alerta {
+  box-sizing: border-box;
+  width: 420px;
+  max-width: calc(100% - 40px);
+  margin: auto;
+  padding: 26px 28px 22px;
+  border: 1px solid rgba(0, 0, 0, .2);
+  background: #fff;
+  color: #1a1a1a;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
 }
 
-.confirmar p {
-  margin: 0 0 10px;
+.alerta::backdrop {
+  background: rgba(0, 0, 0, .45);
+}
+
+.alerta p {
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.alerta small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #4a5568;
   overflow-wrap: anywhere;
+}
+
+.alerta-botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 /* ── SEGUIMIENTO Y NOTA ── */

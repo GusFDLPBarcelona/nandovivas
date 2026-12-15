@@ -38,6 +38,28 @@
 
 </div>
 
+<!-- Una alerta y no un texto dentro del pedido: de aquí sale un correo que no se
+     puede retirar. Con showModal() el navegador ya bloquea lo de detrás, encierra
+     el foco y cierra con Escape. Se entra por «Cancelar»: es lo que no envía. -->
+@if (confirmando(); as p) {
+  <dialog #alerta class="alerta" role="alertdialog" aria-labelledby="alerta-texto"
+          (cancel)="cancelarEnvio($event)">
+    <p id="alerta-texto">
+      @if (!borrador(p).seguimiento.trim()) {
+        <strong>Falta el número de seguimiento.</strong><br>
+      }
+      Se enviará un email al cliente. ¿Confirmas?
+      <small>{{ p.numero }} · {{ p.cliente.email }}</small>
+    </p>
+    <div class="alerta-botones">
+      <button type="button" class="btn-sm" [disabled]="!!guardandoId()" (click)="cancelarEnvio()">Cancelar</button>
+      <button type="button" class="btn-sm btn-fuerte" [disabled]="!!guardandoId()" (click)="guardar(p, 'envio')">
+        {{ guardandoId() ? 'Enviando…' : borrador(p).seguimiento.trim() ? 'Enviar' : 'Enviar sin número' }}
+      </button>
+    </div>
+  </dialog>
+}
+
 <ng-template #pedido let-p>
   <article class="pedido" [class.abierto]="abiertoId() === p.id">
     <div class="cabecera">
@@ -83,28 +105,6 @@
 
         @if (errorGuardar()) {
           <p class="aviso-error" role="alert">{{ errorGuardar() }}</p>
-        }
-
-        @if (confirmandoId() === p.id) {
-          <div class="confirmar">
-            @if (borrador(p).seguimiento.trim()) {
-              <p>Se avisará por correo a {{ p.cliente.email }} con el número de seguimiento.</p>
-            } @else {
-              <p>
-                <strong>No has puesto el número de seguimiento. ¿Marcarlo como enviado de todas formas?</strong><br>
-                Se avisará por correo a {{ p.cliente.email }} sin ese número.
-              </p>
-            }
-            <div class="acciones">
-              <button type="button" class="btn-sm btn-fuerte" [disabled]="!!guardandoId()"
-                      (click)="guardar(p, 'envio')">
-                {{ guardandoId() === p.id ? 'Enviando…'
-                   : borrador(p).seguimiento.trim() ? 'Sí, avisar al cliente' : 'Sí, sin seguimiento' }}
-              </button>
-              <button type="button" class="btn-sm" [disabled]="!!guardandoId()"
-                      (click)="confirmandoId.set(null)">Cancelar</button>
-            </div>
-          </div>
         }
 
         <div class="columnas">

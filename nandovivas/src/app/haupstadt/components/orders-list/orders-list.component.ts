@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { PantallaConCambios } from '../../guards/cambios-sin-guardar.guard';
 import { LineaPedido, PedidoPanel } from '../../../interfaces/order';
@@ -36,6 +36,12 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
   borradores = signal<Record<string, Borrador>>({});
   /** El pedido que pide confirmación antes de marcarlo como enviado. */
   confirmandoId = signal<string | null>(null);
+  confirmando = computed(() => this.pedidos().find(p => p.id === this.confirmandoId()));
+  private alerta = viewChild<ElementRef<HTMLDialogElement>>('alerta');
+  private abrirAlerta = effect(() => {
+    const dialogo = this.alerta()?.nativeElement;
+    if (dialogo && !dialogo.open) dialogo.showModal();
+  });
   guardandoId = signal<string | null>(null);
   /** Lo último guardado, pedido y campo, para decir «Guardado ✓» en su sitio. */
   guardado = signal('');
@@ -113,11 +119,17 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
     return p.nota ? 'Ver nota' : 'Añadir nota';
   }
 
-  /** Abre el pedido, porque la pregunta y el seguimiento están dentro. */
+  /** Abre también el pedido: si falta el seguimiento, al cancelar está a la vista. */
   pedirConfirmacion(p: PedidoPanel) {
     if (this.abiertoId() !== p.id) this.alternar(p.id);
     this.errorGuardar.set('');
     this.confirmandoId.set(p.id);
+  }
+
+  /** También la llama Escape. Con el correo ya saliendo, no hay nada que cancelar. */
+  cancelarEnvio(evento?: Event) {
+    evento?.preventDefault();
+    if (!this.guardandoId()) this.confirmandoId.set(null);
   }
 
   /** Cada «Guardar» guarda lo suyo. Marcar como enviado guarda las dos cosas. */

@@ -128,24 +128,31 @@ describe('OrdersListComponent', () => {
     await pulsar('Marcar como enviado');
     expect(guardar).not.toHaveBeenCalled();
 
-    await pulsar('Sí, avisar al cliente');
+    await pulsar('Enviar');
     expect(guardar).toHaveBeenCalledOnceWith({ id: 'NV-1', seguimiento: 'PQ1', nota: '', enviar: true });
     expect(textos('.section-title')).toEqual(['Por enviar (0)', 'Enviados (1)']);
     expect(fixture.componentInstance.hayCambios()).toBeFalse();
   });
 
-  it('sin número de seguimiento lo pregunta, y deja de hacerlo al escribirlo', async () => {
+  it('avisa en una alerta de que se manda un email, y de si falta el seguimiento', async () => {
     listar.and.resolveTo([pedido('NV-1')]);
     await montar();
 
     await pulsar('Marcar como enviado');
-    expect(textos('.confirmar')[0]).toContain('No has puesto el número de seguimiento');
-    expect(textos('.confirmar button')).toEqual(['Sí, sin seguimiento', 'Cancelar']);
+    const alerta: HTMLDialogElement = fixture.nativeElement.querySelector('dialog');
+    expect(alerta.open).toBeTrue();
+    expect(alerta.textContent).toContain('Falta el número de seguimiento');
+    expect(alerta.textContent).toContain('Se enviará un email al cliente');
+    expect(document.activeElement?.textContent?.trim()).toBe('Cancelar');
+
+    await pulsar('Cancelar');
+    expect(fixture.nativeElement.querySelector('dialog')).toBeNull();
     expect(guardar).not.toHaveBeenCalled();
 
     escribirSeguimiento('PQ1');
-    expect(textos('.confirmar')[0]).not.toContain('No has puesto');
-    expect(textos('.confirmar button')).toEqual(['Sí, avisar al cliente', 'Cancelar']);
+    await pulsar('Marcar como enviado');
+    expect(textos('dialog')[0]).not.toContain('Falta el número');
+    expect(textos('dialog')[0]).toContain('Se enviará un email al cliente');
   });
 
   it('guardar el seguimiento no toca la nota que está a medias', async () => {
