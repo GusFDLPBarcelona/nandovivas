@@ -1,0 +1,118 @@
+<div class="page">
+
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Pedidos</div>
+      <div class="topbar-breadcrumb">Inicio › <span>Pedidos</span></div>
+    </div>
+    <button type="button" class="btn-sm" (click)="cargar()" [disabled]="cargando()">
+      {{ cargando() ? 'Cargando…' : 'Actualizar' }}
+    </button>
+  </div>
+
+  <div class="content">
+    @if (error()) {
+      <p class="aviso-error" role="alert">{{ error() }}</p>
+    } @else if (cargando() && pedidos().length === 0) {
+      <p class="vacio">Cargando pedidos…</p>
+    } @else {
+      <section class="grupo">
+        <h2 class="section-title">Por enviar ({{ porEnviar().length }})</h2>
+        @for (p of porEnviar(); track p.id) {
+          <ng-container [ngTemplateOutlet]="pedido" [ngTemplateOutletContext]="{ $implicit: p }" />
+        } @empty {
+          <p class="vacio">No hay nada pendiente de enviar.</p>
+        }
+      </section>
+
+      @if (enviados().length > 0) {
+        <section class="grupo">
+          <h2 class="section-title">Enviados ({{ enviados().length }})</h2>
+          @for (p of enviados(); track p.id) {
+            <ng-container [ngTemplateOutlet]="pedido" [ngTemplateOutletContext]="{ $implicit: p }" />
+          }
+        </section>
+      }
+    }
+  </div>
+
+</div>
+
+<ng-template #pedido let-p>
+  <article class="pedido" [class.abierto]="abiertoId() === p.id">
+    <button type="button" class="resumen" (click)="alternar(p.id)"
+            [attr.aria-expanded]="abiertoId() === p.id">
+      <span class="numero">{{ p.numero }}</span>
+      <span class="nombre">{{ p.cliente.nombre }}</span>
+      <span class="fecha">{{ fecha(p.pagado) }}</span>
+      <span class="total">{{ euros(p.totales.totalCentimos) }}</span>
+      <span class="badge" [class.badge-enviado]="p.estado === 'enviado'">
+        {{ p.estado === 'enviado' ? 'Enviado' : 'Por enviar' }}
+      </span>
+      <span class="flecha" aria-hidden="true">▾</span>
+    </button>
+
+    @if (abiertoId() === p.id) {
+      <div class="detalle">
+        @if (p.emailEnviado === false) {
+          <p class="aviso-error">
+            El correo de confirmación no salió. Conviene escribirle a {{ p.cliente.email }}.
+          </p>
+        }
+
+        <div class="columnas">
+          <div>
+            <h3>Artículos</h3>
+            <ul class="articulos">
+              @for (l of p.lineas; track $index) {
+                <li>
+                  <span>
+                    <strong>{{ l.cantidad }} × {{ l.nombre }}</strong>
+                    @if (variante(l)) { <small>{{ variante(l) }}</small> }
+                  </span>
+                  <span>{{ euros(l.centimos) }}</span>
+                </li>
+              }
+              <li class="envio">
+                <span>Envío <small>{{ p.envio.servicioNombre }}</small></span>
+                <span>{{ p.envio.gratis ? 'Gratis' : euros(p.totales.envioCentimos) }}</span>
+              </li>
+              <li class="suma">
+                <span>Total</span>
+                <span>{{ euros(p.totales.totalCentimos) }}</span>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3>Enviar a</h3>
+            <address>
+              @for (linea of direccion(p); track $index) { <span>{{ linea }}</span> }
+            </address>
+            <button type="button" class="btn-sm" (click)="copiarDireccion(p)">
+              {{ copiadoId() === p.id ? 'Copiada ✓' : 'Copiar dirección' }}
+            </button>
+          </div>
+
+          <div>
+            <h3>Contacto</h3>
+            <p class="contacto">
+              <a [href]="'mailto:' + p.cliente.email">{{ p.cliente.email }}</a>
+              @if (p.cliente.telefono) {
+                <a [href]="'tel:' + p.cliente.telefono">{{ p.cliente.telefono }}</a>
+              }
+            </p>
+            @if (p.seguimiento) {
+              <h3>Seguimiento</h3>
+              <p class="contacto">{{ p.seguimiento }}</p>
+            }
+            @if (p.pagoId) {
+              <a class="btn-sm" target="_blank" rel="noopener"
+                 [href]="'https://dashboard.stripe.com/payments/' + p.pagoId">Ver el cobro en Stripe</a>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </article>
+</ng-template>

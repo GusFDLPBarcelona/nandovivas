@@ -1,0 +1,75 @@
+/**
+ * Qué campos de un pedido salen del servidor.
+ *
+ * Está en un solo sitio porque lo usan dos funciones: `getOrder`, que enseña su
+ * pedido al cliente, y `listOrders`, que se los enseña todos a Nando. Es una
+ * lista blanca: se nombra lo que SÍ sale, y así un campo interno que se añada
+ * mañana no se escapa por olvido.
+ */
+
+/** Las fechas de Firestore no son fechas de JavaScript; sin esto llegarían al
+ *  navegador como un objeto con segundos y nanosegundos. */
+function aIso(valor: any): string | null {
+  return typeof valor?.toDate === "function" ? valor.toDate().toISOString() : null;
+}
+
+/** Lo que puede ver el cliente de su propio pedido. */
+export function pedidoParaCliente(id: string, pedido: any) {
+  return {
+    id,
+    numero: pedido.numero ?? "",
+    estado: pedido.estado ?? "pendiente",
+    creado: aIso(pedido.creado),
+    pagado: aIso(pedido.pagado),
+    enviado: aIso(pedido.enviado),
+    cliente: {
+      nombre: pedido.cliente?.nombre ?? "",
+      email: pedido.cliente?.email ?? "",
+      telefono: pedido.cliente?.telefono ?? "",
+    },
+    direccion: {
+      linea1: pedido.direccion?.linea1 ?? "",
+      linea2: pedido.direccion?.linea2 ?? "",
+      ciudad: pedido.direccion?.ciudad ?? "",
+      codigoPostal: pedido.direccion?.codigoPostal ?? "",
+      pais: pedido.direccion?.pais ?? "",
+    },
+    lineas: (pedido.lineas ?? []).map((l: any) => ({
+      nombre: l.nombre ?? "",
+      size: l.size ?? "",
+      color: l.color ?? "",
+      cantidad: l.cantidad ?? 0,
+      precioUnitarioCentimos: l.precioUnitarioCentimos ?? 0,
+      centimos: l.centimos ?? 0,
+    })),
+    envio: {
+      servicioNombre: pedido.envio?.servicioNombre ?? "",
+      plazo: pedido.envio?.plazo ?? "",
+      centimos: pedido.envio?.centimos ?? 0,
+      gratis: pedido.envio?.gratis === true,
+    },
+    totales: {
+      subtotalCentimos: pedido.totales?.subtotalCentimos ?? 0,
+      envioCentimos: pedido.totales?.envioCentimos ?? 0,
+      totalCentimos: pedido.totales?.totalCentimos ?? 0,
+    },
+    seguimiento: pedido.seguimiento ?? null,
+  };
+}
+
+/** Lo mismo, más lo que solo le interesa a quien gestiona la tienda. */
+export function pedidoParaPanel(id: string, pedido: any) {
+  return {
+    ...pedidoParaCliente(id, pedido),
+    // `null` es «no consta»: los pedidos anteriores a esta marca no la tienen.
+    emailEnviado: typeof pedido.emailEnviado === "boolean" ? pedido.emailEnviado : null,
+    /** Para abrir el cobro en Stripe. */
+    pagoId: pedido.stripe?.paymentIntentId ?? null,
+  };
+}
+
+/** Saca el token de la cabecera `Authorization: Bearer …`. */
+export function tokenDeCabecera(cabecera: unknown): string | null {
+  const partes = /^Bearer (\S+)$/.exec(typeof cabecera === "string" ? cabecera : "");
+  return partes ? partes[1] : null;
+}

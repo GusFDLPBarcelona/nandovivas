@@ -77,3 +77,6 @@ export { stripeWebhook } from "./webhook";
 // Lectura del pedido para la pagina de confirmacion. No lee Firestore el
 // navegador: aqui se decide que campos salen (ver order.ts).
 export { getOrder } from "./order";
+
+// Los pedidos para el panel, solo para administradores (ver orders-admin.ts).
+export { listOrders } from "./orders-admin";

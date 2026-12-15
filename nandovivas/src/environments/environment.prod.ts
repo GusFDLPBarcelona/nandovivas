@@ -17,5 +17,7 @@ export const environment = {
   // Función de servidor que calcula el total real y prepara el cobro.
   createPaymentIntentUrl: "https://europe-west1-nando-vivas.cloudfunctions.net/createPaymentIntent",
   // Lectura del pedido ya cobrado, para la pagina de confirmacion.
-  getOrderUrl: "https://europe-west1-nando-vivas.cloudfunctions.net/getOrder"
+  getOrderUrl: "https://europe-west1-nando-vivas.cloudfunctions.net/getOrder",
+  // Todos los pedidos, para el panel. Solo contesta a administradores.
+  listOrdersUrl: "https://europe-west1-nando-vivas.cloudfunctions.net/listOrders"
 };

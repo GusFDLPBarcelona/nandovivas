@@ -1,0 +1,36 @@
+import { Injectable, inject } from '@angular/core';
+import { Auth } from '@angular/fire/auth';
+import { environment } from '../../../environments/environment';
+import { PedidoPanel } from '../../interfaces/order';
+
+/**
+ * Los pedidos, para el panel.
+ *
+ * Es el único servicio del panel que no lee Firestore directamente: `orders`
+ * está cerrada a los navegadores porque lleva datos personales. Se piden a una
+ * función del servidor, que comprueba en el token quién pregunta.
+ */
+@Injectable()
+export class OrdersAdminService {
+  private auth = inject(Auth);
+
+  async listar(): Promise<PedidoPanel[]> {
+    const token = await this.auth.currentUser?.getIdToken();
+    if (!token) throw new Error('La sesión ha caducado. Vuelve a entrar.');
+
+    let respuesta: Response;
+    try {
+      respuesta = await fetch(environment.listOrdersUrl, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      throw new Error('No se ha podido conectar. Comprueba la conexión y vuelve a intentarlo.');
+    }
+
+    const datos = await respuesta.json().catch(() => ({}));
+    if (!respuesta.ok) {
+      throw new Error(datos?.error ?? 'No se han podido cargar los pedidos.');
+    }
+    return datos.pedidos ?? [];
+  }
+}

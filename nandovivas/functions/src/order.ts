@@ -1,6 +1,7 @@
 import { onRequest } from "firebase-functions/v2/https";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { pedidoParaCliente } from "./pedido";
 
 /**
  * Devuelve un pedido para la página de confirmación.
@@ -29,12 +30,6 @@ function db(): FirebaseFirestore.Firestore {
     firestore = getFirestore();
   }
   return firestore;
-}
-
-/** Las fechas de Firestore no son fechas de JavaScript; sin esto llegarían al
- *  navegador como un objeto con segundos y nanosegundos. */
-function aIso(valor: any): string | null {
-  return typeof valor?.toDate === "function" ? valor.toDate().toISOString() : null;
 }
 
 export const getOrder = onRequest(
@@ -78,49 +73,7 @@ export const getOrder = onRequest(
       return;
     }
 
-    const pedido = snap.data() as any;
-
-    // Lista blanca, no lista negra: se nombra lo que SÍ sale. Así, el día que
-    // alguien añada un campo interno al pedido, no se filtra por olvido.
-    res.json({
-      id: snap.id,
-      numero: pedido.numero ?? "",
-      estado: pedido.estado ?? "pendiente",
-      creado: aIso(pedido.creado),
-      pagado: aIso(pedido.pagado),
-      enviado: aIso(pedido.enviado),
-      cliente: {
-        nombre: pedido.cliente?.nombre ?? "",
-        email: pedido.cliente?.email ?? "",
-        telefono: pedido.cliente?.telefono ?? "",
-      },
-      direccion: {
-        linea1: pedido.direccion?.linea1 ?? "",
-        linea2: pedido.direccion?.linea2 ?? "",
-        ciudad: pedido.direccion?.ciudad ?? "",
-        codigoPostal: pedido.direccion?.codigoPostal ?? "",
-        pais: pedido.direccion?.pais ?? "",
-      },
-      lineas: (pedido.lineas ?? []).map((l: any) => ({
-        nombre: l.nombre ?? "",
-        size: l.size ?? "",
-        color: l.color ?? "",
-        cantidad: l.cantidad ?? 0,
-        precioUnitarioCentimos: l.precioUnitarioCentimos ?? 0,
-        centimos: l.centimos ?? 0,
-      })),
-      envio: {
-        servicioNombre: pedido.envio?.servicioNombre ?? "",
-        plazo: pedido.envio?.plazo ?? "",
-        centimos: pedido.envio?.centimos ?? 0,
-        gratis: pedido.envio?.gratis === true,
-      },
-      totales: {
-        subtotalCentimos: pedido.totales?.subtotalCentimos ?? 0,
-        envioCentimos: pedido.totales?.envioCentimos ?? 0,
-        totalCentimos: pedido.totales?.totalCentimos ?? 0,
-      },
-      seguimiento: pedido.seguimiento ?? null,
-    });
+    // Qué campos salen se decide en pedido.ts, no aquí.
+    res.json(pedidoParaCliente(snap.id, snap.data()));
   },
 );

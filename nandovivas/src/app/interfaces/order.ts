@@ -32,3 +32,11 @@ export interface Pedido {
   totales: { subtotalCentimos: number; envioCentimos: number; totalCentimos: number };
   seguimiento: string | null;
 }
+
+/** Lo que devuelve `listOrders`: lo mismo, más lo que solo ve el panel. */
+export interface PedidoPanel extends Pedido {
+  /** ¿Salió el correo de confirmación? `null` si no consta. */
+  emailEnviado: boolean | null;
+  /** Identificador del cobro en Stripe. */
+  pagoId: string | null;
+}
