@@ -65,6 +65,8 @@ export function pedidoParaPanel(id: string, pedido: any) {
     emailEnviado: typeof pedido.emailEnviado === "boolean" ? pedido.emailEnviado : null,
     /** Lo mismo, con el aviso de que el paquete ha salido. */
     avisoEnviado: typeof pedido.avisoEnviado === "boolean" ? pedido.avisoEnviado : null,
+    /** Si se deshizo el envío avisando al cliente: ¿salió el aviso? */
+    correccionEnviada: typeof pedido.correccionEnviada === "boolean" ? pedido.correccionEnviada : null,
     /** Cuándo se imprimió la etiqueta por primera vez. */
     etiquetaImpresa: aIso(pedido.etiquetaImpresa),
     /** Apunte de Nando. El cliente no la ve nunca. */
@@ -83,15 +85,29 @@ export interface CambioPedido {
   etiqueta: boolean;
   /** Marcarlo como enviado y avisar al cliente. */
   enviar: boolean;
+  /** Deshacer un envío: vuelve a «en preparación». El seguimiento se conserva. */
+  deshacer: boolean;
+  /** Solo con `deshacer`: además, escribir al cliente para corregir el aviso. */
+  avisar: boolean;
 }
 
 /** Lee lo que manda el panel. `null` si no tiene la forma esperada. */
 export function leerCambio(cuerpo: any): CambioPedido | null {
-  const { id, seguimiento, nota, etiqueta, enviar } = cuerpo ?? {};
+  const { id, seguimiento, nota, etiqueta, enviar, deshacer, avisar } = cuerpo ?? {};
   // Sin barras: con una, Firestore leería otra ruta en vez de un pedido.
   if (typeof id !== "string" || !/^[\w-]{1,64}$/.test(id)) return null;
 
-  const cambio: CambioPedido = { id, etiqueta: etiqueta === true, enviar: enviar === true };
+  // Enviar y deshacer a la vez no tiene sentido: se rechaza en vez de elegir uno.
+  if (enviar === true && deshacer === true) return null;
+
+  const cambio: CambioPedido = {
+    id,
+    etiqueta: etiqueta === true,
+    enviar: enviar === true,
+    deshacer: deshacer === true,
+    // Avisar sin deshacer no significa nada: no se arrastra.
+    avisar: deshacer === true && avisar === true,
+  };
   if (seguimiento !== undefined) {
     if (typeof seguimiento !== "string" || seguimiento.length > 100) return null;
     cambio.seguimiento = seguimiento.replace(/\s+/g, " ").trim();
@@ -102,7 +118,7 @@ export function leerCambio(cuerpo: any): CambioPedido | null {
   }
 
   const vacio = cambio.seguimiento === undefined && cambio.nota === undefined;
-  return vacio && !cambio.etiqueta && !cambio.enviar ? null : cambio;
+  return vacio && !cambio.etiqueta && !cambio.enviar && !cambio.deshacer ? null : cambio;
 }
 
 /** Saca el token de la cabecera `Authorization: Bearer …`. */

@@ -60,6 +60,26 @@
   </dialog>
 }
 
+<!-- Deshacer un envío: tres salidas y ninguna marcada de antemano. Se entra por
+     «Cancelar», que es la que no cambia nada. -->
+@if (deshaciendo(); as p) {
+  <dialog #alertaDeshacer class="alerta" role="alertdialog" aria-labelledby="alerta-deshacer-texto"
+          (cancel)="cancelarDeshacer($event)">
+    <p id="alerta-deshacer-texto">
+      El pedido vuelve a «En preparación» y se conserva el número de seguimiento.
+      El cliente ya recibió el aviso de envío. ¿Le escribimos para corregirlo?
+      <small>{{ p.numero }} · {{ p.cliente.email }}</small>
+    </p>
+    <div class="alerta-botones">
+      <button type="button" class="btn-sm" [disabled]="!!guardandoId()" (click)="cancelarDeshacer()">Cancelar</button>
+      <button type="button" class="btn-sm" [disabled]="!!guardandoId()" (click)="deshacer(p, false)">Deshacer sin avisar</button>
+      <button type="button" class="btn-sm btn-fuerte" [disabled]="!!guardandoId()" (click)="deshacer(p, true)">
+        {{ guardandoId() ? 'Deshaciendo…' : 'Deshacer y avisar al cliente' }}
+      </button>
+    </div>
+  </dialog>
+}
+
 <ng-template #pedido let-p>
   <article class="pedido" [class.abierto]="abiertoId() === p.id">
     <div class="cabecera">
@@ -100,6 +120,12 @@
         @if (p.avisoEnviado === false) {
           <p class="aviso-error">
             Está marcado como enviado, pero el aviso no salió. Conviene escribirle a {{ p.cliente.email }}.
+          </p>
+        }
+
+        @if (p.correccionEnviada === false) {
+          <p class="aviso-error">
+            Se deshizo el envío, pero el aviso de corrección no salió. Conviene escribirle a {{ p.cliente.email }}.
           </p>
         }
 
@@ -155,6 +181,10 @@
                 <button type="button" class="btn-sm btn-copiar" (click)="copiarDireccion(p)">
                   {{ copiadoId() === p.id ? 'Copiada ✓' : 'Copiar dirección' }}
                 </button>
+                @if (p.estado === 'enviado') {
+                  <button type="button" class="btn-sm" (click)="pedirDeshacer(p)"
+                          [disabled]="!!guardandoId()">Deshacer envío</button>
+                }
               </div>
             </div>
           </div>

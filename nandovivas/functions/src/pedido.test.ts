@@ -59,18 +59,33 @@ describe("leerCambio", () => {
   const bueno = { id: "AbC123", seguimiento: " PQ 123 \n", nota: " frágil ", enviar: true };
 
   it("limpia los espacios sobrantes", () => {
-    assert.deepEqual(leerCambio(bueno), { id: "AbC123", seguimiento: "PQ 123", nota: "frágil", etiqueta: false, enviar: true });
+    assert.deepEqual(leerCambio(bueno), { id: "AbC123", seguimiento: "PQ 123", nota: "frágil", etiqueta: false, enviar: true, deshacer: false, avisar: false });
   });
 
   it("lo que no viene no aparece, para no borrarlo sin querer", () => {
-    assert.deepEqual(leerCambio({ id: "a", etiqueta: true }), { id: "a", etiqueta: true, enviar: false });
-    assert.deepEqual(leerCambio({ id: "a", nota: "" }), { id: "a", nota: "", etiqueta: false, enviar: false });
+    assert.deepEqual(leerCambio({ id: "a", etiqueta: true }), { id: "a", etiqueta: true, enviar: false, deshacer: false, avisar: false });
+    assert.deepEqual(leerCambio({ id: "a", nota: "" }), { id: "a", nota: "", etiqueta: false, enviar: false, deshacer: false, avisar: false });
   });
 
   it("solo marca como enviado si se pide con un true de verdad", () => {
     for (const enviar of [undefined, "true", 1, null]) {
       assert.equal(leerCambio({ ...bueno, enviar })?.enviar, false);
     }
+  });
+
+  it("deshacer solo con un true de verdad, y avisar solo cuenta junto a deshacer", () => {
+    for (const deshacer of [undefined, "true", 1, null]) {
+      assert.equal(leerCambio({ id: "a", deshacer })?.deshacer ?? false, false);
+    }
+    assert.deepEqual(leerCambio({ id: "a", deshacer: true }), { id: "a", etiqueta: false, enviar: false, deshacer: true, avisar: false });
+    assert.deepEqual(leerCambio({ id: "a", deshacer: true, avisar: true }), { id: "a", etiqueta: false, enviar: false, deshacer: true, avisar: true });
+    // Sin deshacer, avisar no se arrastra (y solo no basta para ser un cambio).
+    assert.equal(leerCambio({ id: "a", avisar: true }), null);
+    assert.equal(leerCambio({ id: "a", nota: "x", avisar: true })?.avisar, false);
+  });
+
+  it("enviar y deshacer a la vez se rechaza", () => {
+    assert.equal(leerCambio({ id: "a", enviar: true, deshacer: true }), null);
   });
 
   it("rechaza lo que no tiene la forma esperada", () => {

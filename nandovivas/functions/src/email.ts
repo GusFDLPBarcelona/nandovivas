@@ -314,6 +314,88 @@ export function construirAvisoEnvio(orderId: string, pedido: any): {
   return { asunto: `Order ${numero} is on its way — Nando Vivas`, texto, html };
 }
 
+/**
+ * La corrección: se marcó como enviado un pedido que no había salido. Corto, sin
+ * inventar el motivo, y pide ignorar el aviso anterior (su seguimiento, si lo
+ * tenía, puede no valer).
+ */
+export function construirAvisoCorreccion(orderId: string, pedido: any): {
+  asunto: string;
+  texto: string;
+  html: string;
+} {
+  const numero = String(pedido.numero ?? "");
+  const nombre = String(pedido.cliente?.nombre ?? "");
+  const enlace = `${SITIO}/order/${orderId}`;
+
+  const texto = [
+    `Hello ${nombre}`,
+    "",
+    `We marked your order ${numero} as shipped by mistake: it hasn't left yet.`,
+    "Please disregard our previous email, including any tracking number in it.",
+    "We'll write to you again as soon as your parcel is on its way.",
+    "",
+    "Sorry for the mix-up. Any questions? Just reply to this email.",
+    "",
+    `Your order: ${enlace}`,
+    "",
+    "nandovivas.com",
+  ].join("\n");
+
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order ${escapar(numero)} — Nando Vivas</title>
+</head>
+<body style="margin:0;padding:0;background-color:${GRIS_FONDO};" bgcolor="${GRIS_FONDO}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+       style="background-color:${GRIS_FONDO};" bgcolor="${GRIS_FONDO}">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0"
+             style="width:560px;max-width:100%;">
+        <tr><td style="padding-bottom:4px;">
+          <h1 style="margin:0;font:700 20px/1.3 ${TIPO};color:${NEGRO};">Hello ${escapar(nombre)}</h1>
+        </td></tr>
+        <tr><td style="border:1px solid rgba(26,26,26,.22);padding:12px 18px;">
+          <p style="margin:0 0 10px;font:400 14px/1.5 ${TIPO};color:${NEGRO};">
+            We marked your order <strong style="font-weight:700;">${escapar(numero)}</strong>
+            as shipped by mistake: it hasn't left yet.
+          </p>
+          <p style="margin:0 0 10px;font:400 14px/1.5 ${TIPO};color:${NEGRO};">
+            Please disregard our previous email, including any tracking number in it.
+            We'll write to you again as soon as your parcel is on its way.
+          </p>
+          <p style="margin:0;font:400 14px/1.5 ${TIPO};color:${NEGRO};">Sorry for the mix-up.</p>
+        </td></tr>
+        <tr><td style="padding-top:16px;">
+          <p style="margin:0;font:400 14px/1.5 ${TIPO};color:${NEGRO};">
+            Any questions? Just reply to this email.<br>
+            <a href="${enlace}" style="color:${NEGRO};">See your order</a>
+          </p>
+        </td></tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>`;
+
+  return { asunto: `Order ${numero}: a correction — Nando Vivas`, texto, html };
+}
+
+/** Manda la corrección y dice si salió. Nunca lanza. */
+export async function enviarAvisoCorreccion(
+  usuario: string,
+  clave: string,
+  orderId: string,
+  pedido: any,
+): Promise<boolean> {
+  return mandar(usuario, clave, pedido?.cliente?.email, orderId, () => construirAvisoCorreccion(orderId, pedido));
+}
+
 /** Manda el aviso de envío y dice si salió. Nunca lanza. */
 export async function enviarAvisoEnvio(
   usuario: string,

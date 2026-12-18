@@ -3,7 +3,7 @@ import { defineSecret } from "firebase-functions/params";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
-import { enviarAvisoEnvio } from "./email";
+import { enviarAvisoCorreccion, enviarAvisoEnvio } from "./email";
 import { leerCambio, pedidoParaPanel, tokenDeCabecera } from "./pedido";
 
 /**
@@ -95,7 +95,8 @@ const claveCorreo = defineSecret("GMAIL_APP_PASSWORD");
 
 /**
  * Cambia un pedido: guarda el seguimiento o la nota, anota que se imprimió la
- * etiqueta, o lo marca como enviado y avisa al cliente por correo.
+ * etiqueta, lo marca como enviado y avisa al cliente por correo, o deshace un
+ * envío (con o sin correo de corrección, según decida quien lo deshace).
  */
 export const updateOrder = onRequest(
   { region: "europe-west1", invoker: "public", secrets: [usuarioCorreo, claveCorreo] },
@@ -138,12 +139,27 @@ export const updateOrder = onRequest(
         if (cambio.enviar && pedido.estado === "enviado") {
           return { codigo: 409, error: "Ese pedido ya estaba marcado como enviado. Pulsa «Actualizar»." };
         }
+        if (cambio.deshacer && pedido.estado !== "enviado") {
+          return { codigo: 409, error: "Ese pedido no estaba marcado como enviado. Pulsa «Actualizar»." };
+        }
         tx.update(ref, {
           ...(cambio.seguimiento !== undefined ? { seguimiento: cambio.seguimiento || null } : {}),
           ...(cambio.nota !== undefined ? { nota: cambio.nota } : {}),
           // Cuenta la primera: reimprimir no cambia cuándo se empezó.
           ...(cambio.etiqueta ? { etiquetaImpresa: pedido.etiquetaImpresa ?? FieldValue.serverTimestamp() } : {}),
-          ...(cambio.enviar ? { estado: "enviado", enviado: FieldValue.serverTimestamp() } : {}),
+          ...(cambio.enviar
+            ? { estado: "enviado", enviado: FieldValue.serverTimestamp(), correccionEnviada: FieldValue.delete() }
+            : {}),
+          // Vuelve a «pagado»: la etiqueta sigue impresa, así que se ve «En
+          // preparación». El seguimiento no se toca.
+          ...(cambio.deshacer
+            ? {
+              estado: "pagado",
+              enviado: FieldValue.delete(),
+              avisoEnviado: FieldValue.delete(),
+              correccionEnviada: FieldValue.delete(),
+            }
+            : {}),
         });
         return null;
       });
@@ -158,6 +174,15 @@ export const updateOrder = onRequest(
         // Si falla la anotación no se corta nada: el pedido ya está marcado.
         await ref.update({ avisoEnviado: avisado })
           .catch((e) => console.error("No se pudo anotar avisoEnviado", cambio.id, e));
+      }
+
+      if (cambio.deshacer && cambio.avisar) {
+        const pedido = (await ref.get()).data();
+        const avisado = await enviarAvisoCorreccion(usuarioCorreo.value(), claveCorreo.value(), cambio.id, pedido);
+        // Anotado para que el panel avise si no salió: un fallo mudo aquí
+        // dejaría al cliente esperando un paquete que no ha salido.
+        await ref.update({ correccionEnviada: avisado })
+          .catch((e) => console.error("No se pudo anotar correccionEnviada", cambio.id, e));
       }
 
       const guardado = await ref.get();

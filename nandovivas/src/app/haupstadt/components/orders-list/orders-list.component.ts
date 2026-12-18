@@ -42,6 +42,14 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
     const dialogo = this.alerta()?.nativeElement;
     if (dialogo && !dialogo.open) dialogo.showModal();
   });
+  /** El pedido que pide decidir cómo se deshace su envío. */
+  deshaciendoId = signal<string | null>(null);
+  deshaciendo = computed(() => this.pedidos().find(p => p.id === this.deshaciendoId()));
+  private alertaDeshacer = viewChild<ElementRef<HTMLDialogElement>>('alertaDeshacer');
+  private abrirAlertaDeshacer = effect(() => {
+    const dialogo = this.alertaDeshacer()?.nativeElement;
+    if (dialogo && !dialogo.open) dialogo.showModal();
+  });
   guardandoId = signal<string | null>(null);
   /** Lo último guardado, pedido y campo, para decir «Guardado ✓» en su sitio. */
   guardado = signal('');
@@ -76,6 +84,7 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
     this.abiertoId.update(actual => (actual === id ? null : id));
     this.copiadoId.set(null);
     this.confirmandoId.set(null);
+    this.deshaciendoId.set(null);
     this.guardado.set('');
     this.notaAbierta.set(false);
     this.enfocado.set(false);
@@ -130,6 +139,39 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
   cancelarEnvio(evento?: Event) {
     evento?.preventDefault();
     if (!this.guardandoId()) this.confirmandoId.set(null);
+  }
+
+  pedirDeshacer(p: PedidoPanel) {
+    this.errorGuardar.set('');
+    this.deshaciendoId.set(p.id);
+  }
+
+  /** También la llama Escape. Con el cambio ya en marcha, no hay nada que cancelar. */
+  cancelarDeshacer(evento?: Event) {
+    evento?.preventDefault();
+    if (!this.guardandoId()) this.deshaciendoId.set(null);
+  }
+
+  /**
+   * Deshace el envío. `avisar` lo decide quien lo deshace, y sin opción por
+   * defecto: un correo así no se retira, y no mandarlo deja al cliente
+   * esperando un paquete que no ha salido.
+   */
+  async deshacer(p: PedidoPanel, avisar: boolean) {
+    if (this.guardandoId()) return;
+    this.guardandoId.set(p.id);
+    this.guardado.set('');
+    this.errorGuardar.set('');
+    try {
+      const nuevo = await this.ordersService.guardar(
+        avisar ? { id: p.id, deshacer: true, avisar: true } : { id: p.id, deshacer: true });
+      this.pedidos.update(lista => lista.map(x => (x.id === p.id ? nuevo : x)));
+    } catch (e) {
+      this.errorGuardar.set(e instanceof Error ? e.message : 'No se ha podido deshacer el envío.');
+    } finally {
+      this.guardandoId.set(null);
+      this.deshaciendoId.set(null);
+    }
   }
 
   /** Cada «Guardar» guarda lo suyo. Marcar como enviado guarda las dos cosas. */

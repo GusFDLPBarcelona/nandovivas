@@ -26,6 +26,7 @@ describe('OrdersListComponent', () => {
     seguimiento: null,
     emailEnviado: true,
     avisoEnviado: null,
+    correccionEnviada: null,
     etiquetaImpresa: null,
     nota: '',
     pagoId: 'pi_123',
@@ -153,6 +154,70 @@ describe('OrdersListComponent', () => {
     await pulsar('Marcar como enviado');
     expect(textos('dialog')[0]).not.toContain('Falta el número');
     expect(textos('dialog')[0]).toContain('Se enviará un email al cliente');
+  });
+
+  describe('deshacer un envío', () => {
+    const enviado = () => pedido('NV-1', { estado: 'enviado', enviado: '2026-12-02T10:00:00.000Z', seguimiento: 'PQ1', etiquetaImpresa: '2026-12-01T12:00:00.000Z' });
+    const abrirAlerta = async () => {
+      listar.and.resolveTo([enviado()]);
+      await montar();
+      fixture.nativeElement.querySelector('.resumen').click();
+      fixture.detectChanges();
+      await pulsar('Deshacer envío');
+    };
+
+    it('no ofrece deshacer en un pedido que no está enviado', async () => {
+      listar.and.resolveTo([pedido('NV-1')]);
+      await montar();
+      fixture.nativeElement.querySelector('.resumen').click();
+      fixture.detectChanges();
+      expect(textos('button')).not.toContain('Deshacer envío');
+    });
+
+    it('pregunta antes y se entra por «Cancelar», que no cambia nada', async () => {
+      await abrirAlerta();
+      const alerta: HTMLDialogElement = fixture.nativeElement.querySelector('dialog');
+      expect(alerta.open).toBeTrue();
+      expect(alerta.textContent).toContain('¿Le escribimos para corregirlo?');
+      expect(document.activeElement?.textContent?.trim()).toBe('Cancelar');
+      expect(guardar).not.toHaveBeenCalled();
+
+      await pulsar('Cancelar');
+      expect(fixture.nativeElement.querySelector('dialog')).toBeNull();
+      expect(guardar).not.toHaveBeenCalled();
+    });
+
+    it('«Deshacer sin avisar» no pide el correo', async () => {
+      await abrirAlerta();
+      guardar.and.resolveTo(pedido('NV-1', { seguimiento: 'PQ1', etiquetaImpresa: '2026-12-01T12:00:00.000Z' }));
+      await pulsar('Deshacer sin avisar');
+      expect(guardar).toHaveBeenCalledOnceWith({ id: 'NV-1', deshacer: true });
+      expect(textos('.section-title')).toEqual(['Por enviar (1)']);
+      expect(textos('.estado')).toEqual(['En preparación']);
+    });
+
+    it('«Deshacer y avisar al cliente» sí lo pide', async () => {
+      await abrirAlerta();
+      guardar.and.resolveTo(pedido('NV-1', { correccionEnviada: true }));
+      await pulsar('Deshacer y avisar al cliente');
+      expect(guardar).toHaveBeenCalledOnceWith({ id: 'NV-1', deshacer: true, avisar: true });
+    });
+
+    it('si el aviso de corrección no salió, lo dice', async () => {
+      await abrirAlerta();
+      guardar.and.resolveTo(pedido('NV-1', { correccionEnviada: false }));
+      await pulsar('Deshacer y avisar al cliente');
+      // El pedido sigue desplegado: el aviso aparece en su detalle.
+      expect(textos('.aviso-error')[0]).toContain('el aviso de corrección no salió');
+    });
+
+    it('si el servidor falla, el pedido sigue enviado y se explica por qué', async () => {
+      await abrirAlerta();
+      guardar.and.rejectWith(new Error('Ese pedido no estaba marcado como enviado.'));
+      await pulsar('Deshacer sin avisar');
+      expect(textos('.section-title')).toEqual(['Por enviar (0)', 'Enviados (1)']);
+      expect(textos('.aviso-error')[0]).toContain('no estaba marcado como enviado');
+    });
   });
 
   it('guardar el seguimiento no toca la nota que está a medias', async () => {

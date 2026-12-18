@@ -12,6 +12,10 @@ export interface CambioPedido {
   etiqueta?: true;
   /** Marcarlo como enviado: el servidor avisa al cliente por correo. */
   enviar?: true;
+  /** Deshacer el envío: vuelve a «en preparación» y conserva el seguimiento. */
+  deshacer?: true;
+  /** Solo con `deshacer`: el servidor escribe al cliente para corregir el aviso. */
+  avisar?: true;
 }
 
 /**
