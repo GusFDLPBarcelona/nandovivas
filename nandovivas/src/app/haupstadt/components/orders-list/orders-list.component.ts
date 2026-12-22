@@ -201,6 +201,11 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
     }
   }
 
+  /** Para marcar en la fila del pedido, aunque esté plegado, que hay algo que no conviene olvidar. */
+  tieneNotaImportante(p: PedidoPanel): boolean {
+    return p.notas.some(n => n.importante);
+  }
+
   /** La nota que se enseña por defecto: la última con estrella, y si no, la última. */
   notaReferencia(p: PedidoPanel): NotaPedido | undefined {
     return [...p.notas].reverse().find(n => n.importante) ?? p.notas[p.notas.length - 1];

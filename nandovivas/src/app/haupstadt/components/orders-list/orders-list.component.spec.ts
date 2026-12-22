@@ -282,6 +282,20 @@ describe('OrdersListComponent', () => {
       expect(textos('.nota-texto')).toEqual(['texto n3']);
     });
 
+    it('el pedido plegado lleva una estrella si alguna de sus notas es importante', async () => {
+      listar.and.resolveTo([
+        pedido('NV-1', { notas: [nota('a', { importante: true }), nota('b')] }),
+        pedido('NV-2', { notas: [nota('c')] }),
+        pedido('NV-3'),
+      ]);
+      await montar();
+      const filas = Array.from(fixture.nativeElement.querySelectorAll('.resumen') as NodeListOf<HTMLElement>);
+      const conMarca = filas.filter(f => f.querySelector('.marca-importante')).map(f => f.querySelector('.numero')!.textContent!.trim());
+      expect(conMarca).toEqual(['NV-1']);
+      // Sin abrir ningún pedido: la marca se ve con todo plegado.
+      expect(fixture.nativeElement.querySelector('.detalle')).toBeNull();
+    });
+
     it('la nota de referencia es la última con estrella, y si no hay, la última', async () => {
       await abrir([nota('n1', { importante: true }), nota('n2', { importante: true }), nota('n3')]);
       expect(textos('.nota-texto')).toEqual(['texto n2']);

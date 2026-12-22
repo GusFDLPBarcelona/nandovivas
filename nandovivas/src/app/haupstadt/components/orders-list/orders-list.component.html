@@ -86,7 +86,15 @@
       <button type="button" class="resumen" (click)="alternar(p.id)"
               [attr.aria-expanded]="abiertoId() === p.id">
         <span class="numero">{{ p.numero }}</span>
-        <span class="nombre">{{ p.cliente.nombre }}</span>
+        <span class="nombre">
+          <span class="nombre-texto">{{ p.cliente.nombre }}</span>
+          @if (tieneNotaImportante(p)) {
+            <svg class="marca-importante" viewBox="0 0 24 24" role="img" aria-label="Tiene una nota importante">
+              <title>Tiene una nota importante</title>
+              <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z"/>
+            </svg>
+          }
+        </span>
         <span class="fecha">{{ fecha(p.pagado) }}</span>
         <span class="total">{{ euros(p.totales.totalCentimos) }}</span>
         <!-- En los enviados ya lo dice el botón, con la fecha. -->
