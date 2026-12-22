@@ -130,6 +130,20 @@ svg.stat-card-icon {
   text-overflow: ellipsis;
 }
 
+/* «Ver pedidos» y «+ N más» comparten línea: así el resto de notas no suma una
+   fila más a la tarjeta. */
+.stat-card-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stat-card-mas {
+  font-size: 12px;
+  color: #718096;
+}
+
 .stat-card-notas strong {
   color: #1a202c;
 }

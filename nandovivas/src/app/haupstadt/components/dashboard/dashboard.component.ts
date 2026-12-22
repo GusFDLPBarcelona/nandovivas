@@ -49,8 +49,11 @@ export class DashboardComponent implements OnInit {
       .sort((a, b) => hora(b.fecha) - hora(a.fecha));
   });
 
-  /** Cuántas notas se enseñan en la tarjeta; el resto va en «y N más». */
-  readonly NOTAS_EN_TARJETA = 2;
+  /** Cuántas notas se enseñan en la tarjeta; el resto va en «+ N más». Con una
+   *  sola, la tarjeta mide lo mismo que las demás; con dos, ya crece. */
+  readonly NOTAS_EN_TARJETA = 1;
+
+  notasSinMostrar = computed(() => Math.max(0, (this.notasImportantes()?.length ?? 0) - this.NOTAS_EN_TARJETA));
 
   /** «23/12», o nada en la nota heredada. */
   fechaCorta(iso: string | null): string {

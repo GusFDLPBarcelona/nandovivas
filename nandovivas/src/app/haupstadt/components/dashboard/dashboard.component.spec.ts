@@ -70,17 +70,20 @@ describe('DashboardComponent', () => {
       expect(texto).not.toContain('sin estrella');
     });
 
-    it('enseña las dos más recientes y dice cuántas más hay', async () => {
+    it('enseña solo la más reciente y dice cuántas más hay', async () => {
       listar.and.resolveTo([
         conNota('NV-1', [nota('a', 'vieja', '2026-12-01T09:00:00.000Z'), nota('b', 'media', '2026-12-05T09:00:00.000Z')]),
         conNota('NV-2', [nota('c', 'nueva', '2026-12-20T09:00:00.000Z'), nota('d', 'heredada', null)]),
       ]);
       const texto = await segunda();
       expect(texto).toContain('NV-2 · 20/12 · nueva');
-      expect(texto).toContain('NV-1 · 5/12 · media');
-      expect(texto).not.toContain('vieja');
-      expect(texto).not.toContain('heredada');
-      expect(texto).toContain('y 2 más');
+      for (const otra of ['vieja', 'media', 'heredada']) expect(texto).not.toContain(otra);
+      expect(texto).toContain('+ 3 más');
+    });
+
+    it('con una sola no sale «+ N más»', async () => {
+      listar.and.resolveTo([conNota('NV-1', [nota('a', 'única', '2026-12-01T09:00:00.000Z')])]);
+      expect(await segunda()).not.toContain('más');
     });
 
     it('sin ninguna con estrella lo dice, y un servidor sin notas no rompe Inicio', async () => {

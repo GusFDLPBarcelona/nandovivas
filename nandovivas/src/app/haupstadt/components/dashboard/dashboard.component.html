@@ -51,9 +51,6 @@
                 </li>
               }
             </ul>
-            @if (notas.length > NOTAS_EN_TARJETA) {
-              <div class="stat-card-label">y {{ notas.length - NOTAS_EN_TARJETA }} más</div>
-            }
           } @else {
             <div class="stat-card-label">Ninguna marcada con estrella</div>
           }
@@ -63,7 +60,12 @@
             {{ pedidosError() ? 'No se han podido cargar. Entra en Pedidos para reintentarlo.' : 'Cargando…' }}
           </div>
         }
-        <a class="stat-card-action" routerLink="/haupstadt/pedidos">Ver pedidos</a>
+        <div class="stat-card-pie">
+          <a class="stat-card-action" routerLink="/haupstadt/pedidos">Ver pedidos</a>
+          @if (notasSinMostrar() > 0) {
+            <span class="stat-card-mas">+ {{ notasSinMostrar() }} más</span>
+          }
+        </div>
       </div>
 
       <div class="stat-card">
