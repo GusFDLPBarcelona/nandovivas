@@ -17,7 +17,8 @@ export class LoginComponent {
 
   form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
-    password: ['', Validators.required]
+    password: ['', Validators.required],
+    recordar: [false]
   });
 
   isLoading = false;
@@ -28,11 +29,16 @@ export class LoginComponent {
     this.isLoading = true;
     this.error = '';
     try {
-      const { email, password } = this.form.value;
-      await this.auth.login(email!, password!);
+      const { email, password, recordar } = this.form.value;
+      await this.auth.login(email!, password!, recordar === true);
       this.router.navigate(['/haupstadt']);
-    } catch {
-      this.error = 'Email o contraseña incorrectos.';
+    } catch (e) {
+      const codigo = (e as { code?: string }).code ?? 'desconocido';
+      console.error('Fallo al iniciar sesión:', e);
+      const credenciales = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email'];
+      this.error = credenciales.includes(codigo)
+        ? 'Email o contraseña incorrectos.'
+        : `No se pudo iniciar sesión (${codigo}).`;
     } finally {
       this.isLoading = false;
     }

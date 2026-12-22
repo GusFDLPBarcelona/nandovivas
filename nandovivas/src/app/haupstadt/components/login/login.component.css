@@ -63,6 +63,25 @@
   border-color: #e94560;
 }
 
+/* Una casilla de verdad: no hereda el ancho completo ni el fondo de los campos. */
+.recordar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: #a0aec0;
+  cursor: pointer;
+}
+
+.recordar input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #e94560;
+  cursor: pointer;
+}
+
 .error-msg {
   color: #fc8181;
   font-size: 13px;
