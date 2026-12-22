@@ -32,12 +32,12 @@
 
 /* ── CONTENT ── */
 .content {
-  padding: 28px 24px;
+  padding: 20px 24px 28px;
   flex: 1;
 }
 
 .dash-welcome {
-  margin-bottom: 24px;
+  margin-bottom: 12px;
 }
 
 .dash-welcome h1 {
@@ -89,6 +89,17 @@
   color: #718096;
 }
 
+/* Iconos dibujados (SVG): heredan el gris del texto y miden lo que el glifo */
+svg.stat-card-icon {
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .stat-card-number {
   font-size: 32px;
   font-weight: 700;
@@ -99,6 +110,28 @@
 .stat-card-label {
   font-size: 12px;
   color: #718096;
+}
+
+.stat-card-notas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: #4a5568;
+}
+
+/* Una línea por nota: el texto entero está en la lista de Pedidos. */
+.stat-card-notas li {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.stat-card-notas strong {
+  color: #1a202c;
 }
 
 .stat-card-action {

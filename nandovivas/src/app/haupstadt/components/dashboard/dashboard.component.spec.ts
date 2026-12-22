@@ -44,7 +44,52 @@ describe('DashboardComponent', () => {
       { estado: 'enviado', etiquetaImpresa: null },
     ]);
 
-    expect(await tarjeta()).toContain('Pedidos nuevos◰2 1 en preparación · 1 enviado');
+    expect(await tarjeta()).toContain('Pedidos nuevos2 1 en preparación · 1 enviado');
+  });
+
+  describe('notas importantes', () => {
+    const conNota = (numero: string, notas: any[]) => ({ numero, estado: 'enviado', etiquetaImpresa: null, notas });
+    const nota = (id: string, texto: string, fecha: string | null, importante = true) =>
+      ({ id, texto, fecha, autor: 'nando@example.com', importante });
+    const segunda = async (): Promise<string> => {
+      const fixture = TestBed.createComponent(DashboardComponent);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelectorAll('.stat-card')[1].textContent.replace(/\s+/g, ' ').trim();
+    };
+
+    it('cuenta solo las que tienen estrella, también las de pedidos enviados', async () => {
+      listar.and.resolveTo([
+        conNota('NV-1', [nota('a', 'llamar antes', '2026-12-10T09:00:00.000Z'), nota('b', 'sin estrella', '2026-12-11T09:00:00.000Z', false)]),
+      ]);
+      const texto = await segunda();
+      expect(texto).toContain('Notas importantes');
+      expect(texto).toContain('1');
+      expect(texto).toContain('NV-1 · 10/12 · llamar antes');
+      expect(texto).not.toContain('sin estrella');
+    });
+
+    it('enseña las dos más recientes y dice cuántas más hay', async () => {
+      listar.and.resolveTo([
+        conNota('NV-1', [nota('a', 'vieja', '2026-12-01T09:00:00.000Z'), nota('b', 'media', '2026-12-05T09:00:00.000Z')]),
+        conNota('NV-2', [nota('c', 'nueva', '2026-12-20T09:00:00.000Z'), nota('d', 'heredada', null)]),
+      ]);
+      const texto = await segunda();
+      expect(texto).toContain('NV-2 · 20/12 · nueva');
+      expect(texto).toContain('NV-1 · 5/12 · media');
+      expect(texto).not.toContain('vieja');
+      expect(texto).not.toContain('heredada');
+      expect(texto).toContain('y 2 más');
+    });
+
+    it('sin ninguna con estrella lo dice, y un servidor sin notas no rompe Inicio', async () => {
+      listar.and.resolveTo([conNota('NV-1', [nota('a', 'x', null, false)])]);
+      expect(await segunda()).toContain('Ninguna marcada con estrella');
+
+      listar.and.resolveTo([{ estado: 'pagado', etiquetaImpresa: null }]);
+      expect(await segunda()).toContain('Ninguna marcada con estrella');
+    });
   });
 
   it('si no cargan, lo dice en vez de poner un cero', async () => {

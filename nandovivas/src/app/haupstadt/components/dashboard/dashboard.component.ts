@@ -35,6 +35,28 @@ export class DashboardComponent implements OnInit {
     return { nuevos: cuantos('nuevo'), preparacion: cuantos('preparacion'), enviados: cuantos('enviado') };
   });
 
+  /** Las notas con estrella de TODOS los pedidos, enviados incluidos: una nota
+   *  importante sigue ahí mientras la estrella siga puesta. Las más recientes
+   *  primero; la heredada, que no tiene fecha, al final. */
+  notasImportantes = computed(() => {
+    const pedidos = this.pedidos();
+    if (!pedidos) return null;
+    const hora = (iso: string | null) => (iso ? Date.parse(iso) : 0);
+    // `?? []`: Inicio es la primera pantalla; si el servidor aún no manda notas,
+    // que falte esta tarjeta no debe llevarse por delante las demás.
+    return pedidos
+      .flatMap(p => (p.notas ?? []).filter(n => n.importante).map(n => ({ ...n, numero: p.numero })))
+      .sort((a, b) => hora(b.fecha) - hora(a.fecha));
+  });
+
+  /** Cuántas notas se enseñan en la tarjeta; el resto va en «y N más». */
+  readonly NOTAS_EN_TARJETA = 2;
+
+  /** «23/12», o nada en la nota heredada. */
+  fechaCorta(iso: string | null): string {
+    return iso ? new Date(iso).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }) : '';
+  }
+
   async ngOnInit() {
     try {
       this.pedidos.set(await this.ordersService.listar());
