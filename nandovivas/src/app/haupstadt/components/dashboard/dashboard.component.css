@@ -130,11 +130,12 @@ svg.stat-card-icon {
   text-overflow: ellipsis;
 }
 
-/* «Ver pedidos» y «+ N más» comparten línea: así el resto de notas no suma una
-   fila más a la tarjeta. */
-.stat-card-pie {
+/* El «+ N más» va pegado al número de notas, a la derecha, y no junto al enlace
+   de pedidos: allí se leería como «tres pedidos más». Comparte línea con el
+   número, así que tampoco suma una fila a la tarjeta. */
+.stat-card-cifra {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
 }
