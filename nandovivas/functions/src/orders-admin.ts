@@ -4,7 +4,8 @@ import { getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { enviarAvisoCorreccion, enviarAvisoEnvio } from "./email";
-import { leerCambio, pedidoParaPanel, tokenDeCabecera } from "./pedido";
+import { randomUUID } from "node:crypto";
+import { aplicarNotas, leerCambio, notasGuardadas, pedidoParaPanel, tokenDeCabecera } from "./pedido";
 
 /**
  * Los pedidos, para el panel.
@@ -25,23 +26,27 @@ function db(): FirebaseFirestore.Firestore {
 
 /**
  * Dice si quien llama es administrador: 200, 401 (no se sabe quién es) o 403
- * (se sabe, y no tiene permiso).
+ * (se sabe, y no tiene permiso). Con el 200 va también su correo, que firma
+ * las notas que escriba: sale del token, así que el panel no lo puede inventar.
  *
  * El token lo firma Firebase al iniciar sesión, así que no se puede inventar.
  * La lista es la misma colección `admins` que usan las reglas y el guardia.
  */
-async function comprobarAdmin(cabecera: unknown): Promise<200 | 401 | 403> {
+async function comprobarAdmin(cabecera: unknown): Promise<{ codigo: 200 | 401 | 403; autor: string }> {
   const token = tokenDeCabecera(cabecera);
-  if (!token) return 401;
+  if (!token) return { codigo: 401, autor: "" };
 
   const base = db(); // Deja Firebase iniciado antes de usar getAuth().
   let uid: string;
+  let autor: string;
   try {
-    uid = (await getAuth().verifyIdToken(token)).uid;
+    const decodificado = await getAuth().verifyIdToken(token);
+    uid = decodificado.uid;
+    autor = decodificado.email ?? uid;
   } catch {
-    return 401;
+    return { codigo: 401, autor: "" };
   }
-  return (await base.collection("admins").doc(uid).get()).exists ? 200 : 403;
+  return { codigo: (await base.collection("admins").doc(uid).get()).exists ? 200 : 403, autor };
 }
 
 /** Tope de la lista. De sobra hoy; el día que se quede corto, tocará paginar. */
@@ -69,8 +74,8 @@ export const listOrders = onRequest(
 
     try {
       const permiso = await comprobarAdmin(req.headers.authorization);
-      if (permiso !== 200) {
-        res.status(permiso).json({ error: "No tienes permiso para ver los pedidos." });
+      if (permiso.codigo !== 200) {
+        res.status(permiso.codigo).json({ error: "No tienes permiso para ver los pedidos." });
         return;
       }
 
@@ -94,7 +99,7 @@ const usuarioCorreo = defineSecret("GMAIL_USER");
 const claveCorreo = defineSecret("GMAIL_APP_PASSWORD");
 
 /**
- * Cambia un pedido: guarda el seguimiento o la nota, anota que se imprimió la
+ * Cambia un pedido: guarda el seguimiento, añade, borra o marca una nota, anota que se imprimió la
  * etiqueta, lo marca como enviado y avisa al cliente por correo, o deshace un
  * envío (con o sin correo de corrección, según decida quien lo deshace).
  */
@@ -117,8 +122,8 @@ export const updateOrder = onRequest(
 
     try {
       const permiso = await comprobarAdmin(req.headers.authorization);
-      if (permiso !== 200) {
-        res.status(permiso).json({ error: "No tienes permiso para cambiar los pedidos." });
+      if (permiso.codigo !== 200) {
+        res.status(permiso.codigo).json({ error: "No tienes permiso para cambiar los pedidos." });
         return;
       }
 
@@ -142,9 +147,18 @@ export const updateOrder = onRequest(
         if (cambio.deshacer && pedido.estado !== "enviado") {
           return { codigo: 409, error: "Ese pedido no estaba marcado como enviado. Pulsa «Actualizar»." };
         }
+        // Las notas se cambian aquí dentro: dos personas añadiendo a la vez no
+        // se pisan, y el límite se comprueba contra lo que hay de verdad.
+        let notas: ReturnType<typeof notasGuardadas> | null = null;
+        if (cambio.notaNueva !== undefined || cambio.notaBorrar !== undefined || cambio.notaEstrella !== undefined) {
+          const resultado = aplicarNotas(notasGuardadas(pedido), cambio, permiso.autor, new Date(), randomUUID());
+          if ("codigo" in resultado) return resultado;
+          notas = resultado.notas;
+        }
         tx.update(ref, {
           ...(cambio.seguimiento !== undefined ? { seguimiento: cambio.seguimiento || null } : {}),
-          ...(cambio.nota !== undefined ? { nota: cambio.nota } : {}),
+          // El campo `nota` de antes, si lo había, ya viaja dentro de la lista.
+          ...(notas ? { notas, nota: FieldValue.delete() } : {}),
           ...(cambio.visto ? { visto: true } : {}),
           // Cuenta la primera: reimprimir no cambia cuándo se empezó.
           ...(cambio.etiqueta ? { etiquetaImpresa: pedido.etiquetaImpresa ?? FieldValue.serverTimestamp() } : {}),

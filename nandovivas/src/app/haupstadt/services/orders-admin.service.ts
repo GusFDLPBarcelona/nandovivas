@@ -7,7 +7,10 @@ import { PedidoPanel } from '../../interfaces/order';
 export interface CambioPedido {
   id: string;
   seguimiento?: string;
-  nota?: string;
+  /** Notas: como mucho una operación por petición. */
+  notaNueva?: string;
+  notaBorrar?: string;
+  notaEstrella?: { id: string; importante: boolean };
   /** Se ha impreso la etiqueta. */
   etiqueta?: true;
   /** Alguien lo ha abierto: deja de marcarse como sin ver. */

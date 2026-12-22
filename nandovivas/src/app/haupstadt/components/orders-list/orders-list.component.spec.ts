@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { OrdersListComponent } from './orders-list.component';
+import { MAX_NOTAS, OrdersListComponent } from './orders-list.component';
 import { EtiquetaService } from '../../services/etiqueta.service';
 import { OrdersAdminService } from '../../services/orders-admin.service';
-import { PedidoPanel } from '../../../interfaces/order';
+import { NotaPedido, PedidoPanel } from '../../../interfaces/order';
 
 // Monta la pantalla de pedidos de verdad, con un servicio falso: ni servidor ni
 // sesión iniciada.
@@ -30,7 +30,7 @@ describe('OrdersListComponent', () => {
     avisoEnviado: null,
     correccionEnviada: null,
     etiquetaImpresa: null,
-    nota: '',
+    notas: [],
     pagoId: 'pi_123',
     ...extra,
   });
@@ -159,7 +159,7 @@ describe('OrdersListComponent', () => {
     expect(guardar).not.toHaveBeenCalled();
 
     await pulsar('Enviar');
-    expect(guardar).toHaveBeenCalledOnceWith({ id: 'NV-1', seguimiento: 'PQ1', nota: '', enviar: true });
+    expect(guardar).toHaveBeenCalledOnceWith({ id: 'NV-1', seguimiento: 'PQ1', enviar: true });
     expect(textos('.section-title')).toEqual(['Por enviar (0)', 'Enviados (1)']);
     expect(fixture.componentInstance.hayCambios()).toBeFalse();
   });
@@ -249,26 +249,146 @@ describe('OrdersListComponent', () => {
     });
   });
 
-  it('guardar el seguimiento no toca la nota que está a medias', async () => {
-    listar.and.resolveTo([pedido('NV-1', { nota: 'vieja' })]);
-    guardar.and.resolveTo(pedido('NV-1', { nota: 'vieja', seguimiento: 'PQ1' }));
-    await montar();
-    fixture.nativeElement.querySelector('.resumen').click();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('textarea')).toBeNull();
-    await pulsar('Ver nota');
-    const nota: HTMLTextAreaElement = fixture.nativeElement.querySelector('textarea');
-    nota.value = 'nueva';
-    nota.dispatchEvent(new Event('input'));
-    escribirSeguimiento('PQ1');
+  describe('notas', () => {
+    const nota = (id: string, extra: Partial<NotaPedido> = {}): NotaPedido =>
+      ({ id, texto: `texto ${id}`, fecha: '2026-12-10T09:30:00.000Z', autor: 'nando@example.com', importante: false, ...extra });
+    const abrir = async (notas: NotaPedido[]) => {
+      listar.and.resolveTo([pedido('NV-1', { notas })]);
+      await montar();
+      fixture.nativeElement.querySelector('.resumen').click();
+      fixture.detectChanges();
+    };
+    const escribirNota = (valor: string) => {
+      const campo: HTMLInputElement = fixture.nativeElement.querySelector('.nota-nueva input');
+      campo.value = valor;
+      campo.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    const boton = (selector: string, i = 0) => fixture.nativeElement.querySelectorAll(selector)[i] as HTMLButtonElement;
+    const esperar = async () => { await fixture.whenStable(); fixture.detectChanges(); };
+    const campo = () => fixture.nativeElement.querySelector('.nota-nueva input') as HTMLInputElement;
 
-    fixture.nativeElement.querySelector('.seguimiento-titulo button').click();
-    await fixture.whenStable();
-    fixture.detectChanges();
+    it('por defecto enseña solo una nota, y «+ N más» las despliega todas', async () => {
+      await abrir([nota('n1'), nota('n2'), nota('n3', { fecha: null, autor: '' })]);
+      expect(textos('.nota-texto')).toEqual(['texto n3']);
+      expect(textos('.nota-meta')).toEqual(['sin fecha']);
+      expect(textos('.notas .enlace')).toContain('+ 2 más');
 
-    expect(guardar).toHaveBeenCalledOnceWith({ id: 'NV-1', seguimiento: 'PQ1' });
-    expect(fixture.nativeElement.querySelector('textarea').value).toBe('nueva');
-    expect(fixture.componentInstance.hayCambios()).toBeTrue();
+      await pulsar('+ 2 más');
+      expect(textos('.nota-texto')).toEqual(['texto n1', 'texto n2', 'texto n3']);
+      expect(textos('.nota-meta')[0]).toMatch(/^10\/12\/26 \d\d:\d\d · nando$/);
+
+      await pulsar('Ver menos');
+      expect(textos('.nota-texto')).toEqual(['texto n3']);
+    });
+
+    it('la nota de referencia es la última con estrella, y si no hay, la última', async () => {
+      await abrir([nota('n1', { importante: true }), nota('n2', { importante: true }), nota('n3')]);
+      expect(textos('.nota-texto')).toEqual(['texto n2']);
+    });
+
+    it('con una sola nota no ofrece «+ N más», y sin notas no enseña ninguna', async () => {
+      await abrir([nota('n1')]);
+      expect(textos('.notas .enlace').join(' ')).not.toContain('más');
+      await abrir([]);
+      expect(fixture.nativeElement.querySelector('.nota-fila')).toBeNull();
+    });
+
+    it('«Añadir nota» abre el campo; se añade con el botón y el campo vuelve a cerrarse', async () => {
+      await abrir([]);
+      expect(campo()).toBeNull();
+      await pulsar('Añadir nota');
+      expect(campo()).not.toBeNull();
+      expect(boton('.nota-nueva button').disabled).toBeTrue();
+
+      guardar.and.resolveTo(pedido('NV-1', { notas: [nota('n1', { texto: 'llamar antes' })] }));
+      escribirNota('  llamar antes ');
+      expect(fixture.componentInstance.hayCambios()).toBeTrue();
+      await pulsar('Añadir');
+
+      expect(guardar).toHaveBeenCalledOnceWith({ id: 'NV-1', notaNueva: 'llamar antes' });
+      expect(textos('.nota-texto')).toEqual(['llamar antes']);
+      expect(campo()).toBeNull();
+      expect(fixture.componentInstance.hayCambios()).toBeFalse();
+    });
+
+    it('un texto escrito y sin añadir no se esconde ni se pierde', async () => {
+      await abrir([]);
+      await pulsar('Añadir nota');
+      escribirNota('a medias');
+      fixture.componentInstance.campoNotaId.set(null);
+      fixture.detectChanges();
+      expect(campo().value).toBe('a medias');
+    });
+
+    it('guardar una nota no toca el seguimiento que está a medias', async () => {
+      await abrir([]);
+      escribirSeguimiento('PQ1');
+      await pulsar('Añadir nota');
+      guardar.and.resolveTo(pedido('NV-1', { notas: [nota('n1')] }));
+      escribirNota('algo');
+      await pulsar('Añadir');
+
+      expect(guardar).toHaveBeenCalledOnceWith({ id: 'NV-1', notaNueva: 'algo' });
+      expect((fixture.nativeElement.querySelector('.seguimiento input') as HTMLInputElement).value).toBe('PQ1');
+      expect(fixture.componentInstance.hayCambios()).toBeTrue();
+    });
+
+    it('con el máximo de notas no ofrece añadir otra', async () => {
+      await abrir(Array.from({ length: MAX_NOTAS }, (_, i) => nota(`n${i}`)));
+      expect(textos('.notas .enlace')).not.toContain('Añadir nota');
+      expect(campo()).toBeNull();
+      expect(textos('.notas-aviso').join(' ')).toContain(`Máximo ${MAX_NOTAS} notas`);
+    });
+
+    it('la estrella se pone y se quita, y se ve', async () => {
+      await abrir([nota('n1')]);
+      guardar.and.resolveTo(pedido('NV-1', { notas: [nota('n1', { importante: true })] }));
+      boton('.nota-estrella').click();
+      await esperar();
+      expect(guardar).toHaveBeenCalledOnceWith({ id: 'NV-1', notaEstrella: { id: 'n1', importante: true } });
+      expect(fixture.nativeElement.querySelector('.nota-fila').classList).toContain('importante');
+
+      guardar.and.resolveTo(pedido('NV-1', { notas: [nota('n1')] }));
+      boton('.nota-estrella').click();
+      await esperar();
+      expect(guardar).toHaveBeenCalledWith({ id: 'NV-1', notaEstrella: { id: 'n1', importante: false } });
+    });
+
+    it('la cruz pide dos pulsaciones: la primera pregunta, la segunda borra', async () => {
+      await abrir([nota('n1', { importante: true }), nota('n2')]);
+      guardar.and.resolveTo(pedido('NV-1', { notas: [nota('n2')] }));
+
+      boton('.nota-borrar').click();
+      await esperar();
+      expect(guardar).not.toHaveBeenCalled();
+      expect(boton('.nota-borrar').textContent!.trim()).toBe('¿Borrar?');
+
+      boton('.nota-borrar').click();
+      await esperar();
+      expect(guardar).toHaveBeenCalledOnceWith({ id: 'NV-1', notaBorrar: 'n1' });
+      expect(textos('.nota-texto')).toEqual(['texto n2']);
+    });
+
+    it('si el servidor rechaza la nota, lo dice y no pierde lo escrito', async () => {
+      await abrir([]);
+      await pulsar('Añadir nota');
+      guardar.and.rejectWith(new Error('Un pedido admite como mucho 5 notas.'));
+      escribirNota('algo importante');
+      await pulsar('Añadir');
+      expect(textos('.aviso-error')).toEqual(['Un pedido admite como mucho 5 notas.']);
+      expect(campo().value).toBe('algo importante');
+    });
+
+    it('pulsar una nota larga la despliega y otra pulsación la recoge', async () => {
+      await abrir([nota('n1')]);
+      boton('.nota-texto').click();
+      fixture.detectChanges();
+      expect(boton('.nota-texto').classList).toContain('desplegada');
+      boton('.nota-texto').click();
+      fixture.detectChanges();
+      expect(boton('.nota-texto').classList).not.toContain('desplegada');
+    });
   });
 
   it('si falla al guardar, lo dice y no pierde lo escrito', async () => {

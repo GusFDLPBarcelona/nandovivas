@@ -1,16 +1,22 @@
-import { Component, ElementRef, HostListener, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { PantallaConCambios } from '../../guards/cambios-sin-guardar.guard';
-import { LineaPedido, PedidoPanel } from '../../../interfaces/order';
+import { LineaPedido, NotaPedido, PedidoPanel } from '../../../interfaces/order';
+import { CambioPedido } from '../../services/orders-admin.service';
 import { nombrePais } from '../../../shared/countries';
 import { EtiquetaService } from '../../services/etiqueta.service';
 import { OrdersAdminService, faseDe } from '../../services/orders-admin.service';
 
-/** Lo que Nando escribe en un pedido, mientras no lo guarda. */
+/** Lo que se escribe en un pedido y aún no se ha guardado. */
 interface Borrador {
   seguimiento: string;
-  nota: string;
+  /** La nota que se está escribiendo; se guarda al pulsar «Añadir». */
+  notaNueva: string;
 }
+
+/** Igual que `MAX_NOTAS` en functions/src/pedido.ts: el servidor es quien manda,
+ *  esto solo evita enseñar un campo que acabaría en error. */
+export const MAX_NOTAS = 5;
 
 @Component({
   selector: 'app-orders-list',
@@ -21,6 +27,7 @@ interface Borrador {
 })
 export class OrdersListComponent implements OnInit, PantallaConCambios {
   private ordersService = inject(OrdersAdminService);
+  private injector = inject(Injector);
   private etiqueta = inject(EtiquetaService);
 
   pedidos = signal<PedidoPanel[]>([]);
@@ -53,7 +60,15 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
   guardandoId = signal<string | null>(null);
   /** Lo último guardado, pedido y campo, para decir «Guardado ✓» en su sitio. */
   guardado = signal('');
-  notaAbierta = signal(false);
+  /** La nota que pide una segunda pulsación para borrarse. */
+  borrandoNotaId = signal<string | null>(null);
+  /** La nota desplegada: de una línea cortada a verse entera. */
+  notaDesplegadaId = signal<string | null>(null);
+  readonly MAX_NOTAS = MAX_NOTAS;
+  /** El pedido cuyas notas se enseñan todas, y no solo la de referencia. */
+  notasTodasId = signal<string | null>(null);
+  /** El pedido con el campo para escribir una nota abierto. */
+  campoNotaId = signal<string | null>(null);
   /** El cursor está en el número de seguimiento. */
   enfocado = signal(false);
   errorGuardar = signal('');
@@ -82,12 +97,18 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
 
   alternar(id: string) {
     this.abiertoId.update(actual => (actual === id ? null : id));
-    if (this.abiertoId() === id) this.marcarVisto(id);
+    if (this.abiertoId() === id) {
+      this.marcarVisto(id);
+      this.llevarAlCentro(id);
+    }
     this.copiadoId.set(null);
     this.confirmandoId.set(null);
     this.deshaciendoId.set(null);
     this.guardado.set('');
-    this.notaAbierta.set(false);
+    this.borrandoNotaId.set(null);
+    this.notaDesplegadaId.set(null);
+    this.notasTodasId.set(null);
+    this.campoNotaId.set(null);
     this.enfocado.set(false);
     this.errorGuardar.set('');
   }
@@ -108,8 +129,26 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
     }
   }
 
+  /**
+   * Al abrir un pedido lo lleva al centro de la pantalla, para no tener que
+   * bajar a buscarlo. Espera a que el detalle esté pintado: antes no tiene su
+   * alto, y centraría un pedido cerrado. Si el pedido es más alto que la
+   * pantalla, centrarlo cortaría la cabecera: entonces va arriba.
+   */
+  private llevarAlCentro(id: string) {
+    afterNextRender(() => {
+      const el = document.getElementById('pedido-' + id);
+      if (!el) return;
+      const sinMovimiento = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({
+        behavior: sinMovimiento ? 'auto' : 'smooth',
+        block: el.getBoundingClientRect().height > window.innerHeight ? 'start' : 'center',
+      });
+    }, { injector: this.injector });
+  }
+
   borrador(p: PedidoPanel): Borrador {
-    return this.borradores()[p.id] ?? { seguimiento: p.seguimiento ?? '', nota: p.nota ?? '' };
+    return this.borradores()[p.id] ?? { seguimiento: p.seguimiento ?? '', notaNueva: '' };
   }
 
   escribir(p: PedidoPanel, campo: keyof Borrador, evento: Event) {
@@ -119,11 +158,12 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
   }
 
   cambiado(p: PedidoPanel, campo: keyof Borrador): boolean {
-    return this.borrador(p)[campo] !== (p[campo] ?? '');
+    const guardado = campo === 'seguimiento' ? (p.seguimiento ?? '') : '';
+    return this.borrador(p)[campo] !== guardado;
   }
 
   hayCambios(): boolean {
-    return this.pedidos().some(p => this.cambiado(p, 'seguimiento') || this.cambiado(p, 'nota'));
+    return this.pedidos().some(p => this.cambiado(p, 'seguimiento') || this.cambiado(p, 'notaNueva'));
   }
 
   descartarCambios() {
@@ -138,11 +178,99 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
     evento.returnValue = '';
   }
 
-  /** Lo que se ve en el botón de la nota: que exista no puede pasar inadvertido. */
-  textoNota(p: PedidoPanel): string {
-    if (this.notaAbierta()) return 'Cerrar nota';
-    if (this.cambiado(p, 'nota')) return 'Nota sin guardar';
-    return p.nota ? 'Ver nota' : 'Añadir nota';
+  // ── Notas ──
+  // Cada operación se guarda al momento, no hay «Guardar» general: el servidor
+  // devuelve el pedido tal como queda y eso es lo que se enseña.
+
+  /** Hace una operación de notas y deja el pedido como lo devuelve el servidor. */
+  private async operarNota(p: PedidoPanel, cambio: CambioPedido): Promise<boolean> {
+    if (this.guardandoId()) return false;
+    this.guardandoId.set(p.id);
+    this.guardado.set('');
+    this.errorGuardar.set('');
+    this.borrandoNotaId.set(null);
+    try {
+      const nuevo = await this.ordersService.guardar(cambio);
+      this.pedidos.update(lista => lista.map(x => (x.id === p.id ? nuevo : x)));
+      return true;
+    } catch (e) {
+      this.errorGuardar.set(e instanceof Error ? e.message : 'No se ha podido guardar la nota.');
+      return false;
+    } finally {
+      this.guardandoId.set(null);
+    }
+  }
+
+  /** La nota que se enseña por defecto: la última con estrella, y si no, la última. */
+  notaReferencia(p: PedidoPanel): NotaPedido | undefined {
+    return [...p.notas].reverse().find(n => n.importante) ?? p.notas[p.notas.length - 1];
+  }
+
+  todasAbiertas(p: PedidoPanel): boolean {
+    return this.notasTodasId() === p.id;
+  }
+
+  /** Una sola nota de referencia, o todas si se ha pedido. Así abrir un pedido
+   *  no lo estira por mucho que acumule. */
+  notasVisibles(p: PedidoPanel): NotaPedido[] {
+    if (this.todasAbiertas(p)) return p.notas;
+    const referencia = this.notaReferencia(p);
+    return referencia ? [referencia] : [];
+  }
+
+  alternarTodas(p: PedidoPanel) {
+    this.notasTodasId.update(actual => (actual === p.id ? null : p.id));
+  }
+
+  /** Abierto a mano, o con algo escrito sin añadir: no se esconde un texto a medias. */
+  campoNotaAbierto(p: PedidoPanel): boolean {
+    return this.campoNotaId() === p.id || this.cambiado(p, 'notaNueva');
+  }
+
+  abrirCampoNota(p: PedidoPanel) {
+    this.campoNotaId.set(p.id);
+    afterNextRender(() => document.getElementById('nota-nueva-' + p.id)?.focus(), { injector: this.injector });
+  }
+
+  async anadirNota(p: PedidoPanel) {
+    const texto = this.borrador(p).notaNueva.trim();
+    if (!texto || p.notas.length >= MAX_NOTAS) return;
+    if (!(await this.operarNota(p, { id: p.id, notaNueva: texto }))) return;
+    // Solo se vacía lo de la nota: el seguimiento a medias sigue a medias.
+    this.borradores.update(b => ({ ...b, [p.id]: { ...this.borrador(p), notaNueva: '' } }));
+    this.campoNotaId.set(null);
+    this.guardado.set(p.id + 'nota');
+  }
+
+  alternarEstrella(p: PedidoPanel, n: NotaPedido) {
+    return this.operarNota(p, { id: p.id, notaEstrella: { id: n.id, importante: !n.importante } });
+  }
+
+  /** La cruz pide dos pulsaciones: la primera pregunta, la segunda borra. */
+  borrarNota(p: PedidoPanel, n: NotaPedido) {
+    if (this.borrandoNotaId() !== n.id) {
+      this.borrandoNotaId.set(n.id);
+      return;
+    }
+    return this.operarNota(p, { id: p.id, notaBorrar: n.id });
+  }
+
+  desplegarNota(n: NotaPedido) {
+    this.notaDesplegadaId.update(actual => (actual === n.id ? null : n.id));
+  }
+
+  /** «23/12/26 12:00», o «sin fecha» en la nota heredada. */
+  fechaNota(n: NotaPedido): string {
+    if (!n.fecha) return 'sin fecha';
+    const f = new Date(n.fecha);
+    // Por separado: `toLocaleString` junta fecha y hora con una coma.
+    return f.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit' })
+      + ' ' + f.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  /** De `nando@example.com`, «nando»: cabe en la línea y se entiende igual. */
+  autorNota(n: NotaPedido): string {
+    return n.autor.split('@')[0];
   }
 
   /** Abre también el pedido: si falta el seguimiento, al cancelar está a la vista. */
@@ -191,8 +319,8 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
     }
   }
 
-  /** Cada «Guardar» guarda lo suyo. Marcar como enviado guarda las dos cosas. */
-  async guardar(p: PedidoPanel, que: keyof Borrador | 'envio') {
+  /** Guarda el seguimiento. Marcar como enviado lo guarda también y avisa al cliente. */
+  async guardar(p: PedidoPanel, que: 'seguimiento' | 'envio') {
     if (this.guardandoId()) return;
     this.guardandoId.set(p.id);
     this.guardado.set('');
@@ -201,12 +329,12 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
     const escrito = this.borrador(p);
     try {
       const nuevo = await this.ordersService.guardar(
-        enviar ? { id: p.id, ...escrito, enviar } : { id: p.id, [que]: escrito[que] });
+        enviar ? { id: p.id, seguimiento: escrito.seguimiento, enviar } : { id: p.id, seguimiento: escrito.seguimiento });
       this.pedidos.update(lista => lista.map(x => (x.id === p.id ? nuevo : x)));
       this.borradores.update(({ [p.id]: _, ...resto }) => {
         if (enviar) return resto;
         // Lo que se guardó ya viene del servidor; lo otro sigue a medias.
-        const pendiente: Borrador = { ...escrito, [que]: nuevo[que] ?? '' };
+        const pendiente: Borrador = { ...escrito, seguimiento: nuevo.seguimiento ?? '' };
         return { ...resto, [p.id]: pendiente };
       });
       this.guardado.set(p.id + que);

@@ -81,7 +81,7 @@
 }
 
 <ng-template #pedido let-p>
-  <article class="pedido" [class.abierto]="abiertoId() === p.id" [class.sin-ver]="!p.visto">
+  <article class="pedido" [attr.id]="'pedido-' + p.id" [class.abierto]="abiertoId() === p.id" [class.sin-ver]="!p.visto">
     <div class="cabecera">
       <button type="button" class="resumen" (click)="alternar(p.id)"
               [attr.aria-expanded]="abiertoId() === p.id">
@@ -201,24 +201,65 @@
               <a class="btn-sm" target="_blank" rel="noopener"
                  [href]="'https://dashboard.stripe.com/payments/' + p.pagoId">Ver el cobro en Stripe</a>
             }
-            <div class="nota">
-              <button type="button" class="btn-sm" (click)="notaAbierta.set(!notaAbierta())"
-                      [attr.aria-expanded]="notaAbierta()">
-                {{ textoNota(p) }}
-              </button>
-              @if (notaAbierta()) {
-                <textarea rows="2" maxlength="2000" aria-label="Nota, solo la ves tú"
-                          placeholder="Solo la ves tú"
-                          [value]="borrador(p).nota" [disabled]="!!guardandoId()"
-                          (input)="escribir(p, 'nota', $event)"></textarea>
-                <button type="button" class="btn-sm" (click)="guardar(p, 'nota')"
-                        [disabled]="!cambiado(p, 'nota') || !!guardandoId()">
-                  {{ guardado() === p.id + 'nota' ? 'Guardado ✓' : 'Guardar' }}
-                </button>
+            <div class="notas">
+              <div class="notas-cabecera">
+                <h3>Notas</h3>
+                <span class="notas-acciones">
+                  @if (p.notas.length > 1) {
+                    <button type="button" class="enlace" [attr.aria-expanded]="todasAbiertas(p)"
+                            (click)="alternarTodas(p)">
+                      {{ todasAbiertas(p) ? 'Ver menos' : '+ ' + (p.notas.length - 1) + ' más' }}
+                    </button>
+                  }
+                  @if (p.notas.length < MAX_NOTAS && !campoNotaAbierto(p)) {
+                    <button type="button" class="enlace" (click)="abrirCampoNota(p)">Añadir nota</button>
+                  }
+                </span>
+              </div>
+              @if (notasVisibles(p).length) {
+                <ul>
+                  @for (n of notasVisibles(p); track n.id) {
+                    <li class="nota-fila" [class.importante]="n.importante">
+                      <button type="button" class="nota-caja nota-estrella" [disabled]="!!guardandoId()"
+                              [attr.aria-pressed]="n.importante"
+                              [attr.aria-label]="n.importante ? 'Quitar la estrella de la nota' : 'Marcar la nota como importante'"
+                              (click)="alternarEstrella(p, n)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z"/>
+                        </svg>
+                      </button>
+                      <button type="button" class="nota-texto" [class.desplegada]="notaDesplegadaId() === n.id"
+                              [attr.aria-expanded]="notaDesplegadaId() === n.id" [title]="n.texto"
+                              (click)="desplegarNota(n)">{{ n.texto }}</button>
+                      <button type="button" class="nota-caja nota-borrar" [class.confirmando]="borrandoNotaId() === n.id"
+                              [disabled]="!!guardandoId()"
+                              [attr.aria-label]="borrandoNotaId() === n.id ? 'Confirmar: borrar la nota' : 'Borrar la nota'"
+                              (click)="borrarNota(p, n)" (blur)="borrandoNotaId.set(null)">
+                        {{ borrandoNotaId() === n.id ? '¿Borrar?' : '×' }}
+                      </button>
+                      <span class="nota-meta">{{ fechaNota(n) }}@if (autorNota(n)) { · {{ autorNota(n) }}}</span>
+                    </li>
+                  }
+                </ul>
+              }
+              @if (campoNotaAbierto(p)) {
+                <div class="nota-nueva">
+                  <input type="text" maxlength="500" autocomplete="off" aria-label="Nueva nota"
+                         [id]="'nota-nueva-' + p.id" placeholder="Escribe la nota"
+                         [value]="borrador(p).notaNueva" [disabled]="!!guardandoId()"
+                         (input)="escribir(p, 'notaNueva', $event)"
+                         (keydown.enter)="anadirNota(p)">
+                  <button type="button" class="btn-sm"
+                          [disabled]="!borrador(p).notaNueva.trim() || !!guardandoId()"
+                          (click)="anadirNota(p)">Añadir</button>
+                </div>
+              } @else if (p.notas.length >= MAX_NOTAS) {
+                <p class="notas-aviso">Máximo {{ MAX_NOTAS }} notas. Borra alguna para añadir otra.</p>
               }
             </div>
           </div>
         </div>
+
       </div>
     }
   </article>

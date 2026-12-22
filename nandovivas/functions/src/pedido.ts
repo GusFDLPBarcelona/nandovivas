@@ -72,8 +72,8 @@ export function pedidoParaPanel(id: string, pedido: any) {
     visto: pedido.visto === true,
     /** Cuándo se imprimió la etiqueta por primera vez. */
     etiquetaImpresa: aIso(pedido.etiquetaImpresa),
-    /** Apunte de Nando. El cliente no la ve nunca. */
-    nota: pedido.nota ?? "",
+    /** Apuntes internos de quien gestiona la tienda. El cliente no los ve nunca. */
+    notas: notasParaPanel(pedido),
     /** Para abrir el cobro en Stripe. */
     pagoId: pedido.stripe?.paymentIntentId ?? null,
   };
@@ -81,9 +81,12 @@ export function pedidoParaPanel(id: string, pedido: any) {
 
 export interface CambioPedido {
   id: string;
-  /** Estos dos solo vienen si cambian: lo que no viene, no se toca. */
+  /** Solo viene si cambia: lo que no viene, no se toca. */
   seguimiento?: string;
-  nota?: string;
+  /** Operaciones con las notas. Como mucho UNA por petición. */
+  notaNueva?: string;
+  notaBorrar?: string;
+  notaEstrella?: { id: string; importante: boolean };
   /** Se ha impreso la etiqueta: el pedido pasa a estar en preparación. */
   etiqueta: boolean;
   /** Marcarlo como enviado y avisar al cliente. */
@@ -98,7 +101,7 @@ export interface CambioPedido {
 
 /** Lee lo que manda el panel. `null` si no tiene la forma esperada. */
 export function leerCambio(cuerpo: any): CambioPedido | null {
-  const { id, seguimiento, nota, etiqueta, enviar, deshacer, avisar, visto } = cuerpo ?? {};
+  const { id, seguimiento, notaNueva, notaBorrar, notaEstrella, etiqueta, enviar, deshacer, avisar, visto } = cuerpo ?? {};
   // Sin barras: con una, Firestore leería otra ruta en vez de un pedido.
   if (typeof id !== "string" || !/^[\w-]{1,64}$/.test(id)) return null;
 
@@ -118,13 +121,118 @@ export function leerCambio(cuerpo: any): CambioPedido | null {
     if (typeof seguimiento !== "string" || seguimiento.length > 100) return null;
     cambio.seguimiento = seguimiento.replace(/\s+/g, " ").trim();
   }
-  if (nota !== undefined) {
-    if (typeof nota !== "string" || nota.length > 2000) return null;
-    cambio.nota = nota.trim();
+
+  // Una sola operación de notas por petición: más de una se rechaza en vez de
+  // elegir cuál hacer.
+  const operaciones = [notaNueva, notaBorrar, notaEstrella].filter((o) => o !== undefined).length;
+  if (operaciones > 1) return null;
+  if (notaNueva !== undefined) {
+    if (typeof notaNueva !== "string") return null;
+    const texto = notaNueva.trim();
+    if (texto.length === 0 || texto.length > MAX_TEXTO_NOTA) return null;
+    cambio.notaNueva = texto;
+  }
+  if (notaBorrar !== undefined) {
+    if (!esIdDeNota(notaBorrar)) return null;
+    cambio.notaBorrar = notaBorrar;
+  }
+  if (notaEstrella !== undefined) {
+    if (!esIdDeNota(notaEstrella?.id) || typeof notaEstrella.importante !== "boolean") return null;
+    cambio.notaEstrella = { id: notaEstrella.id, importante: notaEstrella.importante };
   }
 
-  const vacio = cambio.seguimiento === undefined && cambio.nota === undefined;
-  return vacio && !cambio.etiqueta && !cambio.enviar && !cambio.deshacer && !cambio.visto ? null : cambio;
+  const sinNada = cambio.seguimiento === undefined && operaciones === 0;
+  return sinNada && !cambio.etiqueta && !cambio.enviar && !cambio.deshacer && !cambio.visto ? null : cambio;
+}
+
+// ── Notas internas ──────────────────────────────────────────────────────────
+//
+// Una lista por pedido, guardada dentro del propio documento. Máximo pequeño a
+// propósito (el volumen de la tienda es bajo): subirlo es cambiar un número.
+
+export const MAX_NOTAS = 5;
+export const MAX_TEXTO_NOTA = 500;
+
+/** Una nota tal como se guarda y tal como sale hacia el panel. */
+export interface Nota {
+  id: string;
+  texto: string;
+  /** `null` solo en la nota heredada del campo antiguo, que no guardó fecha. */
+  fecha: Date | null;
+  /** Correo de quien la escribió; vacío en la heredada. */
+  autor: string;
+  importante: boolean;
+}
+
+function esIdDeNota(id: unknown): id is string {
+  return typeof id === "string" && /^[\w-]{1,64}$/.test(id);
+}
+
+/** Convierte lo guardado (Timestamp de Firestore o Date) en fecha, o `null`. */
+function aFecha(valor: any): Date | null {
+  if (valor instanceof Date) return valor;
+  return typeof valor?.toDate === "function" ? valor.toDate() : null;
+}
+
+/**
+ * Las notas de un pedido, tal como están guardadas. Un pedido anterior a esto
+ * tiene una sola nota en el campo de texto `nota`: se lee como la primera de la
+ * lista, sin fecha ni autor (no se guardaron), y se mueve a `notas` la primera
+ * vez que alguien escribe.
+ */
+export function notasGuardadas(pedido: any): Nota[] {
+  if (Array.isArray(pedido?.notas)) {
+    return pedido.notas
+      .filter((n: any) => n && typeof n.texto === "string" && esIdDeNota(n.id))
+      .map((n: any) => ({
+        id: n.id,
+        texto: n.texto,
+        fecha: aFecha(n.fecha),
+        autor: typeof n.autor === "string" ? n.autor : "",
+        importante: n.importante === true,
+      }));
+  }
+  const antigua = typeof pedido?.nota === "string" ? pedido.nota.trim() : "";
+  return antigua ? [{ id: "antigua", texto: antigua, fecha: null, autor: "", importante: false }] : [];
+}
+
+/** Lo que sale hacia el panel: fechas como texto ISO, igual que el resto. */
+export function notasParaPanel(pedido: any) {
+  return notasGuardadas(pedido).map((n) => ({ ...n, fecha: n.fecha ? n.fecha.toISOString() : null }));
+}
+
+export type ResultadoNotas = { notas: Nota[] } | { codigo: 404 | 409; error: string };
+
+/**
+ * Aplica UNA operación de notas a la lista actual. No toca Firestore: devuelve
+ * la lista nueva, o por qué no se puede. `ahora` e `idNuevo` entran de fuera
+ * para que sea comprobable.
+ */
+export function aplicarNotas(
+  actuales: Nota[],
+  cambio: Pick<CambioPedido, "notaNueva" | "notaBorrar" | "notaEstrella">,
+  autor: string,
+  ahora: Date,
+  idNuevo: string,
+): ResultadoNotas {
+  if (cambio.notaNueva !== undefined) {
+    if (actuales.length >= MAX_NOTAS) {
+      return { codigo: 409, error: `Un pedido admite como mucho ${MAX_NOTAS} notas. Borra alguna para añadir otra.` };
+    }
+    return { notas: [...actuales, { id: idNuevo, texto: cambio.notaNueva, fecha: ahora, autor, importante: false }] };
+  }
+  const id = cambio.notaBorrar ?? cambio.notaEstrella?.id;
+  if (id !== undefined && !actuales.some((n) => n.id === id)) {
+    return { codigo: 404, error: "Esa nota ya no existe. Pulsa «Actualizar»." };
+  }
+  if (cambio.notaBorrar !== undefined) {
+    return { notas: actuales.filter((n) => n.id !== cambio.notaBorrar) };
+  }
+  if (cambio.notaEstrella) {
+    const { id: idEstrella, importante } = cambio.notaEstrella;
+    return { notas: actuales.map((n) => (n.id === idEstrella ? { ...n, importante } : n)) };
+  }
+  return { notas: actuales };
 }
 
 /** Saca el token de la cabecera `Authorization: Bearer …`. */

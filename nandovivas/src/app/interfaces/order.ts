@@ -33,6 +33,17 @@ export interface Pedido {
   seguimiento: string | null;
 }
 
+/** Un apunte interno de un pedido. Lo ve quien gestiona la tienda, nunca el cliente. */
+export interface NotaPedido {
+  id: string;
+  texto: string;
+  /** `null` en la nota heredada del campo antiguo, que no guardó fecha. */
+  fecha: string | null;
+  /** Correo de quien la escribió; vacío en la heredada. */
+  autor: string;
+  importante: boolean;
+}
+
 /** Lo que devuelve `listOrders`: lo mismo, más lo que solo ve el panel. */
 export interface PedidoPanel extends Pedido {
   /** ¿Salió el correo de confirmación? `null` si no consta. */
@@ -45,8 +56,8 @@ export interface PedidoPanel extends Pedido {
   visto: boolean;
   /** Cuándo se imprimió la etiqueta. Desde ahí, está en preparación. */
   etiquetaImpresa: string | null;
-  /** Apunte de Nando. El cliente no la ve. */
-  nota: string;
+  /** Apuntes internos, del más antiguo al más nuevo. El cliente no los ve. */
+  notas: NotaPedido[];
   /** Identificador del cobro en Stripe. */
   pagoId: string | null;
 }

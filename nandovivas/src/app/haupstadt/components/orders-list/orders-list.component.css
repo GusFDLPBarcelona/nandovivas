@@ -318,7 +318,7 @@ address span {
 }
 
 .seguimiento input,
-.nota textarea {
+.nota-nueva input {
   box-sizing: border-box;
   display: block;
   padding: 8px 10px;
@@ -331,17 +331,169 @@ address span {
   color: #1a202c;
 }
 
-.nota {
-  margin-top: 8px;
+/* ── NOTAS ── */
+/* Una línea por nota, con un relieve suave como las filas de Gmail. */
+.notas {
+  margin-top: 14px;
 }
 
-.nota textarea {
-  width: 100%;
-  /* Alto fijo y sin tirador: abrir la nota no debe pasar del borde inferior del
-     campo de seguimiento, que está en la columna de al lado. */
-  height: 52px;
-  margin: 8px 0 6px;
-  resize: none;
+.notas-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.notas-cabecera h3 {
+  margin: 0;
+}
+
+.notas-acciones {
+  display: flex;
+  gap: 12px;
+}
+
+/* Un enlace de texto, no un botón: no compite con las acciones del pedido. */
+.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e94560;
+  cursor: pointer;
+}
+
+.enlace:hover {
+  opacity: .75;
+}
+
+.notas-aviso {
+  font-size: 12px;
+  font-weight: 400;
+  color: #718096;
+}
+
+.notas ul {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nota-fila {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'estrella texto borrar'
+    '.        meta  .';
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  padding: 5px 6px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+
+.nota-fila.importante {
+  border-color: #d69e2e;
+}
+
+/* Un cuadrito aparte para cada acción, para no pulsar una por la otra. */
+.nota-caja {
+  flex-shrink: 0;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #cbd5e0;
+  background: #f7fafc;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  color: #718096;
+  cursor: pointer;
+}
+
+.nota-caja:disabled {
+  cursor: default;
+  opacity: .5;
+}
+
+.nota-estrella { grid-area: estrella; }
+.nota-borrar { grid-area: borrar; }
+
+.nota-estrella svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.nota-estrella[aria-pressed='true'] {
+  color: #b7791f;
+  border-color: #d69e2e;
+}
+
+.nota-estrella[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.nota-borrar.confirmando {
+  font-size: 11px;
+  font-weight: 600;
+  color: #c53030;
+  border-color: #c53030;
+}
+
+.nota-texto {
+  grid-area: texto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: #1a202c;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* Pulsada, la nota se ve entera, en las líneas que haga falta. */
+.nota-texto.desplegada {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+.nota-meta {
+  grid-area: meta;
+  font-size: 11px;
+  color: #718096;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nota-nueva {
+  display: flex;
+  gap: 8px;
+}
+
+.nota-nueva input {
+  flex: 1;
+  min-width: 0;
 }
 
 /* ── BOTONES ── */
