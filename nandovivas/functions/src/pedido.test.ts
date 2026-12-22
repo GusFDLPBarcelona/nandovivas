@@ -53,18 +53,25 @@ describe("pedidoParaPanel", () => {
   it("distingue «no salió» de «no consta»", () => {
     assert.equal(pedidoParaPanel("id1", {}).emailEnviado, null);
   });
+
+  it("sin el campo, el pedido cuenta como sin ver; el cliente nunca lo recibe", () => {
+    assert.equal(pedidoParaPanel("id1", {}).visto, false);
+    assert.equal(pedidoParaPanel("id1", { visto: true }).visto, true);
+    assert.equal(pedidoParaPanel("id1", { visto: "true" }).visto, false);
+    assert.ok(!("visto" in pedidoParaCliente("id1", { visto: true })));
+  });
 });
 
 describe("leerCambio", () => {
   const bueno = { id: "AbC123", seguimiento: " PQ 123 \n", nota: " frágil ", enviar: true };
 
   it("limpia los espacios sobrantes", () => {
-    assert.deepEqual(leerCambio(bueno), { id: "AbC123", seguimiento: "PQ 123", nota: "frágil", etiqueta: false, enviar: true, deshacer: false, avisar: false });
+    assert.deepEqual(leerCambio(bueno), { id: "AbC123", seguimiento: "PQ 123", nota: "frágil", etiqueta: false, enviar: true, deshacer: false, visto: false, avisar: false });
   });
 
   it("lo que no viene no aparece, para no borrarlo sin querer", () => {
-    assert.deepEqual(leerCambio({ id: "a", etiqueta: true }), { id: "a", etiqueta: true, enviar: false, deshacer: false, avisar: false });
-    assert.deepEqual(leerCambio({ id: "a", nota: "" }), { id: "a", nota: "", etiqueta: false, enviar: false, deshacer: false, avisar: false });
+    assert.deepEqual(leerCambio({ id: "a", etiqueta: true }), { id: "a", etiqueta: true, enviar: false, deshacer: false, visto: false, avisar: false });
+    assert.deepEqual(leerCambio({ id: "a", nota: "" }), { id: "a", nota: "", etiqueta: false, enviar: false, deshacer: false, visto: false, avisar: false });
   });
 
   it("solo marca como enviado si se pide con un true de verdad", () => {
@@ -77,11 +84,18 @@ describe("leerCambio", () => {
     for (const deshacer of [undefined, "true", 1, null]) {
       assert.equal(leerCambio({ id: "a", deshacer })?.deshacer ?? false, false);
     }
-    assert.deepEqual(leerCambio({ id: "a", deshacer: true }), { id: "a", etiqueta: false, enviar: false, deshacer: true, avisar: false });
-    assert.deepEqual(leerCambio({ id: "a", deshacer: true, avisar: true }), { id: "a", etiqueta: false, enviar: false, deshacer: true, avisar: true });
+    assert.deepEqual(leerCambio({ id: "a", deshacer: true }), { id: "a", etiqueta: false, enviar: false, deshacer: true, visto: false, avisar: false });
+    assert.deepEqual(leerCambio({ id: "a", deshacer: true, visto: false, avisar: true }), { id: "a", etiqueta: false, enviar: false, deshacer: true, visto: false, avisar: true });
     // Sin deshacer, avisar no se arrastra (y solo no basta para ser un cambio).
     assert.equal(leerCambio({ id: "a", avisar: true }), null);
     assert.equal(leerCambio({ id: "a", nota: "x", avisar: true })?.avisar, false);
+  });
+
+  it("visto solo cuenta con un true de verdad, y por sí solo ya es un cambio", () => {
+    assert.deepEqual(leerCambio({ id: "a", visto: true }), { id: "a", etiqueta: false, enviar: false, deshacer: false, visto: true, avisar: false });
+    for (const visto of ["true", 1, null, false]) {
+      assert.equal(leerCambio({ id: "a", visto }), null);
+    }
   });
 
   it("enviar y deshacer a la vez se rechaza", () => {

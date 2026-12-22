@@ -25,6 +25,8 @@ describe('OrdersListComponent', () => {
     totales: { subtotalCentimos: 3500, envioCentimos: 1499, totalCentimos: 4999 },
     seguimiento: null,
     emailEnviado: true,
+    // Por defecto ya visto: así abrir un pedido no dispara llamadas en los demás tests.
+    visto: true,
     avisoEnviado: null,
     correccionEnviada: null,
     etiquetaImpresa: null,
@@ -57,6 +59,33 @@ describe('OrdersListComponent', () => {
     await montar();
 
     expect(textos('.numero')).toEqual(['NV-2', 'NV-4', 'NV-3']);
+  });
+
+  it('marca los pedidos sin ver y deja de marcarlos al abrirlos', async () => {
+    listar.and.resolveTo([pedido('NV-1', { visto: false }), pedido('NV-2')]);
+    guardar.and.callFake(async (c: any) => pedido(c.id, { visto: true }));
+    await montar();
+
+    const marcados = () =>
+      Array.from(fixture.nativeElement.querySelectorAll('.pedido') as NodeListOf<HTMLElement>)
+        .filter(e => e.classList.contains('sin-ver')).length;
+    expect(marcados()).toBe(1);
+
+    const filas = Array.from(fixture.nativeElement.querySelectorAll('.resumen') as NodeListOf<HTMLElement>);
+    filas.find(f => f.textContent!.includes('NV-1'))!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(guardar).toHaveBeenCalledOnceWith({ id: 'NV-1', visto: true });
+    expect(marcados()).toBe(0);
+  });
+
+  it('abrir uno ya visto no llama al servidor', async () => {
+    listar.and.resolveTo([pedido('NV-1')]);
+    await montar();
+    fixture.nativeElement.querySelector('.resumen').click();
+    await fixture.whenStable();
+    expect(guardar).not.toHaveBeenCalled();
   });
 
   it('al abrir un pedido enseña la dirección como va en el paquete', async () => {

@@ -41,6 +41,8 @@ export interface PedidoPanel extends Pedido {
   avisoEnviado: boolean | null;
   /** Si se deshizo un envío avisando al cliente: ¿salió el aviso? `null` si no consta. */
   correccionEnviada: boolean | null;
+  /** ¿Lo ha abierto alguien del panel? Si no, se marca en la lista. */
+  visto: boolean;
   /** Cuándo se imprimió la etiqueta. Desde ahí, está en preparación. */
   etiquetaImpresa: string | null;
   /** Apunte de Nando. El cliente no la ve. */

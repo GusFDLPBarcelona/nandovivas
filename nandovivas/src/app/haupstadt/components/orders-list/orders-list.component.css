@@ -72,6 +72,12 @@
   margin-bottom: 8px;
 }
 
+/* Sin abrir todavía: un marco negro fino, sin tocar las medidas del pedido. */
+.pedido.sin-ver {
+  outline: 1px solid #1a1a1a;
+  outline-offset: -1px;
+}
+
 .resumen {
   width: 100%;
   display: grid;
@@ -248,6 +254,18 @@ address span {
   box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
 }
 
+/* La de deshacer lleva tres botones: con el texto más ancho caben en una línea. */
+.alerta-ancha {
+  /* El ancho lo ponen los tres botones; el texto se adapta a ellos. En un móvil
+     estrecho manda el max-width y los botones bajan de línea. */
+  width: max-content;
+}
+
+.alerta-ancha p {
+  width: 0;
+  min-width: 100%;
+}
+
 .alerta::backdrop {
   background: rgba(0, 0, 0, .45);
 }
@@ -319,8 +337,11 @@ address span {
 
 .nota textarea {
   width: 100%;
-  margin: 8px 0;
-  resize: vertical;
+  /* Alto fijo y sin tirador: abrir la nota no debe pasar del borde inferior del
+     campo de seguimiento, que está en la columna de al lado. */
+  height: 52px;
+  margin: 8px 0 6px;
+  resize: none;
 }
 
 /* ── BOTONES ── */

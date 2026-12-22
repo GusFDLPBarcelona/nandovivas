@@ -10,6 +10,8 @@ export interface CambioPedido {
   nota?: string;
   /** Se ha impreso la etiqueta. */
   etiqueta?: true;
+  /** Alguien lo ha abierto: deja de marcarse como sin ver. */
+  visto?: true;
   /** Marcarlo como enviado: el servidor avisa al cliente por correo. */
   enviar?: true;
   /** Deshacer el envío: vuelve a «en preparación» y conserva el seguimiento. */

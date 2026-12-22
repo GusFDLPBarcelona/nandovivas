@@ -82,6 +82,7 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
 
   alternar(id: string) {
     this.abiertoId.update(actual => (actual === id ? null : id));
+    if (this.abiertoId() === id) this.marcarVisto(id);
     this.copiadoId.set(null);
     this.confirmandoId.set(null);
     this.deshaciendoId.set(null);
@@ -89,6 +90,22 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
     this.notaAbierta.set(false);
     this.enfocado.set(false);
     this.errorGuardar.set('');
+  }
+
+  /**
+   * Abrir un pedido es verlo: deja de marcarse. Se hace en segundo plano y sin
+   * avisar si falla, porque es una comodidad: lo peor que puede pasar es que
+   * siga marcado hasta la próxima vez.
+   */
+  private async marcarVisto(id: string) {
+    const p = this.pedidos().find(x => x.id === id);
+    if (!p || p.visto) return;
+    try {
+      const nuevo = await this.ordersService.guardar({ id, visto: true });
+      this.pedidos.update(lista => lista.map(x => (x.id === id ? nuevo : x)));
+    } catch {
+      // Sin ruido: ver el pedido no se pierde por esto.
+    }
   }
 
   borrador(p: PedidoPanel): Borrador {
@@ -193,6 +210,8 @@ export class OrdersListComponent implements OnInit, PantallaConCambios {
         return { ...resto, [p.id]: pendiente };
       });
       this.guardado.set(p.id + que);
+      // Enviado, el pedido se cierra: pasa a «Enviados» y ya no hay nada más que hacer.
+      if (enviar) this.abiertoId.set(null);
     } catch (e) {
       this.errorGuardar.set(e instanceof Error ? e.message : 'No se ha podido guardar el pedido.');
     } finally {

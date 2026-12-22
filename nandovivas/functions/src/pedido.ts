@@ -67,6 +67,9 @@ export function pedidoParaPanel(id: string, pedido: any) {
     avisoEnviado: typeof pedido.avisoEnviado === "boolean" ? pedido.avisoEnviado : null,
     /** Si se deshizo el envío avisando al cliente: ¿salió el aviso? */
     correccionEnviada: typeof pedido.correccionEnviada === "boolean" ? pedido.correccionEnviada : null,
+    /** ¿Lo ha abierto alguien del panel? Sin el campo, no: así los pedidos nuevos
+     *  salen marcados sin que el cobro ni el webhook tengan que saber de esto. */
+    visto: pedido.visto === true,
     /** Cuándo se imprimió la etiqueta por primera vez. */
     etiquetaImpresa: aIso(pedido.etiquetaImpresa),
     /** Apunte de Nando. El cliente no la ve nunca. */
@@ -87,13 +90,15 @@ export interface CambioPedido {
   enviar: boolean;
   /** Deshacer un envío: vuelve a «en preparación». El seguimiento se conserva. */
   deshacer: boolean;
+  /** Alguien ha abierto el pedido en el panel. Solo se puede poner a verdadero. */
+  visto: boolean;
   /** Solo con `deshacer`: además, escribir al cliente para corregir el aviso. */
   avisar: boolean;
 }
 
 /** Lee lo que manda el panel. `null` si no tiene la forma esperada. */
 export function leerCambio(cuerpo: any): CambioPedido | null {
-  const { id, seguimiento, nota, etiqueta, enviar, deshacer, avisar } = cuerpo ?? {};
+  const { id, seguimiento, nota, etiqueta, enviar, deshacer, avisar, visto } = cuerpo ?? {};
   // Sin barras: con una, Firestore leería otra ruta en vez de un pedido.
   if (typeof id !== "string" || !/^[\w-]{1,64}$/.test(id)) return null;
 
@@ -105,6 +110,7 @@ export function leerCambio(cuerpo: any): CambioPedido | null {
     etiqueta: etiqueta === true,
     enviar: enviar === true,
     deshacer: deshacer === true,
+    visto: visto === true,
     // Avisar sin deshacer no significa nada: no se arrastra.
     avisar: deshacer === true && avisar === true,
   };
@@ -118,7 +124,7 @@ export function leerCambio(cuerpo: any): CambioPedido | null {
   }
 
   const vacio = cambio.seguimiento === undefined && cambio.nota === undefined;
-  return vacio && !cambio.etiqueta && !cambio.enviar && !cambio.deshacer ? null : cambio;
+  return vacio && !cambio.etiqueta && !cambio.enviar && !cambio.deshacer && !cambio.visto ? null : cambio;
 }
 
 /** Saca el token de la cabecera `Authorization: Bearer …`. */

@@ -145,6 +145,7 @@ export const updateOrder = onRequest(
         tx.update(ref, {
           ...(cambio.seguimiento !== undefined ? { seguimiento: cambio.seguimiento || null } : {}),
           ...(cambio.nota !== undefined ? { nota: cambio.nota } : {}),
+          ...(cambio.visto ? { visto: true } : {}),
           // Cuenta la primera: reimprimir no cambia cuándo se empezó.
           ...(cambio.etiqueta ? { etiquetaImpresa: pedido.etiquetaImpresa ?? FieldValue.serverTimestamp() } : {}),
           ...(cambio.enviar
