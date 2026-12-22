@@ -44,7 +44,7 @@ describe('DashboardComponent', () => {
       { estado: 'enviado', etiquetaImpresa: null },
     ]);
 
-    expect(await tarjeta()).toContain('2 nuevos 1 en preparación · 1 enviado');
+    expect(await tarjeta()).toContain('Pedidos nuevos◰2 1 en preparación · 1 enviado');
   });
 
   it('si no cargan, lo dice en vez de poner un cero', async () => {
