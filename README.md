@@ -76,7 +76,7 @@ La carpeta `backend/` es aquel primer servidor. Ya no se usa, pero forma parte d
 ### Lo que falta
 
 - El stock se comprueba antes de cobrar y se descuenta al confirmarse el pago, pero no se reserva entre medias. Si dos personas pagan la última pieza casi a la vez, hay que devolver el dinero a una. Con el volumen actual es un riesgo asumido.
-- Adaptar el panel al móvil.
+- Adaptar al teléfono el panel de administración, que hoy está pensado para ordenador. La tienda y el portfolio ya funcionan en cualquier pantalla.
 
 ---
 

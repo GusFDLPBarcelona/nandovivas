@@ -76,7 +76,7 @@ The `backend/` folder is that first server. It is no longer used, but it is part
 ### What is still missing
 
 - Stock is checked before charging and deducted once the payment is confirmed, but it is not reserved in between. If two people pay for the last item at almost the same time, one of them has to be refunded. At the current volume this is an accepted risk.
-- Adapting the admin panel to mobile.
+- Adapting the admin panel to phones; today it is designed for a computer. The shop and the portfolio already work on any screen.
 
 ---
 
