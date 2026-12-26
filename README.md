@@ -1,5 +1,7 @@
 # NandoVivas
 
+**Castellano** · [English](README.en.md)
+
 Portfolio y tienda en línea del diseñador gráfico e ilustrador Nando Vivas, con un panel desde el que él mismo lo gestiona todo.
 
 **→ [nandovivas.com](https://nandovivas.com)**
