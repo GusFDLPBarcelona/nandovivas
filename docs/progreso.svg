@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 350" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
-<title id="t">Commits por mes</title><desc id="d">321 commits entre diciembre de 2024 y diciembre de 2026, con un parón entre noviembre de 2025 y febrero de 2026 y un máximo de 74 en marzo de 2026.</desc>
+<title id="t">Commits por mes</title><desc id="d">322 commits entre diciembre de 2024 y diciembre de 2026, con un parón entre noviembre de 2025 y febrero de 2026 y un máximo de 74 en marzo de 2026.</desc>
 <rect width="896" height="350" fill="#fff"/>
 <text x="40" y="34" font-size="17" font-weight="700" fill="#1a1a1a">Commits por mes</text>
 <rect x="40" y="245.7" width="24" height="24.3" fill="#8a8f98"/><text x="52.0" y="240.7" font-size="12" text-anchor="middle" fill="#1a1a1a">9</text>
@@ -46,7 +46,7 @@
 <text x="778.0" y="287" font-size="12" text-anchor="middle" fill="#555">O</text>
 <rect x="799" y="232.2" width="24" height="37.8" fill="#0077b3"/><text x="811.0" y="227.2" font-size="12" text-anchor="middle" fill="#1a1a1a">14</text>
 <text x="811.0" y="287" font-size="12" text-anchor="middle" fill="#555">N</text>
-<rect x="832" y="170.0" width="24" height="100.0" fill="#1f8a3b"/><text x="844.0" y="165.0" font-size="12" text-anchor="middle" fill="#1a1a1a">37</text>
+<rect x="832" y="164.6" width="24" height="105.4" fill="#1f8a3b"/><text x="844.0" y="159.6" font-size="12" text-anchor="middle" fill="#1a1a1a">39</text>
 <text x="844.0" y="287" font-size="12" text-anchor="middle" fill="#555">D</text>
 <line x1="34" x2="862" y1="270.5" y2="270.5" stroke="#999"/>
 <text x="464.5" y="260" font-size="12" font-style="italic" text-anchor="middle" fill="#555">cuatro meses parado</text>

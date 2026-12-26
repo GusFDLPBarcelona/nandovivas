@@ -52,7 +52,7 @@ It started as the final project (Sprint 9) of my Angular course at IT Academy, B
 
 | When | What happened |
 |---|---|
-| **Dec 2024** | First commit. Angular 18, with my own Express and MySQL server. |
+| **Dec 2024** | First commit. Angular 18, with my own Express and MySQL server. Roi, my private tutor, helps me with the first structure. |
 | **2025** | Progress in fits and starts. In September Miranda, a classmate, helps me get the projects screen unstuck and the work picks up again. |
 | **Oct 2025** | First step towards Firebase, so that Nando can manage his site without depending on a server of mine. Then four months at a standstill. |
 | **Mar 2026** | Back with 74 commits in one month: the migration is finished, the admin panel is born and the site goes live. |
@@ -102,6 +102,13 @@ Code comments and commit messages are in Spanish.
 Since 2026 I have been programming with Claude Code by my side. I decide where the project goes and review every change; it proposes, writes code with me and explains the reasoning behind each solution. It has let me reach problems I would not even have known how to frame before.
 
 The commit history tells the rest, including the times the first solution did not work.
+
+---
+
+## Thanks
+
+- **Rodrigo Lorenzo, "Roi"**, my private tutor. From the fourth month of the course, he helped me make sense, faster, of everything each sprint brought, and in the last one, to put together the first structure of this project. From there I carried on by myself.
+- **[Miranda Callejón](https://github.com/mcallejo-10)**, a classmate. In September 2025 she helped me get the projects screen unstuck, and the work picked up again.
 
 ---
 

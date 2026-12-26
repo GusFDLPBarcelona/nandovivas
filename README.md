@@ -52,7 +52,7 @@ Empezó como el proyecto final (Sprint 9) de mi curso de Angular en la IT Academ
 
 | Cuándo | Qué pasó |
 |---|---|
-| **Dic 2024** | Primer commit. Angular 18, con un servidor propio en Express y MySQL. |
+| **Dic 2024** | Primer commit. Angular 18, con un servidor propio en Express y MySQL. Roi, mi profesor particular, me ayuda con la primera estructura. |
 | **2025** | Avanza a tirones. En septiembre, Miranda, compañera de clase, me ayuda a desbloquear la pantalla de proyectos y el trabajo vuelve a arrancar. |
 | **Oct 2025** | Primer paso hacia Firebase, para que Nando pueda gestionar su web sin depender de un servidor mío. Después, cuatro meses parado. |
 | **Mar 2026** | Vuelta con 74 commits en un mes: termina la migración, nace el panel y la web se publica. |
@@ -100,6 +100,13 @@ La configuración de Firebase incluida es la pública de la web, así que en loc
 Desde 2026 programo con Claude Code a mi lado. Yo decido hacia dónde va el proyecto y reviso cada cambio; él propone, escribe código conmigo y me explica el porqué de cada solución. Me ha permitido llegar a problemas que antes no habría sabido ni plantear.
 
 El historial de commits cuenta el resto, también cuando la primera solución no funcionó.
+
+---
+
+## Gracias
+
+- **Rodrigo Lorenzo, «Roi»**, mi profesor particular. Desde el cuarto mes del curso me ayudó a entender más rápido todo lo que llegaba con cada sprint, y en el último, a levantar la primera estructura de este proyecto. A partir de ahí seguí por mi cuenta.
+- **[Miranda Callejón](https://github.com/mcallejo-10)**, compañera de clase. En septiembre de 2025 me ayudó a desbloquear la pantalla de proyectos, y el trabajo volvió a arrancar.
 
 ---
 
