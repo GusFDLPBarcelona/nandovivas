@@ -97,9 +97,13 @@ La configuración de Firebase incluida es la pública de la web, así que en loc
 
 ## Cómo lo he construido
 
-Desde 2026 programo con Claude Code a mi lado. Yo decido hacia dónde va el proyecto y reviso cada cambio; él propone, escribe código conmigo y me explica el porqué de cada solución. Me ha permitido llegar a problemas que antes no habría sabido ni plantear.
+Empecé este proyecto cuando todavía estaba en la academia. Roi, mi profesor particular, me enseñó una de las cosas más valiosas de programar: primero se escribe el código y después se corrige, y corregir lleva más tiempo que escribir.
 
-El historial de commits cuenta el resto, también cuando la primera solución no funcionó.
+También me enseñó el abecé de la depuración, y es lo que siempre me ha permitido avanzar. Cada fallo que salía a la luz había que corregirlo, y corregirlo significaba comprenderlo.
+
+Desde 2026 programo con Claude Code a mi lado. Yo decido hacia dónde va el proyecto y reviso cada cambio; él propone, escribe código conmigo y me explica el porqué de cada solución. Me ha permitido llegar a problemas que antes no habría sabido ni plantear. La forma de trabajar sigue siendo la misma: encontrar el fallo, entenderlo y corregirlo.
+
+El resto lo cuenta el historial de commits, también las veces en que la primera solución no funcionó.
 
 ---
 
