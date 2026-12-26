@@ -6,7 +6,7 @@ Portfolio and online shop for graphic designer and illustrator Nando Vivas, with
 
 **→ [nandovivas.com](https://nandovivas.com)**
 
-![Product page in the shop](docs/ficha-producto.png)
+![nandovivas.com home page](docs/portada.jpg)
 
 It started as the final project (Sprint 9) of my Angular course at IT Academy, Barcelona Activa. Since 5 November 2026 it has been an open shop, with a real client and real payments.
 
@@ -20,11 +20,29 @@ It started as the final project (Sprint 9) of my Angular course at IT Academy, B
 
 **The admin panel:** Nando changes the home page, projects, products, shipping and legal texts without touching code or asking me for anything. He also sees the orders waiting to be shipped, prints the label and lets the customer know when the parcel leaves. The panel is in Spanish, his language.
 
-| Checkout | Admin panel |
-|---|---|
-| ![Checkout](docs/checkout.png) | ![Admin panel](docs/haupstadt-producto.png) |
+### Buying
 
-*In the checkout screenshot, the shop warns that the postal code is not found in Belgium, but lets the customer carry on.*
+![From the shop to checkout: choosing a cap, adding it to the cart and filling in the shipping details](docs/compra.gif)
+
+*At the end, the shop warns that the postal code is not found in Belgium, but lets the customer carry on.*
+
+### Managing an order
+
+![The orders list opens in the admin panel, then one of the orders](docs/pedido.gif)
+
+*The orders and customers in this recording are made up.*
+
+### Editing a product
+
+![Scrolling through a product form and trying an address another product already uses](docs/editar-producto.gif)
+
+*If another product already uses that address, the panel says which one and blocks saving.*
+
+**[A look inside the admin panel →](docs/panel.en.md)**
+
+### On a phone
+
+![Portfolio, product page and cart on a phone](docs/movil.jpg)
 
 ---
 

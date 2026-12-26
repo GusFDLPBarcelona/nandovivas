@@ -6,7 +6,7 @@ Portfolio y tienda en línea del diseñador gráfico e ilustrador Nando Vivas, c
 
 **→ [nandovivas.com](https://nandovivas.com)**
 
-![Ficha de producto de la tienda](docs/ficha-producto.png)
+![Portada de nandovivas.com](docs/portada.jpg)
 
 Empezó como el proyecto final (Sprint 9) de mi curso de Angular en la IT Academy de Barcelona Activa. Desde el 5 de noviembre de 2026 es una tienda abierta, con un cliente y pagos de verdad.
 
@@ -20,11 +20,29 @@ Empezó como el proyecto final (Sprint 9) de mi curso de Angular en la IT Academ
 
 **El panel:** Nando cambia la portada, los proyectos, los productos, los envíos y los textos legales sin tocar código ni pedirme nada. También ve los pedidos por enviar, imprime la etiqueta y avisa al cliente cuando el paquete sale.
 
-| Pago | Panel |
-|---|---|
-| ![Checkout](docs/checkout.png) | ![Panel de administración](docs/haupstadt-producto.png) |
+### Comprar
 
-*En la captura del pago, la tienda avisa de que ese código postal no aparece en Bélgica, pero deja seguir.*
+![De la tienda al pago: se elige una gorra, se añade al carrito y se rellena el envío](docs/compra.gif)
+
+*Al final, la tienda avisa de que ese código postal no aparece en Bélgica, pero deja seguir.*
+
+### Gestionar un pedido
+
+![En el panel se abre la lista de pedidos y, dentro, uno de ellos](docs/pedido.gif)
+
+*Los pedidos y clientes de esta grabación son inventados.*
+
+### Editar un producto
+
+![Se recorre la ficha de un producto y se prueba una dirección que ya usa otro](docs/editar-producto.gif)
+
+*Si la dirección ya la usa otro producto, dice cuál y no deja guardar.*
+
+**[Ver el panel por dentro →](docs/panel.md)**
+
+### En el móvil
+
+![Portfolio, ficha de producto y carrito en un teléfono](docs/movil.jpg)
 
 ---
 
