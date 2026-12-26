@@ -111,8 +111,8 @@ The commit history tells the rest, including the times the first solution did no
 
 ## Thanks
 
-- **Rodrigo Lorenzo, "Roi"**, my private tutor. From the fourth month of the course, he helped me make sense, faster, of everything each sprint brought, and in the last one, to put together the first structure of this project. From there I carried on by myself.
-- **[Miranda Callejón](https://github.com/mcallejo-10)**, a classmate. In September 2025 she helped me get the projects screen unstuck, and the work picked up again.
+- **Rodrigo Lorenzo, "Roi"** ([LinkedIn](https://www.linkedin.com/in/rodrigo-lorenzo-764164195/)), my private tutor. From the fourth month of the course, he helped me make sense, faster, of everything each sprint brought, and in the last one, to put together the first structure of this project. From there I carried on by myself.
+- **Miranda Callejón** ([GitHub](https://github.com/mcallejo-10) · [LinkedIn](https://www.linkedin.com/in/miranda-callej%C3%B3n-huertes/)), a classmate. In September 2025 she helped me get the projects screen unstuck, and the work picked up again.
 
 ---
 
