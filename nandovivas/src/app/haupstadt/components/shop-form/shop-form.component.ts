@@ -46,8 +46,15 @@ export class ShopFormComponent implements OnInit, PantallaConCambios {
   private productsService = inject(ProductsService);
   private storageService  = inject(StorageService);
 
-  @ViewChild('descEditor') descEditorRef!: ElementRef<HTMLDivElement>;
-  @ViewChild('detailsEditor') detailsEditorRef!: ElementRef<HTMLDivElement>;
+  // Los editores no leen el formulario solos: hay que escribirles el contenido.
+  // Se hace cuando aparecen en pantalla. Antes se hacía con un `setTimeout`, que
+  // en la web publicada se adelantaba al repintado y los dejaba vacíos.
+  @ViewChild('descEditor') set descEditor(editor: ElementRef<HTMLDivElement> | undefined) {
+    this.pintarEditor(editor, this.form.value.description);
+  }
+  @ViewChild('detailsEditor') set detailsEditor(editor: ElementRef<HTMLDivElement> | undefined) {
+    this.pintarEditor(editor, this.form.value.details);
+  }
 
   editId: string | null = null;
   isEditMode   = false;
@@ -147,14 +154,6 @@ export class ShopFormComponent implements OnInit, PantallaConCambios {
               sizes: (c.sizes ?? []).map(s => ({ label: s.label, stock: s.stock })),
             }));
           }
-          setTimeout(() => {
-            if (this.descEditorRef) {
-              this.descEditorRef.nativeElement.innerHTML = this.toEditorHtml(product.description ?? '');
-            }
-            if (this.detailsEditorRef) {
-              this.detailsEditorRef.nativeElement.innerHTML = this.toEditorHtml(product.details ?? '');
-            }
-          }, 0);
         }
         this.isLoading = false;
       });
@@ -176,6 +175,11 @@ export class ShopFormComponent implements OnInit, PantallaConCambios {
       this.slugConflict.set(conflict);
       this.isCheckingSlug.set(false);
     }, 500);
+  }
+
+  /** Un editor vacío se deja sin tocar: así sigue enseñando su texto de ayuda. */
+  private pintarEditor(editor: ElementRef<HTMLDivElement> | undefined, texto: string | null | undefined): void {
+    if (editor && texto) editor.nativeElement.innerHTML = this.toEditorHtml(texto);
   }
 
   private toEditorHtml(text: string): string {

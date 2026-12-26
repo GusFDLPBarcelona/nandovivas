@@ -42,8 +42,17 @@ export class WorkFormComponent implements OnInit, PantallaConCambios {
   private storageService = inject(StorageService);
   private elRef = inject(ElementRef);
 
-  @ViewChild('descEditor') descEditorRef!: ElementRef<HTMLDivElement>;
-  @ViewChild('creditsEditor') creditsEditorRef!: ElementRef<HTMLDivElement>;
+  // Los editores no leen el formulario solos: hay que escribirles el contenido.
+  // Se hace cuando aparecen en pantalla. Antes se hacía con un `setTimeout`, que
+  // en la web publicada se adelantaba al repintado y los dejaba vacíos.
+  @ViewChild('descEditor') set descEditor(editor: ElementRef<HTMLDivElement> | undefined) {
+    this.pintarEditor(editor, this.form.value.description);
+    // Las cajas de texto aparecen a la vez y tienen el mismo problema al medirse.
+    if (editor) setTimeout(() => this.resizeAllTextareas());
+  }
+  @ViewChild('creditsEditor') set creditsEditor(editor: ElementRef<HTMLDivElement> | undefined) {
+    this.pintarEditor(editor, this.form.value.credits);
+  }
 
   readonly categories = CATEGORIES;
 
@@ -148,12 +157,6 @@ export class WorkFormComponent implements OnInit, PantallaConCambios {
           if (project.links?.length) {
             this.links.set(project.links.map(l => ({ ...l })));
           }
-          // Inicializar contenido de los editores rich text
-          setTimeout(() => {
-            if (this.descEditorRef) this.descEditorRef.nativeElement.innerHTML = this.toEditorHtml(project.description ?? '');
-            if (this.creditsEditorRef) this.creditsEditorRef.nativeElement.innerHTML = this.toEditorHtml(project.credits ?? '');
-            this.resizeAllTextareas();
-          }, 0);
         }
         this.isLoading = false;
       });
@@ -175,6 +178,11 @@ export class WorkFormComponent implements OnInit, PantallaConCambios {
       this.slugConflict.set(conflict);
       this.isCheckingSlug.set(false);
     }, 500);
+  }
+
+  /** Un editor vacío se deja sin tocar: así sigue enseñando su texto de ayuda. */
+  private pintarEditor(editor: ElementRef<HTMLDivElement> | undefined, texto: string | null | undefined): void {
+    if (editor && texto) editor.nativeElement.innerHTML = this.toEditorHtml(texto);
   }
 
   private toEditorHtml(text: string): string {
