@@ -11,7 +11,7 @@
   </div>
 
   <div class="content">
-    @if (isLoading) {
+    @if (isLoading()) {
       <div class="loading">Cargando…</div>
     } @else {
       <form [formGroup]="form" (ngSubmit)="save()" class="form-card">

@@ -38,7 +38,9 @@ export class WelcomeFormComponent implements OnInit, PantallaConCambios {
 
   editId: string | null = null;
   isEditMode = false;
-  isLoading = false;
+  // Señal, y no una variable normal: Firestore puede contestar sin que Angular se
+  // entere, y la pantalla se quedaba en «Cargando…» con el dato ya recibido.
+  isLoading = signal(false);
   isSaving = false;
 
   // Archivo seleccionado por el usuario (no forma parte del FormGroup)
@@ -60,7 +62,7 @@ export class WelcomeFormComponent implements OnInit, PantallaConCambios {
     this.isEditMode = !!this.editId;
 
     if (this.isEditMode && this.editId) {
-      this.isLoading = true;
+      this.isLoading.set(true);
       // Cargamos el item por ID y rellenamos el formulario
       this.galleryService.getGalleryItemById(this.editId).pipe(take(1)).subscribe(item => {
         if (item) {
@@ -73,7 +75,7 @@ export class WelcomeFormComponent implements OnInit, PantallaConCambios {
           this.mobilePreviewX.set(item.mobile_position_x ?? 50);
           this.previewUrl.set(item.image_path);
         }
-        this.isLoading = false;
+        this.isLoading.set(false);
       });
     }
   }

@@ -58,7 +58,9 @@ export class ShopFormComponent implements OnInit, PantallaConCambios {
 
   editId: string | null = null;
   isEditMode   = false;
-  isLoading    = false;
+  // Señal, y no una variable normal: Firestore puede contestar sin que Angular se
+  // entere, y la pantalla se quedaba en «Cargando…» con el dato ya recibido.
+  isLoading    = signal(false);
   isSaving     = false;
   confirmingDelete = false;
 
@@ -115,7 +117,7 @@ export class ShopFormComponent implements OnInit, PantallaConCambios {
     });
 
     if (this.isEditMode && this.editId) {
-      this.isLoading = true;
+      this.isLoading.set(true);
       this.productsService.getProductById(this.editId).pipe(take(1)).subscribe(product => {
         if (product) {
           this.form.patchValue({
@@ -155,7 +157,7 @@ export class ShopFormComponent implements OnInit, PantallaConCambios {
             }));
           }
         }
-        this.isLoading = false;
+        this.isLoading.set(false);
       });
     }
   }

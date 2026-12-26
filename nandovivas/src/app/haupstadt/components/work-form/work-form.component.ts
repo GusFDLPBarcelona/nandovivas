@@ -58,7 +58,9 @@ export class WorkFormComponent implements OnInit, PantallaConCambios {
 
   editId: string | null = null;
   isEditMode = false;
-  isLoading = false;
+  // Señal, y no una variable normal: Firestore puede contestar sin que Angular se
+  // entere, y la pantalla se quedaba en «Cargando…» con el dato ya recibido.
+  isLoading = signal(false);
   isSaving = false;
 
   slugManuallyEdited = false;
@@ -123,7 +125,7 @@ export class WorkFormComponent implements OnInit, PantallaConCambios {
     });
 
     if (this.isEditMode && this.editId) {
-      this.isLoading = true;
+      this.isLoading.set(true);
       this.projectsService.getProjectById(this.editId).pipe(take(1)).subscribe(project => {
         if (project) {
           this.form.patchValue({
@@ -158,7 +160,7 @@ export class WorkFormComponent implements OnInit, PantallaConCambios {
             this.links.set(project.links.map(l => ({ ...l })));
           }
         }
-        this.isLoading = false;
+        this.isLoading.set(false);
       });
     }
   }
