@@ -120,6 +120,9 @@
 .campo {
   display: flex;
   flex-direction: column;
+  /* Si un aviso parte su etiqueta en dos líneas, la casilla de al lado baja
+     con ella: las dos de una misma fila quedan siempre a la misma altura. */
+  justify-content: flex-end;
   gap: var(--hueco-etiqueta);
 }
 
