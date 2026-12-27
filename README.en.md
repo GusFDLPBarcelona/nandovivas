@@ -112,7 +112,7 @@ The commit history tells the rest, including the times the first solution did no
 ## Thanks
 
 - **Rodrigo Lorenzo, "Roi"** ([LinkedIn](https://www.linkedin.com/in/rodrigo-lorenzo-764164195/)), my private tutor. From the fourth month of the course, he helped me make sense, faster, of everything each sprint brought, and in the last one, to put together the first structure of this project. From there I carried on by myself.
-- **Miranda Callejón** ([GitHub](https://github.com/mcallejo-10) · [LinkedIn](https://www.linkedin.com/in/miranda-callej%C3%B3n-huertes/)), a classmate. In September 2025 she helped me get the projects screen unstuck, and the work picked up again.
+- **Miranda Callejón** ([GitHub](https://github.com/mcallejo-10) · [LinkedIn](https://www.linkedin.com/in/miranda-callej%C3%B3n-huertes/)), a classmate. In September 2025, after I had been stuck on the navigation bar for months, she solved it and encouraged me to keep going. The design changed later, but the most important thing stayed with me: the idea that I could do it.
 
 ---
 

@@ -110,7 +110,7 @@ El resto lo cuenta el historial de commits, también las veces en que la primera
 ## Gracias
 
 - **Rodrigo Lorenzo, «Roi»** ([LinkedIn](https://www.linkedin.com/in/rodrigo-lorenzo-764164195/)), mi profesor particular. Desde el cuarto mes del curso me ayudó a entender más rápido todo lo que llegaba con cada sprint, y en el último, a levantar la primera estructura de este proyecto. A partir de ahí seguí por mi cuenta.
-- **Miranda Callejón** ([GitHub](https://github.com/mcallejo-10) · [LinkedIn](https://www.linkedin.com/in/miranda-callej%C3%B3n-huertes/)), compañera de clase. En septiembre de 2025 me ayudó a desbloquear la pantalla de proyectos, y el trabajo volvió a arrancar.
+- **Miranda Callejón** ([GitHub](https://github.com/mcallejo-10) · [LinkedIn](https://www.linkedin.com/in/miranda-callej%C3%B3n-huertes/)), compañera de clase. En septiembre de 2025, cuando llevaba meses atascado con la barra de navegación, la resolvió y me animó a continuar. El diseño cambió después, pero me quedó lo más importante: la idea de que sí podía hacerlo.
 
 ---
 
