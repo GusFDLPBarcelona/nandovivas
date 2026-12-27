@@ -36,7 +36,9 @@ Y si no hay camino, se crea.
 
 La barra de navegación, por cierto, sigue siempre visible.
 
-Gracias a Roi, a apoyos como el de Miranda y a no dejar de formarme, mi segundo proyecto, [tangoneta.com](https://tangoneta.com), ya está en producción, y el tercero, en fase de diseño.
+Gracias a Roi, a apoyos como el de Miranda y a no dejar de formarme, [nandovivas.com](https://nandovivas.com) pasó de ser un sprint final a una tienda real.
+
+Mi segundo proyecto, [tangoneta.com](https://tangoneta.com), ya está en producción, y un tercero entra en fase de diseño.
 
 Soy Gustavo E. J. Mujica, programador.
 
