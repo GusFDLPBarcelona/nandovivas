@@ -4,6 +4,8 @@ En 2025 pasé meses peleando con una barra de navegación. Solo tenía que escon
 
 Era el proyecto final de mi curso de Angular: la web del artista Nando Vivas. El curso había ido muy deprisa y yo llegaba con muchas piezas y sin un mapa. Las creaba, las conectaba y, cuando algo se rompía, intentaba seguir el camino que llevaba hasta el fallo. A menudo ese camino no existía y tenía que crearlo yo.
 
+Y así avancé mucho. Empecé el proyecto tres veces en mes y medio: la primera, con unos pocos componentes; la segunda, rehaciendo el servidor entero; la tercera, con su propia base de datos. Cada vez tiraba lo anterior y me quedaba con lo aprendido. Esa tercera estructura es la que sigue en pie.
+
 Eso me lo había enseñado Roi, mi profesor particular: escribir el código es la parte corta; corregirlo es la larga. Y corregir un fallo, descubrí, era la única manera de entenderlo.
 
 Con la barra no bastó. CSS contra JavaScript contra Angular: arreglaba la barra y se estropeaban los filtros, arreglaba los filtros y saltaba la página. Llegó un momento en que ya no veía un problema de programación. Veía una prueba de que yo no servía para esto.
@@ -33,6 +35,10 @@ Hoy tengo claro adónde voy cuando empiezo un desarrollo. Lo que antes llamaba d
 Y si no hay camino, se crea.
 
 La barra de navegación, por cierto, sigue siempre visible.
+
+Gracias a Roi, a apoyos como el de Miranda y a no dejar de formarme, mi segundo proyecto, [tangoneta.com](https://tangoneta.com), ya está en producción, y el tercero, en fase de diseño.
+
+Soy Gustavo E. J. Mujica, programador.
 
 ---
 
