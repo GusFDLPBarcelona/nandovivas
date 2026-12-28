@@ -61,7 +61,7 @@ Empezó como el proyecto final (Sprint 9) de mi curso de Angular en la IT Academ
 | **5 nov 2026** | Abre la tienda. Esa noche los pagos fallan: la web usaba las claves reales de Stripe y el servidor, las de prueba. Lo delató el número de cuenta que Stripe incluye en sus identificadores. |
 | **Dic 2026** | Más de cien tests, limpieza del código y pantalla de pedidos. |
 
-**[La historia completa, contada por mí →](docs/historia.md)**
+**[Historia completa del proyecto →](docs/historia.md)**
 
 La carpeta `backend/` es aquel primer servidor. Ya no se usa, pero forma parte de la historia.
 
