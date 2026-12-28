@@ -22,7 +22,7 @@ Lo que no se paró fue una idea que mi profesor me repetía siempre y que Mirand
 
 En marzo de 2026 volví. Había cambiado el orden de las cosas: antes de escribir una línea, pensaba qué tenía que pasar, para quién y en qué pasos. Y empecé a utilizar Claude Code, hoy una herramienta cotidiana: con ella investigo cómo resuelven un problema programadores consolidados, comparo ideas y busco mejoras. Así, cuando elijo un camino, sé mucho mejor por qué lo elijo. Se veía venir desde 2024 que la IA cambiaría este oficio, y preferí incorporarla antes que después. Surfear un cambio de paradigma es la clave para que la ola no te desplace hacia atrás.
 
-Trabajamos como en un ping-pong: uno lanza una idea, el otro la devuelve mejorada o le encuentra el fallo, y de ese ir y venir sale la ruta y se multiplica el alcance al conocimiento. El ritmo también se multiplicó. Solo en marzo hubo 74 commits, tantos como en los quince meses anteriores, y en ese mes la web cambió de base de datos, nació el panel de gestión y se publicó.
+Trabajamos como en un ping-pong: uno lanza una idea, el otro la devuelve mejorada o le encuentra el fallo, y de ese ir y venir sale la ruta y se multiplica el acceso al conocimiento. El ritmo también se multiplicó. Solo en marzo hubo 74 commits, tantos como en los quince meses anteriores, y en ese mes la web cambió de base de datos, nació el panel de gestión y se publicó.
 
 ![Commits por mes, de diciembre de 2024 a diciembre de 2026](progreso.svg)
 

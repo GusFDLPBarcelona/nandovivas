@@ -103,7 +103,7 @@ I started this project while I was still at the academy. Roi, my private tutor, 
 
 He also taught me the basics of debugging, and that is what has always kept me moving forward. Every bug that came to light had to be fixed, and fixing it meant understanding it.
 
-Since 2026 I have been programming with Claude Code by my side. I decide where the project goes and review every change; it proposes, writes code with me and explains the reasoning behind each solution. It has let me reach problems I would not even have known how to frame before. The way of working is still the same: find the bug, understand it and fix it.
+Since 2026 I have been programming with Claude Code. I decide where the project goes and review every change; it proposes, writes code with me and explains the reasoning behind each solution. It has let me reach problems I would not even have known how to frame before. The way of working is still the same: find the bug, understand it and fix it.
 
 The commit history tells the rest, including the times the first solution did not work.
 
