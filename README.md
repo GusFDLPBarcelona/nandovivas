@@ -4,7 +4,7 @@
 
 Portfolio y tienda en línea del diseñador gráfico e ilustrador Nando Vivas, con un panel desde el que él mismo lo gestiona todo.
 
-**→ [nandovivas.com](https://nandovivas.com)**
+**→ [nandovivas.com](https://nandovivas.com)** · **[Ver cómo funciona, en vídeo](docs/README.md)**
 
 ![Portada de nandovivas.com](docs/portada.jpg)
 

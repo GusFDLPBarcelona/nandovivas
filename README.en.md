@@ -4,7 +4,7 @@
 
 Portfolio and online shop for graphic designer and illustrator Nando Vivas, with an admin panel he uses to run all of it himself.
 
-**→ [nandovivas.com](https://nandovivas.com)**
+**→ [nandovivas.com](https://nandovivas.com)** · **[See how it works, on video](docs/README.en.md)**
 
 ![nandovivas.com home page](docs/portada.jpg)
 
