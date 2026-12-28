@@ -55,7 +55,8 @@
 /* ── STAT CARDS ── */
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* minmax(0, …): sin él, una nota larga ensancha su columna en vez de cortarse. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
