@@ -36,7 +36,7 @@ Hoy tengo claro adónde voy cuando empiezo un desarrollo. Lo que antes llamaba d
 
 Y si no hay camino, se crea.
 
-Gracias a Rodrigo, a apoyos como el de Miranda y a no dejar de formarme, [nandovivas.com](https://nandovivas.com) pasó de ser un sprint final a una tienda real con todos los features de los sitios más profesionales del mercado. La app de gestión integral hace que mi cliente no necesite nada más que tiempo para administrar todos los aspectos de su web y su tienda: proyectos, productos, textos, ventas, envíos nacionales e internacionales, avisos por mail entre otros. Ademáa, más de cien tests que aseguran que cada componente hará aquello para lo que fue creado y nada más. 
+Gracias a Rodrigo [https://www.linkedin.com/in/rodrigo-lorenzo-764164195/], a apoyos como el de Miranda [https://www.linkedin.com/in/miranda-callej%C3%B3n-huertes/]y a no dejar de formarme, [nandovivas.com](https://nandovivas.com) pasó de ser un sprint final a una tienda real con todos los features de los sitios más profesionales del mercado. La app de gestión integral hace que mi cliente no necesite nada más que tiempo para administrar todos los aspectos de su web y su tienda: proyectos, productos, textos, ventas, envíos nacionales e internacionales, avisos por mail entre otros. Ademáa, más de cien tests que aseguran que cada componente hará aquello para lo que fue creado y nada más. 
 
 La barra de navegación que debía esconderse al bajar y que casi me convence de que yo no podía programar, por cierto, sigue siempre visible.
 
