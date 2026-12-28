@@ -16,6 +16,16 @@ A landscape photo does not fit whole on a phone. This slider lets Nando choose w
 
 Cover, formatted text, categories, images or videos, links and credits. Images are converted to WebP on upload.
 
+![Opening a project, adding a category and typing a link](editar-proyecto.gif)
+
+Adding a category or a link takes seconds.
+
+## Sizes and stock
+
+![Changing the units of one size and adding a new one](tallas-stock.gif)
+
+Each size has its own units. The save button only lights up when there is something to save.
+
 ## Warnings before saving
 
 ![Warning: another product already uses this address](panel-aviso-direccion.png)
@@ -27,6 +37,10 @@ Two products cannot share an address. The warning says which one is using it, so
 ![List of shipping zones with their prices](panel-envios.png)
 
 Each zone groups the countries that pay the same. If a country is repeated in two zones by mistake, the panel will not save.
+
+![Adding France to a zone when it is already in another, and the panel warns](editar-envios.gif)
+
+*France was already in zone 1. The warning names both zones, and the save button stays disabled.*
 
 ## Signing in
 

@@ -16,6 +16,16 @@ Una foto apaisada no cabe entera en un teléfono. Con este control Nando elige q
 
 Portada, textos con formato, categorías, imágenes o vídeos, enlaces y créditos. Las imágenes se convierten a WebP al subirlas.
 
+![Se abre un proyecto, se le añade una categoría y se escribe un enlace](editar-proyecto.gif)
+
+Añadir una categoría o un enlace es cuestión de segundos.
+
+## Tallas y stock
+
+![Se cambian las unidades de una talla y se añade una nueva](tallas-stock.gif)
+
+Cada talla lleva sus unidades. El botón de guardar solo se enciende cuando hay algo que guardar.
+
 ## Avisos antes de guardar
 
 ![Aviso: la dirección escrita ya la usa otro producto](panel-aviso-direccion.png)
@@ -27,6 +37,10 @@ Dos productos no pueden compartir dirección. El aviso dice cuál la está usand
 ![Lista de zonas de envío con sus precios](panel-envios.png)
 
 Cada zona agrupa los países que pagan lo mismo. Si un país se repite por error en dos zonas, el panel no deja guardar.
+
+![Se añade Francia a una zona cuando ya está en otra, y el panel avisa](editar-envios.gif)
+
+*Francia ya estaba en la zona 1. El aviso dice en qué dos zonas está, y el botón de guardar queda apagado.*
 
 ## La entrada
 
