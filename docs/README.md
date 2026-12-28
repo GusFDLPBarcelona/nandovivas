@@ -4,7 +4,7 @@
 
 Lo que se ve al entrar en [nandovivas.com](https://nandovivas.com) y lo que solo ve Nando, sin necesidad de usuario.
 
-**[Visitar la web](https://nandovivas.com)** · **[Ver el código](../README.md)** · **[El panel por dentro](panel.md)** · **[La historia](historia.md)**
+**[Visitar la web](https://nandovivas.com)** · **[Ver el código](../README.md)** · **[El panel por dentro](panel.md)** · **[Cómo funciona](#cómo-funciona-por-dentro)** · **[La historia](historia.md)**
 
 ---
 
@@ -45,6 +45,19 @@ Es la parte privada. Desde aquí Nando gestiona su web sin tocar código. Los pe
 ![Se cambian las unidades de una talla y se añade una nueva](tallas-stock.gif)
 
 **[Ver el resto del panel: portada, productos, envíos y acceso →](panel.md)**
+
+---
+
+## Cómo funciona por dentro
+
+- **El precio lo calcula el servidor.** Cambiarlo en la página no cambia lo que se cobra. [`checkout.ts`](../nandovivas/functions/src/checkout.ts)
+- **El pago lo confirma Stripe, no el navegador.** Si el cliente cierra la pestaña justo después de pagar, el pedido se registra igual. [`webhook.ts`](../nandovivas/functions/src/webhook.ts)
+- **El pedido y el stock cambian a la vez, o no cambia ninguno.** Si Stripe repite el aviso, el stock no se descuenta dos veces. [`webhook.ts`](../nandovivas/functions/src/webhook.ts)
+- **Volver atrás no duplica la compra.** Quien corrige la dirección antes de pagar conserva el mismo pedido y el mismo cobro. [`checkout.ts`](../nandovivas/functions/src/checkout.ts)
+- **Los datos de los clientes no se leen directamente de la base de datos.** Los entrega el servidor, y la lista de pedidos solo la ve un administrador. [`firestore.rules`](../nandovivas/firestore.rules) · [`orders-admin.ts`](../nandovivas/functions/src/orders-admin.ts)
+- **El envío depende del país y, si hace falta, del código postal.** El panel no deja guardar zonas que se contradigan. [`reglas.ts`](../nandovivas/functions/src/reglas.ts) · [`zonas-envio.ts`](../nandovivas/src/app/shared/zonas-envio.ts)
+- **Un correo que no sale no pasa desapercibido.** El panel lo señala en ese pedido. [`webhook.ts`](../nandovivas/functions/src/webhook.ts) · [`orders-admin.ts`](../nandovivas/functions/src/orders-admin.ts)
+- **Los textos legales guardan su historial.** Desde el panel no se puede modificar ni borrar. [`legal-admin.service.ts`](../nandovivas/src/app/haupstadt/services/legal-admin.service.ts) · [`firestore.rules`](../nandovivas/firestore.rules)
 
 ---
 

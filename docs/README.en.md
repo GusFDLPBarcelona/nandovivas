@@ -4,7 +4,7 @@
 
 What everyone sees at [nandovivas.com](https://nandovivas.com), and what only Nando sees. No login needed.
 
-**[Visit the site](https://nandovivas.com)** · **[See the code](../README.en.md)** · **[Inside the admin panel](panel.en.md)** · **[The story (in Spanish)](historia.md)**
+**[Visit the site](https://nandovivas.com)** · **[See the code](../README.en.md)** · **[Inside the admin panel](panel.en.md)** · **[How it works](#how-it-works-inside)** · **[The story (in Spanish)](historia.md)**
 
 ---
 
@@ -45,6 +45,19 @@ This is the private side. Nando runs his site from here without touching code. T
 ![The units of one size are changed and a new size is added](tallas-stock.gif)
 
 **[See the rest of the panel: home page, products, shipping and sign-in →](panel.en.md)**
+
+---
+
+## How it works inside
+
+- **The server calculates the price.** Changing it on the page does not change what is charged. [`checkout.ts`](../nandovivas/functions/src/checkout.ts)
+- **Stripe confirms the payment, not the browser.** If the customer closes the tab right after paying, the order is still recorded. [`webhook.ts`](../nandovivas/functions/src/webhook.ts)
+- **The order and the stock change together, or neither does.** If Stripe repeats the notice, the stock is not reduced twice. [`webhook.ts`](../nandovivas/functions/src/webhook.ts)
+- **Going back does not duplicate the purchase.** Anyone who corrects their address before paying keeps the same order and the same payment. [`checkout.ts`](../nandovivas/functions/src/checkout.ts)
+- **Customer data is never read straight from the database.** The server hands it over, and only an administrator can see the list of orders. [`firestore.rules`](../nandovivas/firestore.rules) · [`orders-admin.ts`](../nandovivas/functions/src/orders-admin.ts)
+- **Shipping depends on the country and, where needed, the postal code.** The panel will not save zones that contradict each other. [`reglas.ts`](../nandovivas/functions/src/reglas.ts) · [`zonas-envio.ts`](../nandovivas/src/app/shared/zonas-envio.ts)
+- **An email that fails to send does not go unnoticed.** The panel flags it on that order. [`webhook.ts`](../nandovivas/functions/src/webhook.ts) · [`orders-admin.ts`](../nandovivas/functions/src/orders-admin.ts)
+- **The legal texts keep their history.** It cannot be edited or deleted from the panel. [`legal-admin.service.ts`](../nandovivas/src/app/haupstadt/services/legal-admin.service.ts) · [`firestore.rules`](../nandovivas/firestore.rules)
 
 ---
 
