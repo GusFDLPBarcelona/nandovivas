@@ -22,9 +22,9 @@ Empezó como el proyecto final (Sprint 9) de mi curso de Angular en la IT Academ
 
 ### Comprar
 
-![De la tienda al pago: se elige una gorra, se añade al carrito y se rellena el envío](docs/compra.gif)
+![De la tienda al pago: se elige una gorra, se añade al carrito, se rellena el envío y se escribe la tarjeta](docs/compra.gif)
 
-*Al final, la tienda avisa de que ese código postal no aparece en Bélgica, pero deja seguir.*
+*La tienda avisa de que ese código postal no aparece en Bélgica, pero deja seguir hasta el pago. La tarjeta es de prueba.*
 
 ### Gestionar un pedido
 

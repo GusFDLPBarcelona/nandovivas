@@ -18,9 +18,9 @@ El trabajo de Nando a pantalla completa. Las imágenes pasan solas, y las flecha
 
 ### Comprar una gorra
 
-![Se elige una gorra, se añade al carrito y se rellena el envío](compra.gif)
+![Se elige una gorra, se añade al carrito, se rellena el envío y se escribe la tarjeta](compra.gif)
 
-*Al final, la tienda avisa de que ese código postal no aparece en Bélgica, pero deja seguir.*
+*La tienda avisa de que ese código postal no aparece en Bélgica, pero deja seguir hasta el pago. La tarjeta es de prueba.*
 
 ## En el móvil
 

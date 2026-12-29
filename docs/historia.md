@@ -72,7 +72,7 @@ En noviembre pusimos las condiciones de venta en una pestaña nueva, para que na
 
 Pensar como usuario es algo que todos hacemos sin darnos cuenta. Yo aprendí a hacerlo a propósito: a mirar cada pantalla por dentro y saber por dónde abordarla para prevenir los fallos.
 
-![De la tienda al pago: se elige una gorra, se añade al carrito y se rellena el envío](compra.gif)
+![De la tienda al pago: se elige una gorra, se añade al carrito, se rellena el envío y se escribe la tarjeta](compra.gif)
 
 ## La noche de la apertura
 

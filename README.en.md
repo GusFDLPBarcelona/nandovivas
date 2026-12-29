@@ -22,9 +22,9 @@ It started as the final project (Sprint 9) of my Angular course at IT Academy, B
 
 ### Buying
 
-![From the shop to checkout: choosing a cap, adding it to the cart and filling in the shipping details](docs/compra.gif)
+![From the shop to checkout: choosing a cap, adding it to the cart, filling in the shipping details and entering the card](docs/compra.gif)
 
-*At the end, the shop warns that the postal code is not found in Belgium, but lets the customer carry on.*
+*The shop warns that the postal code is not found in Belgium, but lets the customer carry on to payment. The card is a test one.*
 
 ### Managing an order
 

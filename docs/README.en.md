@@ -18,9 +18,9 @@ Nando's work, full screen. The images move on by themselves, and the arrows appe
 
 ### Buying a cap
 
-![A cap is chosen, added to the cart, and the shipping form is filled in](compra.gif)
+![A cap is chosen, added to the cart, the shipping form is filled in and the card is entered](compra.gif)
 
-*At the end, the shop warns that the postal code is not found in Belgium, but lets the customer carry on.*
+*The shop warns that the postal code is not found in Belgium, but lets the customer carry on to payment. The card is a test one.*
 
 ## On a phone
 
