@@ -6,7 +6,7 @@ Portfolio and online shop for graphic designer and illustrator Nando Vivas, with
 
 **→ [nandovivas.com](https://nandovivas.com)** · **[See how it works, on video](docs/README.en.md)**
 
-![nandovivas.com home page](docs/portada.jpg)
+![nandovivas.com home page: four of Nando's works slide past and, when the mouse moves, the arrows appear](docs/carousel.gif)
 
 It started as the final project (Sprint 9) of my Angular course at IT Academy, Barcelona Activa. Since 5 November 2026 it has been an open shop, with a real client and real payments.
 

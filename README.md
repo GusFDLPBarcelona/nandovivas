@@ -6,7 +6,7 @@ Portfolio y tienda en línea del diseñador gráfico e ilustrador Nando Vivas, c
 
 **→ [nandovivas.com](https://nandovivas.com)** · **[Ver cómo funciona, en vídeo](docs/README.md)**
 
-![Portada de nandovivas.com](docs/portada.jpg)
+![Portada de nandovivas.com: pasan cuatro trabajos de Nando y, al mover el ratón, aparecen las flechas](docs/carousel.gif)
 
 Empezó como el proyecto final (Sprint 9) de mi curso de Angular en la IT Academy de Barcelona Activa. Desde el 5 de noviembre de 2026 es una tienda abierta, con un cliente y pagos de verdad.
 
